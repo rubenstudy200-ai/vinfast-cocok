@@ -688,59 +688,44 @@ video {
 @keyframes vf-inbox-panel-in {
   from {
     transform: translateX(100%);
-    opacity: 0.6;
   }
   to {
     transform: translateX(0);
-    opacity: 1;
   }
 }
 
 @keyframes vf-inbox-panel-out {
   from {
     transform: translateX(0);
-    opacity: 1;
   }
   to {
     transform: translateX(100%);
-    opacity: 0.6;
   }
 }
 
 @keyframes vf-inbox-backdrop-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 1; }
+  to { opacity: 1; }
 }
 
 @keyframes vf-inbox-backdrop-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+  from { opacity: 1; }
+  to { opacity: 1; }
 }
 
 .vf-inbox-panel-in {
   animation: vf-inbox-panel-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
 .vf-inbox-panel-out {
   animation: vf-inbox-panel-out 280ms cubic-bezier(0.4, 0, 1, 1) both;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 
-.vf-inbox-backdrop-in {
-  animation: vf-inbox-backdrop-in 320ms ease-out both;
-}
-
+.vf-inbox-backdrop-in,
 .vf-inbox-backdrop-out {
-  animation: vf-inbox-backdrop-out 280ms ease-in both;
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

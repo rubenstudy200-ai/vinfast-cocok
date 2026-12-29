@@ -566,7 +566,7 @@ export function ChatClient({
                   </div>
                 ) : null}
 
-                <p className="mt-1.5 text-[11px] leading-4 text-zinc-400">
+                <p className="mt-1.5 text-[11px] leading-4 text-zinc-500">
                   {formatJam(m.created_at)}
                 </p>
               </div>
@@ -654,7 +654,7 @@ export function ChatClient({
             </svg>
           </button>
         </div>
-        <p className="mt-1.5 text-center text-[10px] leading-4 text-zinc-400">
+        <p className="mt-1.5 text-center text-[11px] leading-4 text-zinc-500">
           {AI_DISCLAIMER} Maks. 20 pesan/jam.
         </p>
       </form>

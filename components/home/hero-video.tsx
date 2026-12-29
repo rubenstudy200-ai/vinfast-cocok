@@ -83,7 +83,7 @@ export function HeroVideo() {
         controls={false}
         tabIndex={-1}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-20 h-[112%] w-full object-cover object-top"
       />
 
       {/* Overlay gelap solid agar teks terbaca (tanpa gradien) */}

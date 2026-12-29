@@ -281,58 +281,102 @@ export default async function PembeliDashboardPage({
                   Belum ada booking test drive.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-                  <table className="vf-table">
-                    <thead>
-                      <tr>
-                        <th>Model &amp; dealer</th>
-                        <th>Jadwal</th>
-                        <th>Status</th>
-                        <th>
-                          <span className="sr-only">Aksi</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bookings.map((b) => {
-                        const status = isBookingStatus(b.status) ? b.status : "diajukan";
-                        return (
-                          <tr key={b.id}>
-                            <td>
-                              <p className="font-medium text-ink">
+                <>
+                  {/* Mobile: daftar kartu agar tidak perlu geser tabel ke samping */}
+                  <ul className="space-y-2 sm:hidden">
+                    {bookings.map((b) => {
+                      const status = isBookingStatus(b.status) ? b.status : "diajukan";
+                      return (
+                        <li
+                          key={b.id}
+                          className="rounded-xl border border-zinc-200 bg-white p-4"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="font-semibold text-ink">
                                 {modelMap.get(b.model_id) ?? "Model tidak tersedia"}
                               </p>
-                              <p className="mt-0.5 text-xs text-zinc-500">
+                              <p className="mt-0.5 text-xs leading-5 text-zinc-500">
                                 {dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia"}
                               </p>
-                            </td>
-                            <td className="whitespace-nowrap">
-                              {formatTanggalPanjang(b.tanggal)}
-                              <span className="block text-xs text-zinc-500">
-                                {formatJamSlot(b.slot)} WIB
-                              </span>
-                            </td>
-                            <td>
-                              <span
-                                className={`inline-block rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
-                              >
-                                {STATUS_LABEL[status]}
-                              </span>
-                            </td>
-                            <td className="text-right">
-                              <Link
-                                href={`/booking/${b.id}`}
-                                className="font-medium text-blue-700 underline underline-offset-2"
-                              >
-                                Detail
-                              </Link>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                            </div>
+                            <span
+                              className={`inline-block shrink-0 rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
+                            >
+                              {STATUS_LABEL[status]}
+                            </span>
+                          </div>
+                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-zinc-100 pt-3">
+                            <p className="text-sm text-zinc-700">
+                              {formatTanggalPanjang(b.tanggal)}{" "}
+                              <span className="text-zinc-500">· {formatJamSlot(b.slot)} WIB</span>
+                            </p>
+                            <Link
+                              href={`/booking/${b.id}`}
+                              className="shrink-0 text-sm font-medium text-blue-700 underline underline-offset-2"
+                            >
+                              Detail
+                            </Link>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {/* Desktop: tabel */}
+                  <div className="hidden overflow-x-auto rounded-xl border border-zinc-200 bg-white sm:block">
+                    <table className="vf-table">
+                      <thead>
+                        <tr>
+                          <th>Model &amp; dealer</th>
+                          <th>Jadwal</th>
+                          <th>Status</th>
+                          <th>
+                            <span className="sr-only">Aksi</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {bookings.map((b) => {
+                          const status = isBookingStatus(b.status) ? b.status : "diajukan";
+                          return (
+                            <tr key={b.id}>
+                              <td>
+                                <p className="font-medium text-ink">
+                                  {modelMap.get(b.model_id) ?? "Model tidak tersedia"}
+                                </p>
+                                <p className="mt-0.5 text-xs text-zinc-500">
+                                  {dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia"}
+                                </p>
+                              </td>
+                              <td className="whitespace-nowrap">
+                                {formatTanggalPanjang(b.tanggal)}
+                                <span className="block text-xs text-zinc-500">
+                                  {formatJamSlot(b.slot)} WIB
+                                </span>
+                              </td>
+                              <td>
+                                <span
+                                  className={`inline-block rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
+                                >
+                                  {STATUS_LABEL[status]}
+                                </span>
+                              </td>
+                              <td className="text-right">
+                                <Link
+                                  href={`/booking/${b.id}`}
+                                  className="font-medium text-blue-700 underline underline-offset-2"
+                                >
+                                  Detail
+                                </Link>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
           </section>

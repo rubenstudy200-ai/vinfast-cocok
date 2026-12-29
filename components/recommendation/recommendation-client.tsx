@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ModelImage } from "@/components/media/model-image";
+import { CHAT_OPEN_EVENT } from "@/lib/chat-event";
 import { DAYA_RUMAH_VA_OPTIONS } from "@/lib/scoring/constants";
 import { modelImageSrc } from "@/lib/utils/images";
 import type {
@@ -119,9 +120,13 @@ function RecommendationCard({ item, rank }: { item: RecommendationResultItem; ra
             >
               Booking test drive
             </Link>
-            <a href="#chat" className="vf-btn vf-btn-outline">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(CHAT_OPEN_EVENT))}
+              className="vf-btn vf-btn-outline"
+            >
               Tanya chatbot
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -315,9 +320,13 @@ export function RecommendationClient() {
                 <a href="#form-rekomendasi" className="vf-btn vf-btn-outline">
                   Ubah budget
                 </a>
-                <a href="#chat" className="vf-btn vf-btn-primary">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event(CHAT_OPEN_EVENT))}
+                  className="vf-btn vf-btn-primary"
+                >
                   Tanya chatbot
-                </a>
+                </button>
               </div>
             </div>
           ) : (

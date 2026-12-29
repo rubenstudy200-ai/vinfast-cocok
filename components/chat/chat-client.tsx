@@ -310,60 +310,61 @@ export function ChatClient({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-      {/* Sidebar sesi */}
-      <aside className="rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-        <button
-          type="button"
-          onClick={startNewConversation}
-          disabled={busy}
-          className="vf-btn vf-btn-primary w-full disabled:cursor-not-allowed"
-        >
-          + Percakapan baru
-        </button>
-        <p className="mt-4 mb-1 px-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-          Riwayat percakapan
-        </p>
-        {sessions.length === 0 ? (
-          <p className="px-1 text-xs leading-5 text-zinc-500">
-            Belum ada percakapan. Mulai dengan mengetik pertanyaan.
-          </p>
-        ) : (
-          <ul className="max-h-72 space-y-1 overflow-y-auto lg:max-h-[460px]">
-            {sessions.map((s) => {
-              const active = s.id === activeSessionId;
-              return (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => selectSession(s.id)}
-                    disabled={busy}
-                    aria-current={active ? "true" : undefined}
-                    className={
-                      active
-                        ? "w-full rounded-lg bg-emerald-50 px-3 py-2 text-left text-sm font-medium text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-                        : "w-full rounded-lg px-3 py-2 text-left text-sm text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                    }
-                  >
-                    <span className="line-clamp-2 break-words">
-                      {s.judul?.trim() || "Percakapan tanpa judul"}
-                    </span>
-                    <span className="mt-0.5 block text-xs font-normal text-zinc-500">
-                      {loadingSessionId === s.id
-                        ? "Memuat…"
-                        : formatTanggal(s.updated_at)}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </aside>
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      {/* Riwayat sesi ringkas agar muat di panel mengambang */}
+      <details className="shrink-0 rounded-xl border border-zinc-200 bg-white">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+          <span>Riwayat percakapan</span>
+          <span className="text-xs font-normal text-zinc-500">{sessions.length} sesi</span>
+        </summary>
+        <div className="border-t border-zinc-200 p-3">
+          <button
+            type="button"
+            onClick={startNewConversation}
+            disabled={busy}
+            className="vf-btn vf-btn-outline w-full disabled:cursor-not-allowed"
+          >
+            + Percakapan baru
+          </button>
+          {sessions.length === 0 ? (
+            <p className="mt-2 text-xs leading-5 text-zinc-500">
+              Belum ada percakapan. Mulai dengan mengetik pertanyaan.
+            </p>
+          ) : (
+            <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto">
+              {sessions.map((s) => {
+                const active = s.id === activeSessionId;
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      onClick={() => selectSession(s.id)}
+                      disabled={busy}
+                      aria-current={active ? "true" : undefined}
+                      className={
+                        active
+                          ? "min-h-[44px] w-full rounded-lg bg-blue-50 px-3 py-2 text-left text-sm font-medium text-blue-700"
+                          : "min-h-[44px] w-full rounded-lg px-3 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-zinc-100 disabled:opacity-60"
+                      }
+                    >
+                      <span className="line-clamp-2 break-words">
+                        {s.judul?.trim() || "Percakapan tanpa judul"}
+                      </span>
+                      <span className="mt-0.5 block text-xs font-normal text-zinc-500">
+                        {loadingSessionId === s.id ? "Memuat…" : formatTanggal(s.updated_at)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </details>
 
       {/* Panel percakapan */}
-      <div className="flex min-h-[560px] flex-col rounded-2xl border border-zinc-200 bg-zinc-100/60 dark:border-zinc-800 dark:bg-zinc-900/40">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-zinc-200 bg-white">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2.5">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {activeSession?.judul?.trim() || "Percakapan baru"}
@@ -383,13 +384,13 @@ export function ChatClient({
                 ? "Minta dihubungi sales"
                 : "Kirim minimal satu pesan terlebih dahulu"
             }
-            className="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:border-zinc-300 disabled:text-zinc-400 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950 dark:disabled:border-zinc-700 dark:disabled:text-zinc-600"
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-zinc-300 bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Minta dihubungi sales
           </button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3" aria-live="polite">
           {banner ? (
             <p
               role="status"
@@ -555,7 +556,7 @@ export function ChatClient({
               required
               disabled={sending}
               placeholder="Tulis pertanyaan tentang mobil listrik VinFast…"
-              className="min-h-[44px] flex-1 resize-y rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="vf-input min-h-[44px] flex-1 resize-none"
             />
             <button
               type="submit"

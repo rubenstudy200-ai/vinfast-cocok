@@ -26,10 +26,10 @@ berlabel jelas, bukan gambar atau data karangan.
 
 ## Fitur utama
 
-- **Dashboard pembeli satu halaman** (`/`): seluruh fitur pembeli tersusun sebagai
-  section dalam satu halaman — Rekomendasi, Chatbot, Simulasi Biaya, Booking,
-  Notifikasi, dan Profil — dengan navigasi anchor di header. Tamu yang belum login
-  diarahkan ke `/masuk`.
+- **Dashboard pembeli satu halaman** (`/`): fitur pembeli tersusun sebagai section
+  dalam satu halaman — Rekomendasi, Booking, Simulasi Biaya, Notifikasi, dan Profil.
+  Chatbot tampil sebagai **ikon mengambang di kanan bawah** yang membuka panel chat
+  tanpa meninggalkan halaman. Tamu yang belum login diarahkan ke `/masuk`.
 - **Rekomendasi model** (`/rekomendasi`): skor aturan 4 faktor berbobot (budget
   35%, jarak 25%, penumpang 25%, daya listrik rumah 15%), maksimal 3 model,
   penjelasan LLM dengan fallback template.

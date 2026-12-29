@@ -8,12 +8,12 @@ import {
   type BookingDealerOption,
   type BookingModelOption,
 } from "@/components/booking/booking-client";
-import {
-  ChatClient,
-  type ChatMessageItem,
-  type ChatSessionSummary,
-  type DealerOption,
+import type {
+  ChatMessageItem,
+  ChatSessionSummary,
+  DealerOption,
 } from "@/components/chat/chat-client";
+import { FloatingChat } from "@/components/chat/floating-chat";
 import {
   NotificationsClient,
   type NotificationItem,
@@ -77,10 +77,10 @@ function Section({
 export default async function PembeliDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ model?: string }>;
+  searchParams: Promise<{ model?: string; chat?: string }>;
 }) {
   const current = await requireRole(["pembeli"]);
-  const { model: modelParam } = await searchParams;
+  const { model: modelParam, chat: chatParam } = await searchParams;
   const supabase = await createClient();
 
   const [
@@ -248,24 +248,6 @@ export default async function PembeliDashboardPage({
             <RecommendationClient />
           </Section>
 
-          <Section id="chat" title="Tanya chatbot">
-            {!hasDocuments ? (
-              <p
-                role="status"
-                className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800"
-              >
-                Dokumen resmi untuk RAG belum tersedia. Chatbot akan menjawab belum menemukan
-                informasi sampai dokumen resmi ditambahkan dan diindeks.
-              </p>
-            ) : null}
-            <ChatClient
-              initialSessions={sessions}
-              initialSessionId={initialSessionId}
-              initialMessages={initialMessages}
-              dealers={chatDealers}
-            />
-          </Section>
-
           <Section id="booking" title="Booking test drive">
             <BookingClient
               models={bookingModels}
@@ -354,6 +336,14 @@ export default async function PembeliDashboardPage({
           </Section>
         </div>
       </AppShell>
+      <FloatingChat
+        initialSessions={sessions}
+        initialSessionId={initialSessionId}
+        initialMessages={initialMessages}
+        dealers={chatDealers}
+        hasDocuments={hasDocuments}
+        initialOpen={chatParam === "1"}
+      />
     </>
   );
 }

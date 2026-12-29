@@ -4,5 +4,5 @@ import { requireRole } from "@/lib/auth/server";
 /** Semua fitur pembeli ada di satu halaman dashboard; rute lama diarahkan ke section. */
 export default async function ChatPage() {
   await requireRole(["pembeli"]);
-  redirect("/#chat");
+  redirect("/?chat=1");
 }

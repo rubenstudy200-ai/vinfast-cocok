@@ -235,11 +235,11 @@ export function HeroVideo() {
       <div className="absolute inset-0 -z-10 bg-black/40" aria-hidden="true" />
 
       <div className="relative z-10 flex flex-1 flex-col justify-end px-5 pb-14 pt-24 sm:px-10 sm:pb-20 sm:pt-28 lg:px-16 lg:pb-24">
-        <h1 className="max-w-4xl text-[clamp(2.25rem,6vw,5rem)] font-bold leading-[1.05] tracking-[-0.02em] text-white">
+        <h1 className="max-w-3xl text-[clamp(1.75rem,4vw,3.25rem)] font-normal uppercase leading-[1.12] tracking-[0.01em] text-white">
           Temukan mobil VinFast yang cocok untuk mu
         </h1>
-        <div className="mt-8">
-          <a href="#rekomendasi" className="vf-btn vf-btn-primary">
+        <div className="mt-7">
+          <a href="#rekomendasi" className="vf-btn vf-btn-primary !min-h-[44px] !px-5 !text-sm">
             Dapatkan rekomendasi
           </a>
         </div>

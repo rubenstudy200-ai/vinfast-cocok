@@ -38,5 +38,15 @@
     "jam_tutup": "17:00:00",
     "aktif": true,
     "sumber": "Oto.com dealer directory (oto.com/mobil-baru/vinfast/dealer/surabaya), diakses 30 Des 2026; telepon belum tersedia; jam operasional contoh untuk slot booking"
+  },
+  {
+    "nama": "VinFast Denpasar",
+    "kota": "Bali",
+    "alamat": "Jl. Gatot Subroto Barat No. 500, Padangsambian Kaja, Denpasar Barat, Bali 80117",
+    "telepon": "0878-0014-7888",
+    "jam_buka": "08:00:00",
+    "jam_tutup": "18:00:00",
+    "aktif": true,
+    "sumber": "vinfastbali.com (dealer resmi VinFast Bali) & halaman test drive resmi vinfastauto.id, diakses 30 Des 2026; jam operasional 08.00-18.00"
   }
 ]

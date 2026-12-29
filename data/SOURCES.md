@@ -57,6 +57,7 @@ Semua `gambar_url` sudah dicek dengan permintaan HTTP HEAD dan mengembalikan sta
 | VinFast Alto Cengkareng | Jakarta Barat | Jl. Bojong Raya No. 178A, Rawa Buaya | 0811-1303-5007 | vinfastofficialjakarta.com |
 | OMA VinFast Setiabudi | Bandung | Jl. Dr. Setiabudi No. 106, Gegerkalong | +62-813-2182-8262 | omavinfast.com |
 | VinFast Surabaya Wiyung | Surabaya | Jl. Raya Wiyung No. 484, Babatan | belum tersedia | Oto.com dealer directory |
+| VinFast Denpasar | Bali | Jl. Gatot Subroto Barat No. 500, Padangsambian Kaja, Denpasar Barat | 0878-0014-7888 | vinfastbali.com & halaman test drive resmi vinfastauto.id |
 
 Jam operasional yang dipakai untuk slot booking adalah contoh simulasi (08.00–17.00) dan bukan jam resmi terverifikasi kecuali OMA Setiabudi (08.00–17.00).
 

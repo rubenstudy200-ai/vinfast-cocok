@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   title: "VinFast Cocok — Temukan mobil listrik VinFast yang sesuai",
   description:
     "Rekomendasi model VinFast berbasis aturan, chatbot berbahasa Indonesia dengan sumber resmi, simulasi biaya, dan booking test drive.",
+  icons: {
+    icon: "/images/vinfast/vinfast-logo.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

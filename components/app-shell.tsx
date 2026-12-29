@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { type AppRole } from "@/lib/auth/roles";
 import type { Profile } from "@/lib/auth/types";
@@ -62,10 +63,19 @@ export async function AppShell({
 
       <footer className="border-t border-zinc-200 bg-white">
         <div className="mx-auto grid w-full max-w-6xl gap-2 px-4 py-5 text-xs leading-5 text-zinc-500 sm:grid-cols-2 sm:px-6 lg:px-8">
-          <p>
-            VinFast Cocok adalah proyek kuliah UAS AI dalam Bisnis, bukan aplikasi resmi
-            VinFast. VinFast adalah merek milik VinFast Auto.
-          </p>
+          <div>
+            <Image
+              src="/images/vinfast/vinfast-logo.png"
+              alt="VinFast Cocok"
+              width={106}
+              height={24}
+              className="mb-2 h-6 w-auto"
+            />
+            <p>
+              VinFast Cocok adalah proyek kuliah UAS AI dalam Bisnis, bukan aplikasi resmi
+              VinFast. VinFast adalah merek milik VinFast Auto.
+            </p>
+          </div>
           <p className="sm:text-right">
             Jawaban AI dapat salah; konfirmasi ke sales sebelum keputusan pembelian. Skor
             adalah indeks kecocokan berbasis aturan, bukan prediksi atau probabilitas.

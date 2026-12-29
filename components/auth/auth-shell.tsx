@@ -1,6 +1,36 @@
 /* eslint-disable @next/next/no-img-element -- panel visual memakai foto resmi VinFast lokal */
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+
+function LogoVinFast({
+  terang = false,
+  className = "h-6 w-auto sm:h-7",
+}: {
+  terang?: boolean;
+  className?: string;
+}) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <Image
+        src="/images/vinfast/vinfast-logo.png"
+        alt=""
+        width={124}
+        height={28}
+        priority
+        className={`${className} ${terang ? "brightness-0 invert" : ""}`}
+      />
+      <span
+        aria-hidden="true"
+        className={`text-sm font-semibold tracking-tight ${
+          terang ? "text-white" : "text-ink"
+        }`}
+      >
+        Cocok
+      </span>
+    </span>
+  );
+}
 
 const POIN = [
   "Skor rekomendasi 4 faktor berbobot, dihitung aturan yang bisa diperiksa.",
@@ -29,13 +59,8 @@ export function AuthShell({
         />
         <div className="absolute inset-0 -z-10 bg-zinc-950/65" />
 
-        <Link href="/" className="flex items-baseline gap-2 text-white">
-          <span className="text-2xl font-bold tracking-tight">
-            VinFast
-          </span>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-emerald-300">
-            Cocok
-          </span>
+        <Link href="/" aria-label="VinFast Cocok" className="relative z-10 inline-flex">
+          <LogoVinFast terang className="h-7 w-auto sm:h-8" />
         </Link>
 
         <div className="max-w-xl">
@@ -59,13 +84,8 @@ export function AuthShell({
 
       {/* Panel form */}
       <section className="flex min-h-screen flex-col px-5 py-8 sm:px-10 sm:py-10 lg:px-12 xl:px-16">
-        <Link href="/" className="flex items-baseline gap-2 lg:hidden">
-          <span className="text-xl font-bold tracking-tight text-ink">
-            VinFast
-          </span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-700 dark:text-emerald-400">
-            Cocok
-          </span>
+        <Link href="/" aria-label="VinFast Cocok" className="inline-flex lg:hidden">
+          <LogoVinFast className="h-6 w-auto sm:h-7" />
         </Link>
 
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-8">

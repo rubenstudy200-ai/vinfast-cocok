@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { keluarAction } from "@/app/(auth)/actions";
 import type { AppRole } from "@/lib/auth/roles";
@@ -33,17 +34,27 @@ export function SiteHeader({
       <div className="flex h-16 items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <Link
           href={homeHref}
-          className={`flex shrink-0 items-center gap-2 text-base font-bold tracking-tight ${
+          aria-label="VinFast Cocok"
+          className={`flex shrink-0 items-center gap-2 ${
             overlay ? "text-white" : "text-ink"
           }`}
         >
+          <Image
+            src="/images/vinfast/vinfast-logo.png"
+            alt=""
+            width={106}
+            height={24}
+            priority
+            className={`h-6 w-auto sm:h-[26px] ${overlay ? "brightness-0 invert" : ""}`}
+          />
           <span
             aria-hidden="true"
-            className={`inline-block h-2.5 w-2.5 rounded-sm ${
-              overlay ? "bg-white" : "bg-[#1d4ed8]"
+            className={`text-sm font-semibold tracking-tight ${
+              overlay ? "text-white" : "text-ink"
             }`}
-          />
-          VinFast Cocok
+          >
+            Cocok
+          </span>
         </Link>
 
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">

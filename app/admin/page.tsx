@@ -51,7 +51,7 @@ function KpiCard({
     <div className="vf-card p-4">
       <p className="text-sm text-zinc-600">{label}</p>
       <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
-        <CountUp value={value} format={format} />
+        <CountUp value={value} format={format} id={`kpi-${label}`} />
       </p>
       {hint ? <p className="mt-1 text-xs leading-5 text-zinc-500">{hint}</p> : null}
     </div>

@@ -259,7 +259,11 @@ export function CostSimulationClient({
                       : "mt-1 text-2xl font-semibold tabular-nums text-amber-800 dark:text-amber-300 sm:text-3xl"
                   }
                 >
-                  <CountUp value={Math.abs(hasil.penghematanLimaTahun)} format="rupiah" />
+                  <CountUp
+                    value={Math.abs(hasil.penghematanLimaTahun)}
+                    format="rupiah"
+                    id="sim-penghematan-5-tahun"
+                  />
                 </p>
                 <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                   ± {formatRupiah(Math.abs(hasil.penghematanPerBulan))}/bulan · ±{" "}

@@ -205,7 +205,7 @@ function RecommendationCard({
       <dl className="mt-5 grid grid-cols-2 gap-4">
         <div>
           <dd className="text-3xl font-bold leading-none tabular-nums text-blue-700">
-            <CountUp value={item.skor_total} format="decimal2" />
+            <CountUp value={item.skor_total} format="decimal2" id={`skor-${item.model.id}`} />
           </dd>
           <dt className="mt-1.5 text-xs text-zinc-500">Skor kecocokan</dt>
         </div>
@@ -475,13 +475,21 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                   <div className="mt-4 grid grid-cols-3 gap-4 text-center">
                     <div>
                       <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
-                        <CountUp value={selectedModel.harga_otr} format="rupiah" />
+                        <CountUp
+                          value={selectedModel.harga_otr}
+                          format="rupiah"
+                          id={`${selectedModel.id}-harga`}
+                        />
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">Harga OTR indikatif</p>
                     </div>
                     <div>
                       <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
-                        <CountUp value={selectedModel.jarak_tempuh_km} format="integer" />
+                        <CountUp
+                          value={selectedModel.jarak_tempuh_km}
+                          format="integer"
+                          id={`${selectedModel.id}-jarak`}
+                        />
                         <span className="ml-1 text-sm font-medium text-zinc-500">km</span>
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">
@@ -490,7 +498,11 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                     </div>
                     <div>
                       <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
-                        <CountUp value={selectedModel.baterai_kwh} format="decimal1" />
+                        <CountUp
+                          value={selectedModel.baterai_kwh}
+                          format="decimal1"
+                          id={`${selectedModel.id}-baterai`}
+                        />
                         <span className="ml-1 text-sm font-medium text-zinc-500">kWh</span>
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">Kapasitas baterai</p>

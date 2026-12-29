@@ -13,8 +13,8 @@ biaya kepemilikan, serta mengelola booking test drive dan prospek untuk sales.
 
 ## URL Deploy
 
-- **Vercel:** _isi URL Vercel setelah deploy (mis. `https://vinfast-cocok.vercel.app`)_
-- **Repositori GitHub:** _isi URL repositori setelah push_
+- **Vercel:** https://vinfast-cocok.vercel.app
+- **Repositori GitHub:** https://github.com/rubenstudy200-ai/vinfast-cocok
 
 ## Fitur utama
 

@@ -6,6 +6,7 @@ import {
   NotificationsClient,
   type NotificationItem,
 } from "@/components/notifications/notifications-client";
+import { SlidingTabs } from "@/components/ui/sliding-tabs";
 import { INBOX_OPEN_EVENT } from "@/lib/inbox-event";
 import {
   STATUS_BADGE_CLASS,
@@ -104,43 +105,26 @@ export function FloatingInbox({
               </button>
             </div>
 
-            <div
-              role="tablist"
-              aria-label="Isi inbox"
-              className="flex shrink-0 gap-1 border-b border-zinc-200 px-4 py-2"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "notifikasi"}
-                onClick={() => setTab("notifikasi")}
-                className={`min-h-[44px] flex-1 rounded-lg px-3 text-sm font-medium transition-colors ${
-                  tab === "notifikasi"
-                    ? "bg-blue-50 text-[#1d4ed8]"
-                    : "text-zinc-600 hover:bg-zinc-50"
-                }`}
-              >
-                Notifikasi
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "booking"}
-                onClick={() => setTab("booking")}
-                className={`min-h-[44px] flex-1 rounded-lg px-3 text-sm font-medium transition-colors ${
-                  tab === "booking"
-                    ? "bg-blue-50 text-[#1d4ed8]"
-                    : "text-zinc-600 hover:bg-zinc-50"
-                }`}
-              >
-                Booking saya
-                {bookings.length > 0 ? (
-                  <span className="ml-1.5 text-xs text-zinc-500">({bookings.length})</span>
-                ) : null}
-              </button>
+            <div className="shrink-0 border-b border-zinc-200 px-4 py-2">
+              <SlidingTabs
+                ariaLabel="Isi inbox"
+                value={tab}
+                onChange={setTab}
+                items={[
+                  { value: "notifikasi", label: "Notifikasi" },
+                  {
+                    value: "booking",
+                    label: "Booking saya",
+                    badge: bookings.length > 0 ? bookings.length : undefined,
+                  },
+                ]}
+              />
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto bg-zinc-50/60 p-4">
+            <div
+              role="tabpanel"
+              className="min-h-0 flex-1 overflow-y-auto bg-zinc-50/60 p-4"
+            >
               {tab === "notifikasi" ? (
                 <NotificationsClient initialItems={initialNotifications} />
               ) : bookings.length === 0 ? (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SlidingTabLinks } from "@/components/ui/sliding-tab-links";
 import { requireRole } from "@/lib/auth/server";
 import {
   CONCERN_STATUS_LABEL,
@@ -246,27 +247,17 @@ export default async function ProspekPage({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="navigation" aria-label="Filter tingkat minat">
-        {tabs.map((tab) => {
-          const active = filterMinat === tab.value;
-          const jumlah =
-            tab.value === "semua" ? rows.length : countByTingkat(tab.value);
-          return (
-            <Link
-              key={tab.value}
-              href={tab.value === "semua" ? "/sales/prospek" : `/sales/prospek?minat=${tab.value}`}
-              aria-current={active ? "page" : undefined}
-              className={
-                active
-                  ? "inline-flex min-h-[44px] items-center rounded-lg bg-blue-700 px-3.5 text-sm font-semibold text-white"
-                  : "inline-flex min-h-[44px] items-center rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-              }
-            >
-              {tab.label} <span className="ml-1.5 tabular-nums opacity-80">{jumlah}</span>
-            </Link>
-          );
-        })}
-      </div>
+      <SlidingTabLinks
+        ariaLabel="Filter tingkat minat"
+        className="w-full max-w-xl"
+        links={tabs.map((tab) => ({
+          href: tab.value === "semua" ? "/sales/prospek" : `/sales/prospek?minat=${tab.value}`,
+          label: `${tab.label} ${
+            tab.value === "semua" ? rows.length : countByTingkat(tab.value)
+          }`,
+          active: filterMinat === tab.value,
+        }))}
+      />
 
       {loadError ? (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

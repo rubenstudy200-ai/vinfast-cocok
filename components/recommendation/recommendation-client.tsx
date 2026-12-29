@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ModelImage } from "@/components/media/model-image";
+import { CountUp } from "@/components/ui/count-up";
 import { CHAT_OPEN_EVENT } from "@/lib/chat-event";
 import {
   DAYA_RUMAH_VA_OPTIONS,
@@ -204,7 +205,7 @@ function RecommendationCard({
       <dl className="mt-5 grid grid-cols-2 gap-4">
         <div>
           <dd className="text-3xl font-bold leading-none tabular-nums text-blue-700">
-            {formatDesimal(item.skor_total, 2)}
+            <CountUp value={item.skor_total} format="decimal2" />
           </dd>
           <dt className="mt-1.5 text-xs text-zinc-500">Skor kecocokan</dt>
         </div>
@@ -269,6 +270,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
   const [tahap, setTahap] = useState<Tahap>("pilih");
   const [arah, setArah] = useState<Arah>("maju");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [slideDir, setSlideDir] = useState<"kanan" | "kiri">("kanan");
 
   const [budgetDigits, setBudgetDigits] = useState("450000000");
   const [jarak, setJarak] = useState("40");
@@ -292,8 +294,15 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
     setTahap(target);
   }
 
+  function pilihModel(index: number) {
+    if (index === selectedIndex) return;
+    setSlideDir(index > selectedIndex ? "kanan" : "kiri");
+    setSelectedIndex(index);
+  }
+
   function geserModel(step: number) {
     if (models.length === 0) return;
+    setSlideDir(step > 0 ? "kanan" : "kiri");
     setSelectedIndex((prev) => (prev + step + models.length) % models.length);
   }
 
@@ -378,7 +387,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                         type="button"
                         role="tab"
                         aria-selected={active}
-                        onClick={() => setSelectedIndex(index)}
+                        onClick={() => pilihModel(index)}
                         className={
                           active
                             ? "min-h-[44px] shrink-0 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-sm"
@@ -393,7 +402,10 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
               </div>
 
               {selectedModel ? (
-                <>
+                <div
+                  key={selectedModel.id}
+                  className={slideDir === "kanan" ? "vf-car-slide-right" : "vf-car-slide-left"}
+                >
                   <div className="relative mt-4 flex items-center justify-center px-10 py-2 sm:px-16">
                     {punyaBanyakModel ? (
                       <button
@@ -448,8 +460,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                       <p className="mt-1 text-xs text-zinc-500">Kapasitas baterai</p>
                     </div>
                   </div>
-
-                </>
+                </div>
               ) : null}
 
               <div className="mt-6 flex justify-center">

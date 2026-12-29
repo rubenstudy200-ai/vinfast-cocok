@@ -322,3 +322,346 @@ body {
 .vf-step-back {
   animation: vf-step-back 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
+
+/* ===== Detail effects ===== */
+
+/* 1. Button squeeze: tombol terasa "ditekan" saat pointer/tap turun */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled),
+  a.vf-btn,
+  [data-squeeze] {
+    transition:
+      transform 140ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  button:not(:disabled):active,
+  a.vf-btn:active,
+  [data-squeeze]:active {
+    transform: scale(0.955);
+  }
+
+  /* Kartu model booking & tab: sedikit lebih dalam saat ditekan */
+  [role="radio"]:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+/* 2. Sliding tabs: pil aktif bergeser mulus mengikuti tab terpilih */
+.vf-sliding-tabs {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: 12px;
+  background: #f3f4f6;
+  padding: 4px;
+  isolation: isolate;
+}
+
+.vf-sliding-indicator {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--vf-tab-count, 2));
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12);
+  transform: translateX(calc(var(--vf-tab-index, 0) * 100%));
+  transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: -1;
+}
+
+.vf-sliding-tab {
+  position: relative;
+  z-index: 0;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 9px;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #4b5563;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.vf-sliding-tab[aria-selected="true"],
+.vf-sliding-tab[aria-current="page"] {
+  color: #1d4ed8;
+}
+
+/* 3. Scroll reveal: konten muncul halus saat masuk viewport */
+.vf-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.vf-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+/* 4. Send to sent: gelembung chat masuk halus + status terkirim */
+@keyframes vf-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vf-bubble-in {
+  animation: vf-bubble-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes vf-sent-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vf-sent-pop {
+  animation: vf-sent-pop 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes vf-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, 3px) rotate(-8deg);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+.vf-fly {
+  animation: vf-fly 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .vf-sliding-indicator {
+    transition: none;
+  }
+}
+
+/* ===== Premium buttons (hover lift + sheen) ===== */
+.vf-btn {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+}
+
+.vf-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 45%;
+  background: rgba(255, 255, 255, 0.22);
+  transform: skewX(-20deg);
+  transition: left 520ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.vf-btn:hover:not(:disabled)::before {
+  left: 130%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vf-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .vf-btn-outline:hover:not(:disabled),
+  .vf-btn-light:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+}
+
+.vf-btn-primary:hover:not(:disabled) {
+  background: #1e40af;
+  border-color: #1e40af;
+  box-shadow:
+    0 10px 24px -8px rgba(29, 78, 216, 0.55),
+    0 2px 6px rgba(29, 78, 216, 0.25);
+}
+
+.vf-btn-dark:hover:not(:disabled) {
+  box-shadow:
+    0 10px 24px -8px rgba(17, 24, 39, 0.45),
+    0 2px 6px rgba(17, 24, 39, 0.2);
+}
+
+.vf-btn-outline:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+  color: #1d4ed8;
+  box-shadow: 0 8px 18px -8px rgba(29, 78, 216, 0.35);
+}
+
+.vf-btn-light:hover:not(:disabled) {
+  border-color: #d1d5db;
+  box-shadow: 0 8px 18px -10px rgba(17, 24, 39, 0.25);
+}
+
+.vf-btn:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* ===== Slide animasi ganti model mobil di Rekomendasi ===== */
+@keyframes vf-car-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(46px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes vf-car-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-46px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.vf-car-slide-right {
+  animation: vf-car-in-right 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.vf-car-slide-left {
+  animation: vf-car-in-left 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* ===== Preloader landing ===== */
+@keyframes vf-preloader-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes vf-preloader-logo {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes vf-preloader-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.7);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes vf-preloader-text {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.42em;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.22em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vf-preloader-out {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+
+.vf-preloader-out {
+  animation: vf-preloader-out 620ms cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.vf-preloader-logo {
+  animation: vf-preloader-logo 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.vf-preloader-ring {
+  animation: vf-preloader-ring 1700ms cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+.vf-preloader-text {
+  animation: vf-preloader-text 900ms cubic-bezier(0.23, 1, 0.32, 1) 180ms both;
+}
+
+.vf-preloader-bar > span {
+  transform-origin: left center;
+  animation: vf-preloader-bar 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-preloader,
+  .vf-preloader-out {
+    display: none;
+  }
+  .vf-car-slide-right,
+  .vf-car-slide-left {
+    animation: none;
+  }
+}

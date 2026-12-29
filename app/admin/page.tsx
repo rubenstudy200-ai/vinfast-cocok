@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CountUp, type CountUpFormat } from "@/components/ui/count-up";
+import { Reveal } from "@/components/ui/reveal";
+import { SlidingTabLinks } from "@/components/ui/sliding-tab-links";
 import { requireRole } from "@/lib/auth/server";
 import {
   PERIODE_OPTIONS,
@@ -37,16 +39,20 @@ type ModelRow = { id: string; nama: string; varian: string | null };
 function KpiCard({
   label,
   value,
+  format = "integer",
   hint,
 }: {
   label: string;
-  value: string;
+  value: number;
+  format?: CountUpFormat;
   hint?: string;
 }) {
   return (
     <div className="vf-card p-4">
       <p className="text-sm text-zinc-600">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums text-ink">{value}</p>
+      <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
+        <CountUp value={value} format={format} />
+      </p>
       {hint ? <p className="mt-1 text-xs leading-5 text-zinc-500">{hint}</p> : null}
     </div>
   );
@@ -257,25 +263,15 @@ export default async function AdminDashboardPage({
             divalidasi.
           </p>
         </div>
-        <nav aria-label="Filter periode" className="flex gap-1.5">
-          {PERIODE_OPTIONS.map((p) => {
-            const active = p === periode;
-            return (
-              <Link
-                key={p}
-                href={`/admin?periode=${p}`}
-                aria-current={active ? "page" : undefined}
-                className={
-                  active
-                    ? "inline-flex min-h-[44px] items-center rounded-lg bg-blue-700 px-3.5 text-sm font-semibold text-white"
-                    : "inline-flex min-h-[44px] items-center rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-                }
-              >
-                {p} hari
-              </Link>
-            );
-          })}
-        </nav>
+        <SlidingTabLinks
+          ariaLabel="Filter periode"
+          className="w-full sm:w-64"
+          links={PERIODE_OPTIONS.map((p) => ({
+            href: `/admin?periode=${p}`,
+            label: `${p} hari`,
+            active: p === periode,
+          }))}
+        />
       </div>
 
       {errors.length > 0 ? (
@@ -287,28 +283,28 @@ export default async function AdminDashboardPage({
         </p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Reveal className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           label="Pengunjung unik"
-          value={funnel.pengunjungUnik.toLocaleString("id-ID")}
+          value={funnel.pengunjungUnik}
           hint={`dari ${pageViews.length} page_view (anon_id unik)`}
         />
         <KpiCard
           label="Pengguna terdaftar"
-          value={totalUsers.toLocaleString("id-ID")}
+          value={totalUsers}
           hint={`${newUsers.toLocaleString("id-ID")} pengguna baru dalam periode`}
         />
         <KpiCard
           label="Rekomendasi dihitung"
-          value={recs.length.toLocaleString("id-ID")}
+          value={recs.length}
           hint={`${recOkCount} ok · ${recNoModelCount} tidak ada model`}
         />
         <KpiCard
           label="Sesi chat"
-          value={totalSessions.toLocaleString("id-ID")}
+          value={totalSessions}
           hint="sesi baru dalam periode"
         />
-      </div>
+      </Reveal>
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Funnel & konversi */}

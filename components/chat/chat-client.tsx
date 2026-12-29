@@ -115,6 +115,9 @@ export function ChatClient({
   const [loadingSessionId, setLoadingSessionId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [pendingText, setPendingText] = useState<string | null>(null);
+  const [sentId, setSentId] = useState<string | null>(null);
+  const sentTimer = useRef<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [newConsent, setNewConsent] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -185,6 +188,8 @@ export function ChatClient({
     setSending(true);
     setError(null);
     setBanner(null);
+    setPendingText(text);
+    setInput("");
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -217,7 +222,8 @@ export function ChatClient({
               ...prev,
             ];
           });
-          setInput("");
+          setPendingText(null);
+          setSentId(um.id);
         }
         throw new Error(data.error ?? "Gagal mengirim pesan.");
       }
@@ -231,6 +237,10 @@ export function ChatClient({
       const assistantMessage = data.assistantMessage;
 
       setMessages((prev) => [...prev, userMessage, assistantMessage]);
+      setPendingText(null);
+      setSentId(userMessage.id);
+      if (sentTimer.current) window.clearTimeout(sentTimer.current);
+      sentTimer.current = window.setTimeout(() => setSentId(null), 2400);
       setActiveSessionId(sid);
       setSessions((prev) => {
         const exists = prev.some((s) => s.id === sid);
@@ -252,11 +262,13 @@ export function ChatClient({
           )
           .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1));
       });
-      setInput("");
     } catch (err) {
+      // Kembalikan teks ke kotak input bila pengiriman gagal total.
+      setInput((prev) => (prev ? prev : text));
       setError(err instanceof Error ? err.message : "Gagal mengirim pesan.");
     } finally {
       setSending(false);
+      setPendingText(null);
     }
   }
 
@@ -506,10 +518,24 @@ export function ChatClient({
         {messages.map((m) => {
           if (m.role === "user") {
             return (
-              <div key={m.id} className="flex justify-end">
+              <div key={m.id} className="vf-bubble-in flex flex-col items-end">
                 <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#1d4ed8] px-3.5 py-2.5 text-sm leading-6 text-white">
                   {m.isi}
                 </div>
+                {sentId === m.id ? (
+                  <span className="vf-sent-pop mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="h-3 w-3">
+                      <path
+                        d="M3 8.5 6.5 12 13 4.5"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    Terkirim
+                  </span>
+                ) : null}
               </div>
             );
           }
@@ -588,6 +614,25 @@ export function ChatClient({
             </div>
           );
         })}
+
+        {pendingText ? (
+          <div className="vf-bubble-in flex flex-col items-end" aria-live="polite">
+            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#1d4ed8] px-3.5 py-2.5 text-sm leading-6 text-white opacity-80">
+              {pendingText}
+            </div>
+            <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="vf-fly h-3.5 w-3.5">
+                <path
+                  d="M4.5 12 19.5 5l-4 14-3.5-5.5L4.5 12Z"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Mengirim…
+            </span>
+          </div>
+        ) : null}
 
         {sending ? (
           <div className="flex items-start gap-2">

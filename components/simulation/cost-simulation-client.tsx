@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CountUp } from "@/components/ui/count-up";
 import {
   BIAYA_DEFAULTS,
   hitungBiayaKepemilikan,
@@ -258,7 +259,7 @@ export function CostSimulationClient({
                       : "mt-1 text-2xl font-semibold tabular-nums text-amber-800 dark:text-amber-300 sm:text-3xl"
                   }
                 >
-                  {formatRupiah(Math.abs(hasil.penghematanLimaTahun))}
+                  <CountUp value={Math.abs(hasil.penghematanLimaTahun)} format="rupiah" />
                 </p>
                 <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                   ± {formatRupiah(Math.abs(hasil.penghematanPerBulan))}/bulan · ±{" "}

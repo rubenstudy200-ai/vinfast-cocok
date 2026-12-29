@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Titillium_Web } from "next/font/google";
+import { Preloader } from "@/components/ui/preloader";
 import "./globals.css";
 
 /**
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={`${titillium.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink">
+        <Preloader />
         {children}
       </body>
     </html>

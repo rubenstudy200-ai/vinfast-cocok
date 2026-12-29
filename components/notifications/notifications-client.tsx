@@ -155,7 +155,7 @@ export function NotificationsClient({ initialItems }: { initialItems: Notificati
                       {TIPE_LABEL[n.tipe] ?? n.tipe}
                     </span>
                     {!n.dibaca ? (
-                      <span className="rounded-sm bg-[#00c853] px-2 py-0.5 text-[11px] font-semibold text-ink">
+                      <span className="rounded-md bg-blue-700 px-2 py-0.5 text-[11px] font-semibold text-white">
                         Baru
                       </span>
                     ) : null}

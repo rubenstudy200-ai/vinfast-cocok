@@ -67,11 +67,9 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-36 border-t border-zinc-200 pt-8">
-      <h2 className="font-display text-3xl font-medium uppercase leading-none tracking-[0.01em] text-ink">
-        {title}
-      </h2>
-      <div className="mt-5">{children}</div>
+    <section id={id} className="scroll-mt-24 space-y-4 border-t border-zinc-200 pt-8">
+      <h2 className="text-2xl font-bold tracking-tight text-ink">{title}</h2>
+      {children}
     </section>
   );
 }
@@ -87,8 +85,6 @@ export default async function PembeliDashboardPage({
 
   const [
     notificationsRes,
-    unreadRes,
-    recCountRes,
     chatSessionsRes,
     dealersRes,
     docsRes,
@@ -101,15 +97,6 @@ export default async function PembeliDashboardPage({
       .eq("user_id", current.userId)
       .order("created_at", { ascending: false })
       .limit(50),
-    supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", current.userId)
-      .eq("dibaca", false),
-    supabase
-      .from("recommendations")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", current.userId),
     supabase
       .from("chat_sessions")
       .select("id, judul, consent_followup, created_at, updated_at")
@@ -235,11 +222,6 @@ export default async function PembeliDashboardPage({
   );
 
   const notifications = (notificationsRes.data ?? []) as unknown as NotificationItem[];
-  const unread = unreadRes.count ?? 0;
-  const recCount = recCountRes.count ?? 0;
-  const activeBooking = bookings.filter(
-    (b) => b.status === "diajukan" || b.status === "dikonfirmasi",
-  ).length;
   const hasDocuments = (docsRes.count ?? 0) > 0;
 
   if (notificationsRes.error) console.error("[dashboard] notifikasi:", notificationsRes.error.message);
@@ -251,46 +233,29 @@ export default async function PembeliDashboardPage({
     <>
       <VisitTracker />
       <AppShell role="pembeli" profile={current.profile}>
-        <div className="mx-auto max-w-6xl space-y-12 pb-10">
-          <header>
-            <h1 className="font-display text-4xl font-medium uppercase leading-[0.98] tracking-[-0.01em] text-ink sm:text-5xl">
-              Halo, {current.profile.nama}.
+        <div className="mx-auto max-w-3xl space-y-12 pb-8">
+          {/* Home: satu headline, satu tombol utama */}
+          <header className="pt-2">
+            <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              Temukan mobil VinFast yang cocok untuk Anda.
             </h1>
-            <div className="mt-6 grid grid-cols-3 border-y border-zinc-200">
-              <div className="py-4 pr-4">
-                <p className="text-2xl font-medium leading-none tabular-nums text-ink sm:text-3xl">
-                  {unread}
-                </p>
-                <p className="mt-1.5 text-xs text-zinc-500">Notifikasi belum dibaca</p>
-              </div>
-              <div className="border-l border-zinc-200 px-4 py-4">
-                <p className="text-2xl font-medium leading-none tabular-nums text-ink sm:text-3xl">
-                  {activeBooking}
-                </p>
-                <p className="mt-1.5 text-xs text-zinc-500">Booking aktif</p>
-              </div>
-              <div className="border-l border-zinc-200 px-4 py-4">
-                <p className="text-2xl font-medium leading-none tabular-nums text-ink sm:text-3xl">
-                  {recCount}
-                </p>
-                <p className="mt-1.5 text-xs text-zinc-500">Rekomendasi tersimpan</p>
-              </div>
-            </div>
+            <a href="#rekomendasi" className="vf-btn vf-btn-primary mt-6">
+              Cari mobil yang cocok
+            </a>
           </header>
 
-          <Section id="rekomendasi" title="Rekomendasi">
+          <Section id="rekomendasi" title="Rekomendasi mobil">
             <RecommendationClient />
           </Section>
 
-          <Section id="chat" title="Chatbot">
+          <Section id="chat" title="Tanya chatbot">
             {!hasDocuments ? (
               <p
                 role="status"
-                className="mb-4 rounded-sm border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-6 text-zinc-700"
+                className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800"
               >
-                Dokumen resmi untuk RAG belum tersedia di database. Chatbot akan menjawab
-                &ldquo;belum menemukan informasi&rdquo; sampai dokumen resmi ditambahkan dan
-                diindeks.
+                Dokumen resmi untuk RAG belum tersedia. Chatbot akan menjawab belum menemukan
+                informasi sampai dokumen resmi ditambahkan dan diindeks.
               </p>
             ) : null}
             <ChatClient
@@ -301,64 +266,78 @@ export default async function PembeliDashboardPage({
             />
           </Section>
 
-          <Section id="simulasi-biaya" title="Simulasi Biaya">
-            <CostSimulationClient models={simulationModels} />
-          </Section>
-
-          <Section id="booking" title="Booking">
+          <Section id="booking" title="Booking test drive">
             <BookingClient
               models={bookingModels}
               dealers={bookingDealers}
               initialModelId={modelParam}
             />
 
-            <div className="mt-8 border-t border-zinc-200 pt-6">
-              <h3 className="font-display text-2xl font-medium uppercase leading-none tracking-[0.01em] text-ink">
-                Booking saya
-              </h3>
+            <div className="space-y-3 pt-2">
+              <h3 className="text-lg font-semibold text-ink">Booking saya</h3>
               {bookings.length === 0 ? (
-                <p className="mt-4 border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500">
+                <p className="rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-6 text-center text-sm text-zinc-500">
                   Belum ada booking test drive.
                 </p>
               ) : (
-                <ul className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
-                  {bookings.map((b) => {
-                    const status = isBookingStatus(b.status) ? b.status : "diajukan";
-                    return (
-                      <li
-                        key={b.id}
-                        className="flex flex-wrap items-start justify-between gap-3 py-4"
-                      >
-                        <div className="min-w-0">
-                          <p className="font-medium text-ink">
-                            {modelMap.get(b.model_id) ?? "Model tidak tersedia"}
-                          </p>
-                          <p className="mt-0.5 text-sm text-zinc-500">
-                            {dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia"}
-                          </p>
-                          <p className="mt-1 text-sm tabular-nums text-zinc-700">
-                            {formatTanggalPanjang(b.tanggal)} · {formatJamSlot(b.slot)} WIB
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-4">
-                          <span
-                            className={`rounded-sm px-2.5 py-1 text-xs font-semibold ${STATUS_BADGE_CLASS[status]}`}
-                          >
-                            {STATUS_LABEL[status]}
-                          </span>
-                          <Link
-                            href={`/booking/${b.id}`}
-                            className="text-sm font-medium text-ink underline underline-offset-4 hover:text-emerald-700"
-                          >
-                            Detail
-                          </Link>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+                  <table className="vf-table">
+                    <thead>
+                      <tr>
+                        <th>Model &amp; dealer</th>
+                        <th>Jadwal</th>
+                        <th>Status</th>
+                        <th>
+                          <span className="sr-only">Aksi</span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bookings.map((b) => {
+                        const status = isBookingStatus(b.status) ? b.status : "diajukan";
+                        return (
+                          <tr key={b.id}>
+                            <td>
+                              <p className="font-medium text-ink">
+                                {modelMap.get(b.model_id) ?? "Model tidak tersedia"}
+                              </p>
+                              <p className="mt-0.5 text-xs text-zinc-500">
+                                {dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia"}
+                              </p>
+                            </td>
+                            <td className="whitespace-nowrap">
+                              {formatTanggalPanjang(b.tanggal)}
+                              <span className="block text-xs text-zinc-500">
+                                {formatJamSlot(b.slot)} WIB
+                              </span>
+                            </td>
+                            <td>
+                              <span
+                                className={`inline-block rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
+                              >
+                                {STATUS_LABEL[status]}
+                              </span>
+                            </td>
+                            <td className="text-right">
+                              <Link
+                                href={`/booking/${b.id}`}
+                                className="font-medium text-blue-700 underline underline-offset-2"
+                              >
+                                Detail
+                              </Link>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
+          </Section>
+
+          <Section id="simulasi-biaya" title="Simulasi biaya">
+            <CostSimulationClient models={simulationModels} />
           </Section>
 
           <Section id="notifikasi" title="Notifikasi">
@@ -366,7 +345,7 @@ export default async function PembeliDashboardPage({
           </Section>
 
           <Section id="profil" title="Profil">
-            <div className="max-w-xl border border-zinc-200 bg-white p-5">
+            <div className="vf-card p-5">
               <p className="text-sm text-zinc-600">{current.profile.email}</p>
               <div className="mt-4">
                 <ProfileForm nama={current.profile.nama} telepon={current.profile.telepon} />

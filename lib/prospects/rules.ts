@@ -30,10 +30,9 @@ export const TINGKAT_MINAT_LABEL: Record<TingkatMinat, string> = {
 };
 
 export const TINGKAT_MINAT_BADGE: Record<TingkatMinat, string> = {
-  tinggi:
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  sedang: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  rendah: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  tinggi: "bg-green-50 text-green-700 border border-green-200",
+  sedang: "bg-amber-50 text-amber-700 border border-amber-200",
+  rendah: "bg-zinc-100 text-zinc-600 border border-zinc-200",
 };
 
 export const SUMBER_DATA = ["chat", "rekomendasi", "booking", "permintaan_sales"] as const;

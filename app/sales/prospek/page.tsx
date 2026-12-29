@@ -66,8 +66,13 @@ function latestIso(a: string, b: string): string {
   return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
 }
 
-export default async function ProspekPage() {
+export default async function ProspekPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ minat?: string }>;
+}) {
   const current = await requireRole(["sales"]);
+  const { minat: minatParam } = await searchParams;
   const dealerId = current.profile.dealer_id;
 
   if (!dealerId) {
@@ -209,148 +214,156 @@ export default async function ProspekPage() {
     return a.nama.localeCompare(b.nama, "id");
   });
 
+  const filterMinat: TingkatMinat | "semua" =
+    minatParam === "tinggi" || minatParam === "sedang" || minatParam === "rendah"
+      ? minatParam
+      : "semua";
+  const filteredRows =
+    filterMinat === "semua" ? rows : rows.filter((r) => r.tingkat === filterMinat);
   const countByTingkat = (tingkat: TingkatMinat | null) =>
     rows.filter((r) => r.tingkat === tingkat).length;
+  const tabs: Array<{ value: TingkatMinat | "semua"; label: string }> = [
+    { value: "semua", label: "Semua" },
+    { value: "tinggi", label: "Tinggi" },
+    { value: "sedang", label: "Sedang" },
+    { value: "rendah", label: "Rendah" },
+  ];
 
   return (
-    <section className="mx-auto max-w-5xl space-y-5">
+    <section className="space-y-5">
       <div>
-        <p className="vf-eyebrow text-emerald-700 dark:text-emerald-400">
-          Halaman sales dealer
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-medium uppercase leading-[1.02] tracking-[-0.01em] text-ink dark:text-zinc-100 sm:text-4xl">
-          Daftar prospek
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          Hanya prospek ber-consent yang terhubung ke dealer Anda melalui booking test drive atau
-          permintaan &ldquo;Minta dihubungi sales&rdquo; yang ditampilkan. Prospek diurutkan dari
-          tingkat minat tertinggi lalu aktivitas terbaru. Kategori keraguan dikelompokkan AI,
-          sedangkan tingkat minat dihitung aturan kode.
+        <h1 className="text-2xl font-bold tracking-tight text-ink">Daftar prospek</h1>
+        <p className="mt-1 text-sm text-zinc-600">
+          Prospek ber-consent yang terhubung ke dealer Anda, diurutkan dari minat tertinggi.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 text-xs">
-        <span className="rounded-full bg-zinc-100 px-3 py-1 font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-          Total {rows.length} prospek
-        </span>
-        <span className={`rounded-full px-3 py-1 font-semibold ${TINGKAT_MINAT_BADGE.tinggi}`}>
-          Tinggi {countByTingkat("tinggi")}
-        </span>
-        <span className={`rounded-full px-3 py-1 font-semibold ${TINGKAT_MINAT_BADGE.sedang}`}>
-          Sedang {countByTingkat("sedang")}
-        </span>
-        <span className={`rounded-full px-3 py-1 font-semibold ${TINGKAT_MINAT_BADGE.rendah}`}>
-          Rendah {countByTingkat("rendah")}
-        </span>
-        {countByTingkat(null) > 0 ? (
-          <span className="rounded-full border border-dashed border-amber-400 px-3 py-1 font-medium text-amber-800 dark:text-amber-300">
-            Belum terklasifikasi {countByTingkat(null)}
-          </span>
-        ) : null}
+      <div className="flex flex-wrap gap-2" role="navigation" aria-label="Filter tingkat minat">
+        {tabs.map((tab) => {
+          const active = filterMinat === tab.value;
+          const jumlah =
+            tab.value === "semua" ? rows.length : countByTingkat(tab.value);
+          return (
+            <Link
+              key={tab.value}
+              href={tab.value === "semua" ? "/sales/prospek" : `/sales/prospek?minat=${tab.value}`}
+              aria-current={active ? "page" : undefined}
+              className={
+                active
+                  ? "inline-flex min-h-[44px] items-center rounded-lg bg-blue-700 px-3.5 text-sm font-semibold text-white"
+                  : "inline-flex min-h-[44px] items-center rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+              }
+            >
+              {tab.label} <span className="ml-1.5 tabular-nums opacity-80">{jumlah}</span>
+            </Link>
+          );
+        })}
       </div>
 
       {loadError ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-        >
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           Gagal memuat data prospek. Coba muat ulang halaman beberapa saat lagi.
         </p>
-      ) : rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
-          Belum ada prospek ber-consent untuk dealer Anda. Prospek muncul setelah pembeli membuat
-          booking test drive atau meminta dihubungi sales ke dealer Anda.
+      ) : filteredRows.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-8 text-center text-sm text-zinc-500">
+          {rows.length === 0
+            ? "Belum ada prospek ber-consent untuk dealer Anda."
+            : "Tidak ada prospek dengan tingkat minat ini."}
         </p>
       ) : (
-        <ul className="space-y-3">
-          {rows.map((row) => {
-            const concern = row.concern;
-            const gagal = !concern || concern.status === "gagal";
-            return (
-              <li
-                key={row.userId}
-                className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+          <table className="vf-table">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Keraguan utama</th>
+                <th>Minat</th>
+                <th>Aktivitas terakhir</th>
+                <th>Aksi berikutnya</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredRows.map((row) => {
+                const concern = row.concern;
+                const gagal = !concern || concern.status === "gagal";
+                const nextAction =
+                  row.activeBookingCount > 0
+                    ? "Konfirmasi booking"
+                    : row.requestCount > 0
+                      ? "Tindak lanjuti permintaan"
+                      : "Tindak lanjuti prospek";
+                return (
+                  <tr key={row.userId}>
+                    <td>
+                      <Link
+                        href={`/sales/prospek/${row.userId}`}
+                        className="font-medium text-ink underline-offset-2 hover:text-blue-700 hover:underline"
+                      >
                         {row.nama}
-                      </h2>
-                      {row.tingkat ? (
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TINGKAT_MINAT_BADGE[row.tingkat]}`}
-                        >
-                          Minat {TINGKAT_MINAT_LABEL[row.tingkat]}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        {[row.email, row.telepon].filter(Boolean).join(" · ") || "Kontak belum tersedia"}
+                      </p>
+                    </td>
+                    <td>
+                      {row.kategoriUtama ? (
+                        <span className="font-medium text-ink">
+                          {KATEGORI_LABEL[row.kategoriUtama]}
                         </span>
                       ) : (
-                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        <span className="text-zinc-500">Belum terklasifikasi</span>
+                      )}
+                      {concern?.status === "gagal" ? (
+                        <span className="block text-xs text-amber-700">Kategori fallback</span>
+                      ) : null}
+                      {row.kategoriLain.length > 0 ? (
+                        <span className="mt-0.5 block text-xs text-zinc-500">
+                          {row.kategoriLain.map((k) => KATEGORI_LABEL[k]).join(", ")}
+                        </span>
+                      ) : null}
+                      {concern?.alasan ? (
+                        <span className="mt-1 block max-w-sm text-xs leading-5 text-zinc-600">
+                          {concern.alasan}
+                        </span>
+                      ) : gagal ? (
+                        <span className="mt-1 block text-xs text-zinc-500">
+                          {CONCERN_STATUS_LABEL.gagal}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td>
+                      {row.tingkat ? (
+                        <span
+                          className={`inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ${TINGKAT_MINAT_BADGE[row.tingkat]}`}
+                        >
+                          {TINGKAT_MINAT_LABEL[row.tingkat]}
+                        </span>
+                      ) : (
+                        <span className="inline-block rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">
                           Belum terklasifikasi
                         </span>
                       )}
-                      {concern?.status === "gagal" ? (
-                        <span className="rounded-full border border-amber-300 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-800 dark:text-amber-300">
-                          Kategori fallback
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <p className="mt-1 text-xs text-zinc-500">
-                      {[row.email, row.telepon].filter(Boolean).join(" · ") || "Kontak belum tersedia"}
-                    </p>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      {row.kategoriUtama ? (
-                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                          Utama: {KATEGORI_LABEL[row.kategoriUtama]}
-                        </span>
-                      ) : null}
-                      {row.kategoriLain.map((k) => (
-                        <span
-                          key={k}
-                          className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                        >
-                          {KATEGORI_LABEL[k]}
-                        </span>
-                      ))}
-                    </div>
-
-                    {concern?.alasan ? (
-                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-zinc-700 dark:text-zinc-300">
-                        {concern.alasan}
-                      </p>
-                    ) : (
-                      <p className="mt-2 text-sm text-zinc-500">
-                        {CONCERN_STATUS_LABEL.gagal} — jalankan klasifikasi ulang dari halaman
-                        detail.
-                      </p>
-                    )}
-
-                    <p className="mt-2 text-xs text-zinc-500">
-                      Booking: {row.bookingCount} (aktif {row.activeBookingCount}) · Permintaan
-                      sales: {row.requestCount} · Aktivitas terakhir{" "}
-                      {formatTanggalWaktu(row.latestActivity)}
-                    </p>
-                  </div>
-
-                  <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <Link
-                      href={`/sales/prospek/${row.userId}`}
-                      className="vf-btn vf-btn-primary"
-                    >
-                      Lihat detail
-                    </Link>
-                    {gagal ? (
-                      <span className="text-[11px] text-amber-700 dark:text-amber-400">
-                        {CONCERN_STATUS_LABEL.gagal}
+                      <span className="mt-1 block text-xs text-zinc-500">
+                        Booking {row.bookingCount} · Permintaan {row.requestCount}
                       </span>
-                    ) : null}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                    </td>
+                    <td className="whitespace-nowrap text-xs text-zinc-600">
+                      {formatTanggalWaktu(row.latestActivity)}
+                    </td>
+                    <td>
+                      <Link
+                        href={`/sales/prospek/${row.userId}`}
+                        className="vf-btn vf-btn-outline !min-h-11 !px-3 !py-2 text-sm"
+                      >
+                        {nextAction}
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );

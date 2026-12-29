@@ -6,9 +6,8 @@ import type { AuthActionState } from "@/lib/auth/types";
 
 const initialState: AuthActionState = {};
 
-const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
-const labelClass = "mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200";
+const inputClass = "vf-input";
+const labelClass = "mb-1.5 block text-sm font-medium text-ink";
 
 export function ProfileForm({
   nama,
@@ -67,7 +66,7 @@ export function ProfileForm({
       {state.success ? (
         <p
           role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+          className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
         >
           {state.success}
         </p>

@@ -15,8 +15,8 @@ export const NAV_ITEMS: Record<AppRole, readonly NavItem[]> = {
   pembeli: [
     { href: "/#rekomendasi", label: "Rekomendasi" },
     { href: "/#chat", label: "Chatbot" },
-    { href: "/#simulasi-biaya", label: "Simulasi Biaya" },
     { href: "/#booking", label: "Booking" },
+    { href: "/#simulasi-biaya", label: "Simulasi Biaya" },
     { href: "/#notifikasi", label: "Notifikasi" },
     { href: "/#profil", label: "Profil" },
   ],
@@ -35,19 +35,19 @@ export const NAV_ITEMS: Record<AppRole, readonly NavItem[]> = {
 };
 
 function isActive(pathname: string, href: string): boolean {
-  // Tautan anchor (dashboard satu halaman) tidak diberi status aktif per section.
   if (href.includes("#")) return false;
   if (pathname === href) return true;
-  // /admin tidak boleh aktif untuk /admin/models (hanya prefix untuk item non-root)
   return href !== "/admin" && pathname.startsWith(`${href}/`);
 }
 
 export function NavLinks({
   role,
   initialUnread = 0,
+  variant = "sidebar",
 }: {
   role: AppRole;
   initialUnread?: number;
+  variant?: "sidebar" | "mobile";
 }) {
   const pathname = usePathname();
   const items = NAV_ITEMS[role];
@@ -60,7 +60,6 @@ export function NavLinks({
     setUnread(initialUnread);
   }
 
-  // Polling ringan badge belum dibaca tiap 30 detik (PRD 4.2).
   useEffect(() => {
     if (!hasNotifications) return;
     let active = true;
@@ -90,8 +89,39 @@ export function NavLinks({
     };
   }, [hasNotifications]);
 
+  if (variant === "mobile") {
+    return (
+      <nav aria-label="Navigasi utama" className="flex gap-1 overflow-x-auto px-3 py-2">
+        {items.map((item) => {
+          const active = isActive(pathname, item.href);
+          const showBadge = item.href === "/notifikasi" && unread > 0;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
+              className={
+                active
+                  ? "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-blue-50 px-3 text-sm font-semibold text-blue-700"
+                  : "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
+              }
+            >
+              {item.label}
+              {showBadge ? (
+                <span className="rounded-md bg-blue-700 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
+
   return (
-    <nav aria-label="Navigasi utama" className="flex gap-0.5 overflow-x-auto">
+    <nav aria-label="Navigasi utama" className="flex flex-col gap-1">
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         const showBadge = item.href === "/notifikasi" && unread > 0;
@@ -103,13 +133,13 @@ export function NavLinks({
             aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
             className={
               active
-                ? "relative inline-flex shrink-0 items-center gap-1.5 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-emerald-400"
-                : "relative inline-flex shrink-0 items-center gap-1.5 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400 transition-colors duration-150 hover:bg-white/5 hover:text-white"
+                ? "flex min-h-[44px] items-center justify-between gap-2 rounded-lg bg-blue-50 px-3 text-sm font-semibold text-blue-700"
+                : "flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
             }
           >
             {item.label}
             {showBadge ? (
-              <span className="rounded-sm bg-emerald-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-ink">
+              <span className="rounded-md bg-blue-700 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
                 {unread > 99 ? "99+" : unread}
               </span>
             ) : null}

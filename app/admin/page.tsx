@@ -17,12 +17,11 @@ import {
 import {
   KATEGORI_KERAGUAN,
   KATEGORI_LABEL,
-  TINGKAT_MINAT_BADGE,
   TINGKAT_MINAT_LABEL,
   type KategoriKeraguan,
   type TingkatMinat,
 } from "@/lib/prospects/rules";
-import { BOOKING_STATUSES, STATUS_LABEL, isBookingStatus, type BookingStatus } from "@/lib/booking/status";
+import { BOOKING_STATUSES, STATUS_BADGE_CLASS, STATUS_LABEL, isBookingStatus, type BookingStatus } from "@/lib/booking/status";
 import { createClient } from "@/lib/supabase/server";
 import { formatTanggalWaktu } from "@/lib/utils/format";
 
@@ -45,11 +44,9 @@ function KpiCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
-        {value}
-      </p>
+    <div className="vf-card p-4">
+      <p className="text-sm text-zinc-600">{label}</p>
+      <p className="mt-1 text-3xl font-bold tabular-nums text-ink">{value}</p>
       {hint ? <p className="mt-1 text-xs leading-5 text-zinc-500">{hint}</p> : null}
     </div>
   );
@@ -71,7 +68,7 @@ export default async function AdminDashboardPage({
 }: {
   searchParams: Promise<{ periode?: string }>;
 }) {
-  const current = await requireRole(["admin"]);
+  await requireRole(["admin"]);
   const { periode: periodeParam } = await searchParams;
   const periode: PeriodeHari = parsePeriode(periodeParam);
   const since = periodeSinceIso(periode);
@@ -231,7 +228,6 @@ export default async function AdminDashboardPage({
       ...agg,
     }))
     .sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama, "id"));
-  const maxDealerReq = Math.max(1, ...dealerRequestRows.map((d) => d.total));
 
   const distribusi = hitungDistribusiKategori(concerns);
   const maxKategori = Math.max(1, ...KATEGORI_KERAGUAN.map((k) => distribusi[k].total));
@@ -253,16 +249,12 @@ export default async function AdminDashboardPage({
     <section className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="vf-eyebrow text-emerald-700 dark:text-emerald-400">
-            Halaman admin
-          </p>
-          <h1 className="mt-3 font-display text-3xl font-medium uppercase leading-[1.02] tracking-[-0.01em] text-ink dark:text-zinc-100 sm:text-4xl">
-            Dashboard tren &amp; KPI
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
+            Dashboard admin
           </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-            Halo {current.profile.nama}. Ringkasan agregat pengguna, funnel, booking, kategori
-            keraguan, dan pertanyaan chatbot yang belum terjawab untuk {periode} hari terakhir.
-            Semua angka KPI adalah asumsi awal yang perlu divalidasi.
+          <p className="mt-1 max-w-3xl text-sm leading-6 text-zinc-600">
+            Ringkasan {periode} hari terakhir. Semua angka KPI adalah asumsi awal yang perlu
+            divalidasi.
           </p>
         </div>
         <nav aria-label="Filter periode" className="flex gap-1.5">
@@ -275,8 +267,8 @@ export default async function AdminDashboardPage({
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white"
-                    : "rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    ? "inline-flex min-h-[44px] items-center rounded-lg bg-blue-700 px-3.5 text-sm font-semibold text-white"
+                    : "inline-flex min-h-[44px] items-center rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
                 }
               >
                 {p} hari
@@ -392,28 +384,26 @@ export default async function AdminDashboardPage({
           <p className="mt-1 text-xs text-zinc-500">
             {bookings.length} booking dibuat dalam {periode} hari terakhir.
           </p>
-          <ul className="mt-4 space-y-3">
-            {BOOKING_STATUSES.map((status) => {
-              const count = bookingByStatus[status];
-              const pct = bookings.length > 0 ? (count / bookings.length) * 100 : 0;
-              return (
-                <li key={status}>
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${TINGKAT_MINAT_BADGE.sedang}`}>
+          <table className="vf-table mt-4">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th className="text-right">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody>
+              {BOOKING_STATUSES.map((status) => (
+                <tr key={status}>
+                  <td>
+                    <span className={`inline-block rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}>
                       {STATUS_LABEL[status]}
                     </span>
-                    <span className="tabular-nums text-zinc-600 dark:text-zinc-400">{count}</span>
-                  </div>
-                  <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                    <div
-                      className="h-full rounded-full bg-emerald-600"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                  </td>
+                  <td className="text-right tabular-nums">{bookingByStatus[status]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <p className="mt-3 text-xs text-zinc-500">
             Perubahan status booking dilakukan oleh sales dealer terkait (konfirmasi, selesai,
             batal); dashboard admin menampilkan agregat semua dealer.
@@ -502,24 +492,24 @@ export default async function AdminDashboardPage({
           {dealerRequestRows.length === 0 ? (
             <p className="mt-4 text-sm text-zinc-500">Belum ada permintaan pada periode ini.</p>
           ) : (
-            <ul className="mt-4 space-y-3">
-              {dealerRequestRows.map((d) => (
-                <li key={d.dealerId}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                    <span className="font-medium text-zinc-800 dark:text-zinc-200">{d.nama}</span>
-                    <span className="text-xs tabular-nums text-zinc-500">
-                      {d.total} total · {d.baru} baru
-                    </span>
-                  </div>
-                  <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                    <div
-                      className="h-full rounded-full bg-emerald-600"
-                      style={{ width: `${(d.total / maxDealerReq) * 100}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <table className="vf-table mt-4">
+              <thead>
+                <tr>
+                  <th>Dealer</th>
+                  <th className="text-right">Total</th>
+                  <th className="text-right">Baru</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dealerRequestRows.map((d) => (
+                  <tr key={d.dealerId}>
+                    <td>{d.nama}</td>
+                    <td className="text-right tabular-nums">{d.total}</td>
+                    <td className="text-right tabular-nums">{d.baru}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </section>
       </div>
@@ -613,32 +603,29 @@ function BarListSection({
   rows: Array<{ key: string; label: string; count: number; max: number }>;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
-    >
-      <h2 id={id} className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+    <section aria-labelledby={id} className="vf-card p-5">
+      <h2 id={id} className="text-base font-semibold text-ink">
         {title}
       </h2>
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-zinc-500">{emptyText}</p>
       ) : (
-        <ul className="mt-4 space-y-3">
-          {rows.map((row) => (
-            <li key={row.key}>
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span className="font-medium text-zinc-800 dark:text-zinc-200">{row.label}</span>
-                <span className="tabular-nums text-zinc-600 dark:text-zinc-400">{row.count}</span>
-              </div>
-              <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <div
-                  className="h-full rounded-full bg-emerald-600"
-                  style={{ width: `${(row.count / row.max) * 100}%` }}
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <table className="vf-table mt-3">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th className="text-right">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <td>{row.label}</td>
+                <td className="text-right tabular-nums">{row.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );

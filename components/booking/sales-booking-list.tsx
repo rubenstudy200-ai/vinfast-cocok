@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -71,88 +70,86 @@ export function SalesBookingList({ rows }: { rows: SalesBookingRow[] }) {
   return (
     <div className="space-y-3">
       {error ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-        >
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>
       ) : null}
 
-      <ul className="space-y-3">
-        {rows.map((b) => {
-          const actions = availableActions({
-            status: b.status,
-            role: "sales",
-            adalahPemilik: false,
-            salesDealerTerkait: true,
-          });
-          const busy = loadingId === b.id;
-          return (
-            <li
-              key={b.id}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">{b.modelNama}</p>
-                  <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-                    {b.pembeliNama}
-                    {b.pembeliEmail ? ` · ${b.pembeliEmail}` : ""}
-                    {b.pembeliTelepon ? ` · ${b.pembeliTelepon}` : ""}
-                  </p>
-                  <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-                    {formatTanggalPanjang(b.tanggal)} · pukul {formatJamSlot(b.slot)} WIB
-                  </p>
-                  {b.catatan?.trim() ? (
-                    <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                      Catatan: {b.catatan}
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <table className="vf-table">
+          <thead>
+            <tr>
+              <th>Pembeli</th>
+              <th>Model &amp; jadwal</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((b) => {
+              const actions = availableActions({
+                status: b.status,
+                role: "sales",
+                adalahPemilik: false,
+                salesDealerTerkait: true,
+              });
+              const busy = loadingId === b.id;
+              return (
+                <tr key={b.id}>
+                  <td>
+                    <p className="font-medium text-ink">{b.pembeliNama}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      {[b.pembeliEmail, b.pembeliTelepon].filter(Boolean).join(" · ") || "Kontak belum tersedia"}
                     </p>
-                  ) : null}
-                  <p className="mt-1 text-[11px] text-zinc-500">
-                    Diajukan {formatTanggalWaktu(b.created_at)} · consent follow-up tercatat
-                  </p>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE_CLASS[b.status]}`}
-                >
-                  {STATUS_LABEL[b.status]}
-                </span>
-              </div>
-
-              {actions.length > 0 ? (
-                <div className="mt-3 flex flex-wrap gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                  {actions.map((aksi) => (
-                    <button
-                      key={aksi}
-                      type="button"
-                      onClick={() => run(b.id, aksi)}
-                      disabled={busy}
-                      className={
-                        aksi === "batal"
-                          ? "rounded-lg border border-red-300 px-3 py-1.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950"
-                          : "vf-btn vf-btn-primary !min-h-8 !px-3 !py-1.5 disabled:cursor-not-allowed"
-                      }
+                    <p className="mt-1 text-xs text-zinc-500">
+                      Diajukan {formatTanggalWaktu(b.created_at)} · consent tercatat
+                    </p>
+                  </td>
+                  <td>
+                    <p className="font-medium text-ink">{b.modelNama}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      {formatTanggalPanjang(b.tanggal)} · {formatJamSlot(b.slot)} WIB
+                    </p>
+                    {b.catatan?.trim() ? (
+                      <p className="mt-1 max-w-xs text-xs text-zinc-600">{b.catatan}</p>
+                    ) : null}
+                  </td>
+                  <td>
+                    <span
+                      className={`inline-block whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[b.status]}`}
                     >
-                      {busy && loadingAksi === aksi ? "Memproses…" : AKSI_LABEL[aksi]}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-3 border-t border-zinc-100 pt-3 text-xs text-zinc-500 dark:border-zinc-800">
-                  Status {STATUS_LABEL[b.status]} bersifat final.{" "}
-                  <Link
-                    href="/notifikasi"
-                    className="underline underline-offset-2 hover:text-emerald-700 dark:hover:text-emerald-400"
-                  >
-                    Lihat notifikasi
-                  </Link>
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                      {STATUS_LABEL[b.status]}
+                    </span>
+                  </td>
+                  <td>
+                    {actions.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {actions.map((aksi) => (
+                          <button
+                            key={aksi}
+                            type="button"
+                            onClick={() => run(b.id, aksi)}
+                            disabled={busy}
+                            className={
+                              aksi === "batal"
+                                ? "inline-flex min-h-[44px] items-center rounded-xl border border-red-300 bg-white px-3 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                : "vf-btn vf-btn-primary !min-h-11 !px-3 !py-2 text-sm disabled:cursor-not-allowed"
+                            }
+                          >
+                            {busy && loadingAksi === aksi ? "Memproses…" : AKSI_LABEL[aksi]}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-zinc-500">Status final</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -22,10 +22,10 @@ export const AKSI_LABEL: Record<BookingAction, string> = {
 };
 
 export const STATUS_BADGE_CLASS: Record<BookingStatus, string> = {
-  diajukan: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  dikonfirmasi: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300",
-  selesai: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  batal: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  diajukan: "bg-amber-50 text-amber-700 border border-amber-200",
+  dikonfirmasi: "bg-blue-50 text-blue-700 border border-blue-200",
+  selesai: "bg-green-50 text-green-700 border border-green-200",
+  batal: "bg-zinc-100 text-zinc-600 border border-zinc-200",
 };
 
 export function isBookingStatus(value: unknown): value is BookingStatus {

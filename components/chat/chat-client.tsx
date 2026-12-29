@@ -45,6 +45,13 @@ type MessageResponse = {
 const AI_DISCLAIMER =
   "Jawaban AI dapat salah; konfirmasi ke sales sebelum keputusan pembelian.";
 
+const SARAN_PERTANYAAN = [
+  "Berapa jarak tempuh VF 5?",
+  "Berapa harga OTR VF 6 Eco?",
+  "Bagaimana cara charging di rumah?",
+  "Apa saja syarat garansinya?",
+];
+
 function formatTanggal(dateStr: string | null | undefined): string {
   if (!dateStr) return "tanggal belum tersedia";
   const date = new Date(dateStr);
@@ -502,8 +509,21 @@ export function ChatClient({
 
         <form
           onSubmit={sendMessage}
-          className="border-t border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900"
+          className="border-t border-zinc-200 bg-white px-4 py-3"
         >
+          <div className="mb-3 flex flex-wrap gap-2" aria-label="Saran pertanyaan">
+            {SARAN_PERTANYAAN.map((saran) => (
+              <button
+                key={saran}
+                type="button"
+                onClick={() => setInput(saran)}
+                disabled={sending}
+                className="min-h-[44px] rounded-full border border-zinc-200 bg-zinc-50 px-3 text-left text-xs text-zinc-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-60"
+              >
+                {saran}
+              </button>
+            ))}
+          </div>
           {activeSessionId === null ? (
             <label className="mb-2 flex items-start gap-2 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
               <input

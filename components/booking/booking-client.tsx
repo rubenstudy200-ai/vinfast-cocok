@@ -33,8 +33,7 @@ export type SlotResponse = {
   slots: SlotAvailability[];
 };
 
-const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+const inputClass = "vf-input";
 
 function namaLengkap(m: { nama: string; varian: string | null }): string {
   return m.varian ? `${m.nama} ${m.varian}` : m.nama;
@@ -198,7 +197,7 @@ export function BookingClient({
         dealer, tanggal, dan slot. Semua waktu mengikuti WIB.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-4 grid gap-4 sm:grid-cols-2" noValidate>
+      <form onSubmit={handleSubmit} className="mt-4 grid gap-4" noValidate>
         <div>
           <label htmlFor="model" className="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
             Model <span className="text-red-600">*</span>
@@ -305,7 +304,7 @@ export function BookingClient({
           </p>
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label htmlFor="catatan" className="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
             Catatan <span className="font-normal text-zinc-500">(opsional, maks 500 karakter)</span>
           </label>
@@ -322,7 +321,7 @@ export function BookingClient({
           />
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label className="flex items-start gap-2.5 text-sm leading-6 text-zinc-700 dark:text-zinc-300">
             <input
               type="checkbox"
@@ -346,7 +345,7 @@ export function BookingClient({
         {slotError ? (
           <p
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
           >
             {slotError}
           </p>
@@ -355,7 +354,7 @@ export function BookingClient({
         {dealerId && !slotLoading && !slotError && slots.length > 0 && !hasAvailableSlot ? (
           <p
             role="status"
-            className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 sm:col-span-2 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
+            className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
           >
             Tidak ada slot tersedia pada tanggal ini untuk dealer tersebut. Silakan pilih tanggal
             atau dealer lain.
@@ -365,7 +364,7 @@ export function BookingClient({
         {error ? (
           <p
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
           >
             {error}
           </p>
@@ -374,7 +373,7 @@ export function BookingClient({
         {success ? (
           <div
             role="status"
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 sm:col-span-2 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+            className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
           >
             <p className="font-semibold">Booking berhasil diajukan.</p>
             <p className="mt-1">
@@ -390,7 +389,7 @@ export function BookingClient({
           </div>
         ) : null}
 
-        <div className="sm:col-span-2">
+        <div>
           <button
             type="submit"
             disabled={submitting}

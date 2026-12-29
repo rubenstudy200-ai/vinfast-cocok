@@ -27,7 +27,7 @@ export function AuthShell({
           alt="VinFast VF 5 — foto resmi VinFast Indonesia"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(10,13,12,0.72)_0%,rgba(10,13,12,0.42)_40%,rgba(10,13,12,0.94)_100%)]" />
+        <div className="absolute inset-0 -z-10 bg-zinc-950/65" />
 
         <Link href="/" className="flex items-baseline gap-2 text-white">
           <span className="font-display text-2xl font-semibold uppercase tracking-[0.1em]">

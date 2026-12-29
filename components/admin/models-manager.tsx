@@ -548,7 +548,8 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-zinc-500">
-                  slug: {m.slug} · diambil {formatTanggalPanjang(m.diambil_pada)}
+                  slug: {m.slug} · diambil {formatTanggalPanjang(m.diambil_pada)} · harga dapat
+                  berubah
                 </p>
                 <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
                   {formatRupiah(Number(m.harga_otr))} · {m.jarak_tempuh_km} km{" "}

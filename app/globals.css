@@ -225,6 +225,32 @@ body {
     opacity: 0.6;
   }
 
+  /* Field dengan label mengambang di dalam kotak (gaya form booking) */
+  .vf-field {
+    position: relative;
+  }
+
+  .vf-field-label {
+    pointer-events: none;
+    position: absolute;
+    left: 0.875rem;
+    top: 0.45rem;
+    z-index: 1;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: #6b7280;
+  }
+
+  .vf-field .vf-input {
+    padding-top: 1.45rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .vf-field .vf-input::placeholder {
+    color: #9ca3af;
+  }
+
   .vf-card {
     border: 1px solid #e5e7eb;
     border-radius: 12px;

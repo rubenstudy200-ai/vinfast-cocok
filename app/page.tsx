@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
 import { HeroVideo } from "@/components/home/hero-video";
+import { modelImageSrc } from "@/lib/utils/images";
 import {
   BookingClient,
   type BookingDealerOption,
@@ -196,6 +197,7 @@ export default async function PembeliDashboardPage({
     id: m.id,
     nama: m.nama,
     varian: m.varian ?? null,
+    gambar_url: modelImageSrc({ slug: m.slug, gambar_url: m.gambar_url }),
   }));
   const simulationModels: SimulationModelOption[] = modelsRaw.map((m) => ({
     id: m.id,

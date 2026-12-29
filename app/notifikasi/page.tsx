@@ -28,7 +28,7 @@ export default async function NotifikasiPage() {
   return (
     <section className="mx-auto max-w-3xl space-y-5">
       <div>
-        <h1 className="font-display text-3xl font-medium uppercase leading-[1.02] tracking-[-0.01em] text-ink sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Notifikasi
         </h1>
         <p className="mt-2 text-sm leading-6 text-zinc-600">

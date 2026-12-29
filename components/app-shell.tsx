@@ -28,7 +28,7 @@ export async function AppShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white">
+      <header className="vf-material sticky top-0 z-30 border-b border-zinc-200/80">
         <div className="flex h-16 items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
           <Link
             href={role === "pembeli" ? "/" : role === "sales" ? "/sales/prospek" : "/admin"}

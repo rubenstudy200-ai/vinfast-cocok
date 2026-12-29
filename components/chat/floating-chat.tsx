@@ -80,7 +80,7 @@ export function FloatingChat({
           id="floating-chat-panel"
           role="dialog"
           aria-label="Chatbot VinFast"
-          className="fixed bottom-20 right-4 z-50 flex h-[min(640px,calc(100vh-6.5rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xl"
+          className="vf-material fixed bottom-20 right-4 z-50 flex h-[min(640px,calc(100vh-6.5rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 shadow-xl"
         >
           <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3">
             <div className="min-w-0">

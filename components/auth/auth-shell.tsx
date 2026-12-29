@@ -30,7 +30,7 @@ export function AuthShell({
         <div className="absolute inset-0 -z-10 bg-zinc-950/65" />
 
         <Link href="/" className="flex items-baseline gap-2 text-white">
-          <span className="font-display text-2xl font-semibold uppercase tracking-[0.1em]">
+          <span className="text-2xl font-bold tracking-tight">
             VinFast
           </span>
           <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-emerald-300">
@@ -39,7 +39,7 @@ export function AuthShell({
         </Link>
 
         <div className="max-w-xl">
-          <h2 className="font-display text-[clamp(2.4rem,4.2vw,3.9rem)] font-medium uppercase leading-[0.98] tracking-[-0.015em] text-white">
+          <h2 className="text-[clamp(2.4rem,4.2vw,3.9rem)] font-bold leading-[1.02] tracking-[-0.02em] text-white">
             Masa depan mobilitas listrik dimulai dari pertimbangan yang jernih.
           </h2>
           <ul className="mt-7 space-y-2.5 border-t border-white/20 pt-6 text-sm leading-6 text-zinc-200">
@@ -60,7 +60,7 @@ export function AuthShell({
       {/* Panel form */}
       <section className="flex min-h-screen flex-col px-5 py-8 sm:px-10 sm:py-10 lg:px-12 xl:px-16">
         <Link href="/" className="flex items-baseline gap-2 lg:hidden">
-          <span className="font-display text-xl font-semibold uppercase tracking-[0.1em] text-ink dark:text-white">
+          <span className="text-xl font-bold tracking-tight text-ink">
             VinFast
           </span>
           <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-700 dark:text-emerald-400">
@@ -69,7 +69,7 @@ export function AuthShell({
         </Link>
 
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-8">
-          <h1 className="font-display text-4xl font-medium uppercase leading-[0.98] tracking-[-0.01em] sm:text-5xl">
+          <h1 className="text-4xl font-bold leading-[1.02] tracking-[-0.02em] sm:text-5xl">
             {title}
           </h1>
           <p className="mt-3 mb-6 max-w-lg text-sm leading-6 text-zinc-600 dark:text-zinc-400">

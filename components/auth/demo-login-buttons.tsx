@@ -39,7 +39,7 @@ function DemoAccountButton({
           className="group flex h-full w-full flex-col border border-zinc-200 bg-white p-3.5 text-left transition-colors duration-150 hover:border-emerald-600 hover:bg-paper disabled:cursor-not-allowed disabled:opacity-55 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-500 dark:hover:bg-zinc-950"
         >
           <span className="flex w-full items-center justify-between gap-2">
-            <span className="font-display text-base font-semibold uppercase tracking-[0.03em] text-ink group-hover:text-emerald-800 dark:text-zinc-100 dark:group-hover:text-emerald-300">
+            <span className="text-base font-semibold tracking-tight text-ink group-hover:text-blue-700">
               {pending ? "Memproses…" : account.label}
             </span>
             <span className="rounded-sm border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
@@ -87,7 +87,7 @@ export function DemoLoginButtons({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="demo-login-heading"
-          className="font-display text-lg font-semibold uppercase tracking-[0.04em] text-ink dark:text-zinc-100"
+          className="text-lg font-semibold tracking-tight text-ink"
         >
           Masuk cepat dengan akun demo
         </h2>

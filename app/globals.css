@@ -82,17 +82,6 @@ body {
     font-family: var(--font-display);
   }
 
-  .vf-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    line-height: 1.3;
-    text-transform: uppercase;
-  }
-
   .vf-btn {
     display: inline-flex;
     align-items: center;
@@ -108,15 +97,49 @@ body {
     line-height: 1.25;
     text-decoration: none;
     cursor: pointer;
+    user-select: none;
     transition:
       background-color 140ms ease,
       border-color 140ms ease,
-      color 140ms ease;
+      color 140ms ease,
+      transform 100ms ease-out;
+  }
+
+  /* Umpan balik tekan instan (Apple HIG: response on pointer-down) */
+  .vf-btn:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   .vf-btn:disabled {
     cursor: not-allowed;
     opacity: 0.55;
+  }
+
+  /* Material translusen: jatuh ke permukaan solid saat transparansi dikurangi */
+  .vf-material {
+    background: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  .vf-material-dark {
+    background: rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .vf-material {
+      background: #ffffff !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+
+    .vf-material-dark {
+      background: #000000 !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
   }
 
   .vf-btn-primary {

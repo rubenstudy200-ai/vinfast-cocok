@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
+import { HeroVideo } from "@/components/home/hero-video";
 import {
   BookingClient,
   type BookingDealerOption,
@@ -253,6 +254,7 @@ export default async function PembeliDashboardPage({
   return (
     <>
       <VisitTracker />
+      <HeroVideo />
       <AppShell role="pembeli" profile={current.profile}>
         <div className="mx-auto max-w-5xl space-y-12 pb-8">
           <section id="rekomendasi" className="scroll-mt-24">

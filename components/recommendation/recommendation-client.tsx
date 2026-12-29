@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ModelImage } from "@/components/media/model-image";
 import { CountUp } from "@/components/ui/count-up";
 import { CHAT_OPEN_EVENT } from "@/lib/chat-event";
@@ -271,6 +271,29 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
   const [arah, setArah] = useState<Arah>("maju");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [slideDir, setSlideDir] = useState<"kanan" | "kiri">("kanan");
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  // Indikator pil tab model meluncur ke posisi tab aktif (hanya geser, tanpa state).
+  useEffect(() => {
+    const btn = tabRefs.current[selectedIndex];
+    const indicator = indicatorRef.current;
+    if (!btn || !indicator) return;
+    const perbarui = () => {
+      indicator.style.width = `${btn.offsetWidth}px`;
+      indicator.style.transform = `translateX(${btn.offsetLeft}px)`;
+    };
+    perbarui();
+    const kurangiGerak = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    btn.scrollIntoView({
+      inline: "nearest",
+      block: "nearest",
+      behavior: kurangiGerak ? "auto" : "smooth",
+    });
+    window.addEventListener("resize", perbarui);
+    return () => window.removeEventListener("resize", perbarui);
+  }, [selectedIndex, models.length]);
 
   const [budgetDigits, setBudgetDigits] = useState("450000000");
   const [jarak, setJarak] = useState("40");
@@ -375,23 +398,32 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
             <>
               <div className="mt-5 flex justify-center">
                 <div
+                  ref={tabListRef}
                   role="tablist"
                   aria-label="Pilih model VinFast"
-                  className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-zinc-200 bg-zinc-100 p-1"
+                  className="relative flex max-w-full gap-1 overflow-x-auto rounded-full border border-zinc-200 bg-zinc-100 p-1"
                 >
+                  <span
+                    ref={indicatorRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-1 left-0 top-1 w-0 rounded-full bg-white shadow-sm transition-[transform,width] duration-300 ease-out"
+                  />
                   {models.map((m, index) => {
                     const active = index === selectedIndex;
                     return (
                       <button
                         key={m.id}
+                        ref={(el) => {
+                          tabRefs.current[index] = el;
+                        }}
                         type="button"
                         role="tab"
                         aria-selected={active}
                         onClick={() => pilihModel(index)}
                         className={
                           active
-                            ? "min-h-[44px] shrink-0 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-sm"
-                            : "min-h-[44px] shrink-0 rounded-full px-4 text-sm font-medium text-zinc-500 transition-colors hover:text-ink"
+                            ? "relative z-10 min-h-[44px] shrink-0 rounded-full px-4 text-sm font-semibold text-ink"
+                            : "relative z-10 min-h-[44px] shrink-0 rounded-full px-4 text-sm font-medium text-zinc-500 transition-colors hover:text-ink"
                         }
                       >
                         {namaPendek(m)}
@@ -402,10 +434,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
               </div>
 
               {selectedModel ? (
-                <div
-                  key={selectedModel.id}
-                  className={slideDir === "kanan" ? "vf-car-slide-right" : "vf-car-slide-left"}
-                >
+                <>
                   <div className="relative mt-4 flex items-center justify-center px-10 py-2 sm:px-16">
                     {punyaBanyakModel ? (
                       <button
@@ -418,11 +447,18 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                       </button>
                     ) : null}
 
-                    <ModelImage
-                      src={modelImageSrc(selectedModel)}
-                      alt={`${namaLengkap(selectedModel)} — foto resmi VinFast`}
-                      className="mx-auto h-48 w-full max-w-2xl object-contain sm:h-72"
-                    />
+                    <div
+                      key={selectedModel.id}
+                      className={`flex w-full justify-center ${
+                        slideDir === "kanan" ? "vf-car-slide-right" : "vf-car-slide-left"
+                      }`}
+                    >
+                      <ModelImage
+                        src={modelImageSrc(selectedModel)}
+                        alt={`${namaLengkap(selectedModel)} — foto resmi VinFast`}
+                        className="mx-auto h-48 w-full max-w-2xl object-contain sm:h-72"
+                      />
+                    </div>
 
                     {punyaBanyakModel ? (
                       <button
@@ -439,13 +475,13 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                   <div className="mt-4 grid grid-cols-3 gap-4 text-center">
                     <div>
                       <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
-                        {formatRupiah(selectedModel.harga_otr)}
+                        <CountUp value={selectedModel.harga_otr} format="rupiah" />
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">Harga OTR indikatif</p>
                     </div>
                     <div>
                       <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
-                        {selectedModel.jarak_tempuh_km}
+                        <CountUp value={selectedModel.jarak_tempuh_km} format="integer" />
                         <span className="ml-1 text-sm font-medium text-zinc-500">km</span>
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">
@@ -454,13 +490,13 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                     </div>
                     <div>
                       <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
-                        {formatDesimal(selectedModel.baterai_kwh, 1)}
+                        <CountUp value={selectedModel.baterai_kwh} format="decimal1" />
                         <span className="ml-1 text-sm font-medium text-zinc-500">kWh</span>
                       </p>
                       <p className="mt-1 text-xs text-zinc-500">Kapasitas baterai</p>
                     </div>
                   </div>
-                </div>
+                </>
               ) : null}
 
               <div className="mt-6 flex justify-center">

@@ -73,6 +73,7 @@ export function NavLinks({
       }
     }
 
+    void fetchUnread();
     const timer = window.setInterval(() => {
       void fetchUnread();
     }, 30_000);

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
 import { FloatingChatLoader } from "@/components/chat/floating-chat-loader";
@@ -26,8 +27,10 @@ export default async function PembeliHomePage({
       <AppShell role="pembeli" profile={current.profile} overlayHeader>
         <HeroVideo />
       </AppShell>
-      <FloatingChatLoader initialOpen={chat === "1"} />
-      <FloatingInboxLoader initialOpen={inbox === "1"} />
+      <Suspense fallback={null}>
+        <FloatingChatLoader initialOpen={chat === "1"} />
+        <FloatingInboxLoader initialOpen={inbox === "1"} />
+      </Suspense>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
 import { FloatingChatLoader } from "@/components/chat/floating-chat-loader";
@@ -17,8 +18,10 @@ export default async function PembeliLayout({ children }: { children: ReactNode 
       <AppShell role="pembeli" profile={current.profile}>
         {children}
       </AppShell>
-      <FloatingChatLoader />
-      <FloatingInboxLoader />
+      <Suspense fallback={null}>
+        <FloatingChatLoader />
+        <FloatingInboxLoader />
+      </Suspense>
     </>
   );
 }

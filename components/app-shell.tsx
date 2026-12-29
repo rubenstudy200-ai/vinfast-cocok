@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { type AppRole } from "@/lib/auth/roles";
 import type { Profile } from "@/lib/auth/types";
-import { getUnreadNotificationCount } from "@/lib/notifications";
 import { NavLinks } from "./nav-links";
 import { SiteHeader } from "./site-header";
 
@@ -15,7 +14,6 @@ import { SiteHeader } from "./site-header";
  */
 export async function AppShell({
   role,
-  profile,
   children,
   overlayHeader = false,
 }: {
@@ -25,8 +23,9 @@ export async function AppShell({
   overlayHeader?: boolean;
 }) {
   const pakaiSidebar = role === "sales" || role === "admin";
-  const initialUnread =
-    role === "admin" ? 0 : await getUnreadNotificationCount(profile.id);
+  // Badge notifikasi diisi di client (SiteHeader/NavLinks) agar shell tidak
+  // menunggu query tambahan sebelum halaman dirender.
+  const initialUnread = 0;
 
   return (
     <div className="relative flex min-h-screen flex-col bg-paper text-ink">

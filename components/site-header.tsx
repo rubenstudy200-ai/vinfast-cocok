@@ -57,6 +57,7 @@ export function SiteHeader({
       }
     }
 
+    void fetchUnread();
     const timer = window.setInterval(() => void fetchUnread(), 30_000);
     const onChange = () => void fetchUnread();
     window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChange);

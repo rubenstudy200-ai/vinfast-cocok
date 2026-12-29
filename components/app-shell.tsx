@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 import { keluarAction } from "@/app/(auth)/actions";
 import { ROLE_LABEL, type AppRole } from "@/lib/auth/roles";
 import type { Profile } from "@/lib/auth/types";
+import { getUnreadNotificationCount } from "@/lib/notifications";
 import { NavLinks } from "./nav-links";
 
 /**
  * Kerangka halaman terproteksi: header dengan identitas + navigasi per role,
  * tombol keluar, konten, dan footer disclaimer merek & AI.
  */
-export function AppShell({
+export async function AppShell({
   role,
   profile,
   children,
@@ -18,6 +19,12 @@ export function AppShell({
   profile: Profile;
   children: ReactNode;
 }) {
+  // Badge awal notifikasi belum dibaca (hanya role yang punya halaman /notifikasi).
+  const initialUnread =
+    role === "pembeli" || role === "sales"
+      ? await getUnreadNotificationCount(profile.id)
+      : 0;
+
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
       <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
@@ -45,7 +52,7 @@ export function AppShell({
             </button>
           </form>
           <div className="w-full border-t border-zinc-100 pt-2 dark:border-zinc-800 sm:border-0 sm:pt-0">
-            <NavLinks role={role} />
+            <NavLinks role={role} initialUnread={initialUnread} />
           </div>
         </div>
       </header>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { klasifikasiProspek } from "@/lib/ai/classification";
+import { klasifikasiProspek, recomputeTingkatMinat } from "@/lib/ai/classification";
 import { getCurrentUser } from "@/lib/auth/server";
 import { isSupabaseConfigured } from "@/lib/auth/types";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -142,8 +142,16 @@ export async function POST(request: Request) {
     );
   }
 
-  // Stub Langkah 6: klasifikasi prospek penuh dikerjakan di Langkah 8.
-  await klasifikasiProspek(current.userId);
+  // Stub Langkah 6/7: klasifikasi prospek & aturan minat penuh dikerjakan di Langkah 8.
+  try {
+    await recomputeTingkatMinat(current.userId);
+    await klasifikasiProspek(current.userId);
+  } catch (err) {
+    console.error(
+      "[sales-request] klasifikasi prospek gagal:",
+      err instanceof Error ? err.message : err,
+    );
+  }
 
   return NextResponse.json({
     ok: true,

@@ -159,104 +159,19 @@ Password setiap akun **dibaca dari `.env`** saat seed (`DEMO_*_PASSWORD`); tidak
 ada password yang ditulis di repositori. Untuk demo, password disampaikan
 terpisah oleh pemilik proyek.
 
+Tiga akun demo utama yang ditampilkan di halaman `/masuk`:
+
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@demo.local` | `DEMO_ADMIN_PASSWORD` |
-| Sales dealer A | `sales1@demo.local` | `DEMO_SALES1_PASSWORD` |
-| Sales dealer B | `sales2@demo.local` | `DEMO_SALES2_PASSWORD` |
-| Calon pembeli 1 | `pembeli1@demo.local` | `DEMO_PEMBELI_PASSWORD` |
-| Calon pembeli 2 | `pembeli2@demo.local` | `DEMO_PEMBELI_PASSWORD` |
-| Calon pembeli 3 | `pembeli3@demo.local` | `DEMO_PEMBELI_PASSWORD` |
+| Sales | `sales1@demo.local` | `DEMO_SALES1_PASSWORD` |
+| Customer (calon pembeli) | `pembeli1@demo.local` | `DEMO_PEMBELI_PASSWORD` |
+
+Data seed juga membuat akun contoh tambahan (`sales2@demo.local`,
+`pembeli2@demo.local`, `pembeli3@demo.local` dengan `DEMO_SALES2_PASSWORD` /
+`DEMO_PEMBELI_PASSWORD`) untuk memperkaya prospek contoh di dashboard sales,
+tetapi akun-akun tersebut tidak ditampilkan sebagai tombol masuk cepat.
 
 Semua nama, email, dan telepon adalah data dummy.
 
-Halaman `/masuk` juga menyediakan tombol **"Masuk cepat dengan akun demo"** (Admin,
-Sales Dealer A/B, Pembeli Demo 1–3). Tombol ini hanya mengirim `accountId` ke
-server action; password dibaca di server dari env `DEMO_*_PASSWORD` dan tidak
-pernah dikirim ke browser. Jika `DEMO_*_PASSWORD` belum diisi di server, tombol
-akun terkait ditandai belum tersedia. Fitur ini untuk demo/UAS — hapus atau
-kosongkan env `DEMO_*_PASSWORD` di server bila tidak ingin tombol demo aktif.
-
-## Dokumen RAG
-
-Chatbot hanya menjawab berdasarkan dokumen aktif di tabel `documents`. Saat ini
-`data/documents/` berisi **12 dokumen resmi** (7 model, harga, garansi baterai,
-buyback/RVG, promo, perawatan baterai) yang sudah diimpor ke Supabase
-(50 chunk terindeks). Tambahkan atau perbarui dokumen melalui:
-
-- file Markdown resmi di `data/documents/` (dengan front matter sesuai
-  `data/documents/README.md`) lalu jalankan `npm run import:documents`
-  (impor + chunk + indeks ulang tanpa reset data lain), atau
-- halaman `/admin/documents` (admin → **+ Tambah dokumen** → **Simpan & indeks**).
-
-`npm run seed` juga membaca folder `data/documents/`, tetapi seed penuh mengatur
-ulang seluruh data dummy.
-
-Jangan mengarang harga, promo, garansi, atau spesifikasi. Field yang tidak
-tersedia di sumber resmi ditulis `null` dan ditampilkan "data belum tersedia".
-
-## Perintah
-
-```bash
-npm run dev                 # jalankan lokal
-npm run build               # build produksi
-npm run lint                # lint
-npm run typecheck           # cek TypeScript
-npm test                    # unit test (Vitest)
-npm run check:supabase      # uji koneksi + cek tabel (butuh .env)
-npm run seed                # seed data dari data/ (butuh .env)
-npm run import:documents    # impor data/documents/*.md + chunk + indeks (tanpa reset data lain)
-npm run reindex             # chunk + indeks ulang dokumen di DB
-npm run evaluasi:chatbot    # evaluasi 30 pertanyaan chatbot (butuh .env + dokumen)
-npm run evaluasi:klasifikasi # evaluasi 30 contoh klasifikasi (butuh DEEPSEEK_API_KEY)
-```
-
-Validasi dataset evaluasi tanpa layanan:
-
-```bash
-npm run evaluasi:chatbot -- --dry-run
-npm run evaluasi:klasifikasi -- --dry-run
-```
-
-## Deploy ke Vercel
-
-1. Push repositori ke GitHub (tanpa `.env`).
-2. Di Vercel: **Add New Project** → import repositori GitHub → framework
-   terdeteksi otomatis sebagai Next.js.
-3. Tambahkan **Environment Variables** di dashboard Vercel (jangan ke repo):
-   - `NEXT_PUBLIC_SUPABASE_URL` (origin saja, tanpa `/rest/v1/`)
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `SUPABASE_SERVICE_ROLE_KEY` (rahasia, hanya server)
-   - `DEEPSEEK_API_KEY` (rahasia, hanya server)
-   - `DEEPSEEK_MODEL=deepseek-flash`
-   - `DEEPSEEK_BASE_URL=https://api.deepseek.com`
-   - `NEXT_PUBLIC_SITE_URL=https://<domain-vercel-anda>.vercel.app`
-   - `DEMO_ADMIN_PASSWORD`, `DEMO_SALES1_PASSWORD`, `DEMO_SALES2_PASSWORD`,
-     `DEMO_PEMBELI_PASSWORD` (hanya jika tombol **Masuk cepat akun demo** ingin
-     aktif di production; nilainya harus sama dengan saat seed)
-4. Deploy. Setelah mendapat URL produksi, perbarui `NEXT_PUBLIC_SITE_URL` dan
-   Supabase Authentication → URL Configuration (Site URL + Redirect URL
-   `https://<domain-vercel-anda>/masuk`), lalu redeploy bila perlu.
-5. Database memakai proyek Supabase yang sama (migrasi + seed sudah dijalankan)
-   atau proyek produksi terpisah yang sudah dimigrasi dan di-seed.
-6. Uji smoke test online: halaman publik, login tiap role, rekomendasi, chatbot,
-   simulasi biaya, booking, notifikasi, prospek sales, dan dashboard admin.
-
-## Struktur folder singkat
-
-```text
-app/                 # halaman App Router + route handler API
-components/          # komponen UI reusable
-lib/ai/              # provider DeepSeek, penjelasan rekomendasi, klasifikasi prospek
-lib/scoring/         # skor rekomendasi (aturan)
-lib/rag/             # chunking, retrieval leksikal, validasi sitasi & angka
-lib/booking/         # slot WIB, transisi status, schema, notifikasi
-lib/prospects/       # aturan tingkat_minat & label kategori
-lib/admin/           # helper dashboard & validasi CRUD admin
-lib/simulation/      # rumus simulasi biaya
-lib/eval/            # dataset & metrik evaluasi AI
-scripts/             # seed, reindex, evaluasi
-supabase/migrations/ # migrasi SQL Supabase
-data/                # models.json, dealers.json, documents/*.md, SOURCES.md
-docs/                # agent-log, evaluasi, pengujian
-```
+Halaman `/masuk` juga menyediakan tombol **"Masuk cepat dengan akun demo"** (Admin, Sales, Customer). Tombol ini hanya mengirim `accountId` ke server action; password dibaca di server dari env `DEMO_*_PASSWORD` dan tidak pernah dikirim ke browser. Jika `DEMO_*_PASSWORD` belum diisi di server, tombol akun terkait ditandai belum tersedia. Fitur ini untuk demo/UAS — hapus atau kosongkan env `DEMO_*_PASSWORD` di server bila tidak ingin tombol demo aktif.

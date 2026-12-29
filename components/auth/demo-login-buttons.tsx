@@ -96,7 +96,7 @@ export function DemoLoginButtons({
         Pilih role untuk uji coba. Password tidak ditampilkan; tombol membaca kredensial
         dari environment server.
       </p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {DEMO_ACCOUNTS.map((account) => (
           <DemoAccountButton
             key={account.id}

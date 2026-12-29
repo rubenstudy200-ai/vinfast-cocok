@@ -237,7 +237,6 @@ export default async function AdminDashboardPage({
 
   const distribusi = hitungDistribusiKategori(concerns);
   const maxKategori = Math.max(1, ...KATEGORI_KERAGUAN.map((k) => distribusi[k].total));
-  const totalConcern = concerns.length;
 
   const topRecModels = urutkanModelTerpopuler(rank1ModelIds);
   const topBookingModels = urutkanModelTerpopuler(bookings.map((b) => b.model_id));
@@ -318,9 +317,6 @@ export default async function AdminDashboardPage({
           >
             Funnel &amp; konversi booking
           </h2>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
-            Konversi booking = <code>booking_created ÷ pengunjung unik</code> dari tabel events.
-          </p>
           <div className="mt-4 flex flex-wrap items-baseline gap-2">
             <span className="text-3xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
               {funnel.konversiPersen === null ? "—" : `${funnel.konversiPersen}%`}
@@ -360,10 +356,6 @@ export default async function AdminDashboardPage({
               );
             })}
           </ol>
-          <p className="mt-3 text-[11px] leading-5 text-zinc-500">
-            Event dicatat dari halaman publik &amp; alur utama: <code>page_view</code> (anon_id),{" "}
-            <code>recommendation_completed</code>, dan <code>booking_created</code>.
-          </p>
         </section>
 
         {/* Booking per status */}
@@ -400,10 +392,6 @@ export default async function AdminDashboardPage({
               ))}
             </tbody>
           </table>
-          <p className="mt-3 text-xs text-zinc-500">
-            Perubahan status booking dilakukan oleh sales dealer terkait (konfirmasi, selesai,
-            batal); dashboard admin menampilkan agregat semua dealer.
-          </p>
         </section>
       </div>
 
@@ -419,10 +407,6 @@ export default async function AdminDashboardPage({
           >
             Distribusi kategori keraguan
           </h2>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
-            {totalConcern} concerns diperbarui dalam periode; dihitung per kategori (utama +
-            kategori lain) dan ditumpuk per tingkat minat.
-          </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-zinc-600 dark:text-zinc-400">
             {(["tinggi", "sedang", "rendah"] as TingkatMinat[]).map((t) => (

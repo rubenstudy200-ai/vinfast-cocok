@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
+    "reindex": "tsx scripts/reindex.ts",
     "check:supabase": "tsx scripts/check-supabase.ts"
   },
   "dependencies": {

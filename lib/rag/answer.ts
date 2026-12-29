@@ -1,0 +1,245 @@
+import { z } from "zod";
+import type { AiMessage, AiTokenUsage } from "../ai/provider";
+import { RAG_TOP_K } from "./constants";
+import { checkCitations, checkNumbers } from "./validation";
+
+/** Template resmi PRD 5.2 — dipakai persis saat tidak ada dasar di dokumen. */
+export const TEMPLATE_TIDAK_TAHU =
+  "Maaf, saya belum menemukan informasi itu di dokumen resmi yang tersedia. Anda bisa bertanya langsung ke sales atau mencoba booking test drive.";
+
+/** Jawaban sopan untuk pertanyaan di luar topik VinFast/EV. */
+export const TEMPLATE_DITOLAK =
+  "Maaf, pertanyaan tersebut di luar topik yang dapat saya bantu. Saya hanya dapat menjawab seputar mobil listrik VinFast, seperti harga, jarak tempuh, charging, dan garansi. Silakan ajukan pertanyaan tentang topik tersebut.";
+
+export const AI_DISCLAIMER =
+  "Jawaban AI dapat salah; konfirmasi ke sales sebelum keputusan pembelian.";
+
+export type KategoriJawaban = "terjawab" | "tidak_tahu" | "ditolak";
+
+/** Satu chunk hasil retrieval leksikal. */
+export type RetrievedChunk = {
+  chunkId: string;
+  documentId: string;
+  judul: string;
+  urlSumber: string;
+  kategori: string;
+  tanggalAmbil: string;
+  urutan: number;
+  isi: string;
+  tsRank: number;
+  trgmSimilarity: number;
+  skor: number;
+};
+
+/** Sumber yang disimpan di chat_messages.sumber & ditampilkan di UI. */
+export type ChatSource = {
+  id: string;
+  label: string;
+  judul: string;
+  url_sumber: string;
+  kategori: string;
+  tanggal_ambil: string;
+  urutan: number;
+};
+
+export type RagAnswer = {
+  kategori: KategoriJawaban;
+  jawaban: string;
+  sumber: ChatSource[];
+  modelVersion: string | null;
+  tokenUsage: AiTokenUsage | null;
+  latencyMs: number;
+  regenerated: boolean;
+};
+
+export const ragOutputSchema = z.object({
+  kategori: z.enum(["terjawab", "tidak_tahu", "ditolak"]),
+  jawaban: z.string().trim().min(1).max(4000),
+});
+
+export type RagLlmOutput = z.infer<typeof ragOutputSchema>;
+
+export type RagGenerationResult = {
+  data: RagLlmOutput;
+  model: string;
+  tokenUsage: AiTokenUsage | null;
+};
+
+export type RagGenerator = (messages: AiMessage[]) => Promise<RagGenerationResult>;
+
+/** Format chunk menjadi konteks berlabel [S1]…[S5]. */
+export function formatContext(chunks: RetrievedChunk[]): string {
+  return chunks
+    .slice(0, RAG_TOP_K)
+    .map(
+      (c, i) =>
+        `[S${i + 1}] Judul: ${c.judul}\nURL: ${c.urlSumber}\nTanggal ambil: ${c.tanggalAmbil}\nKategori: ${c.kategori}\nIsi:\n${c.isi}`,
+    )
+    .join("\n\n---\n\n");
+}
+
+export function buildRagSystemPrompt(): string {
+  return [
+    "Kamu adalah asisten informasi mobil listrik VinFast di Indonesia untuk aplikasi VinFast Cocok.",
+    "Patuhi aturan berikut tanpa pengecualian:",
+    "1. Jawab HANYA berdasarkan potongan dokumen berlabel [S1]…[S5] yang diberikan. Jangan memakai pengetahuan di luar konteks.",
+    "2. Cantumkan sumber dengan format [S1] (atau [S2], dst.) di akhir kalimat/klaim yang relevan.",
+    `3. Jika jawaban tidak ada di konteks, gunakan kategori "tidak_tahu" dan isi jawaban PERSIS dengan template: "${TEMPLATE_TIDAK_TAHU}"`,
+    "4. Jangan pernah menyebut harga, promo, atau syarat garansi yang tidak tertulis persis di konteks. Jangan menghitung atau menaksir angka baru.",
+    "5. Jawab dalam bahasa Indonesia, ringkas (maksimal 150 kata), tanpa mengarang spesifikasi.",
+    `6. Jika pertanyaan di luar topik mobil listrik VinFast/EV, gunakan kategori "ditolak" dan jawab sopan lalu arahkan kembali ke topik VinFast, contoh: "${TEMPLATE_DITOLAK}"`,
+    "Balas HANYA dengan satu objek JSON valid tanpa teks lain, dengan bentuk:",
+    '{"kategori": "terjawab" | "tidak_tahu" | "ditolak", "jawaban": "..."}',
+  ].join("\n");
+}
+
+export function buildRagMessages(question: string, context: string): AiMessage[] {
+  return [
+    { role: "system", content: buildRagSystemPrompt() },
+    {
+      role: "user",
+      content: `Potongan dokumen:\n\n${context}\n\nPertanyaan pengguna:\n${question}`,
+    },
+  ];
+}
+
+function toSource(chunk: RetrievedChunk, index: number): ChatSource {
+  return {
+    id: chunk.chunkId,
+    label: `S${index + 1}`,
+    judul: chunk.judul,
+    url_sumber: chunk.urlSumber,
+    kategori: chunk.kategori,
+    tanggal_ambil: chunk.tanggalAmbil,
+    urutan: chunk.urutan,
+  };
+}
+
+type AnswerValidation =
+  | { ok: true; cited: number[] }
+  | { ok: false; reason: string; cited: number[] };
+
+/** Validasi sitasi + angka terhadap chunk konteks. */
+export function validateRagAnswer(answer: string, chunks: RetrievedChunk[]): AnswerValidation {
+  const citations = checkCitations(answer, chunks.length);
+  if (!citations.ok) {
+    return { ok: false, reason: citations.reason ?? "sitasi tidak valid", cited: citations.cited };
+  }
+  const citedTexts = citations.cited
+    .map((n) => chunks[n - 1])
+    .filter((c): c is RetrievedChunk => Boolean(c))
+    .map((c) => c.isi);
+  const numbers = checkNumbers(answer, citedTexts);
+  if (!numbers.ok) {
+    return {
+      ok: false,
+      reason: `angka tidak ditemukan di chunk yang disitasi: ${numbers.missing.join(", ")}`,
+      cited: citations.cited,
+    };
+  }
+  return { ok: true, cited: citations.cited };
+}
+
+/**
+ * Pipeline jawaban RAG:
+ * - tanpa chunk di atas ambang → langsung `tidak_tahu` (LLM tidak dipanggil);
+ * - LLM menjawab dalam JSON { kategori, jawaban };
+ * - `terjawab` wajib lolos validasi sitasi & angka; gagal → regenerate 1x;
+ * - masih gagal → template `tidak_tahu`.
+ *
+ * `generate` diinjeksi agar pipeline bisa diuji tanpa memanggil DeepSeek.
+ */
+export async function generateRagAnswer(params: {
+  question: string;
+  chunks: RetrievedChunk[];
+  generate: RagGenerator;
+  now?: () => number;
+}): Promise<RagAnswer> {
+  const { question, generate } = params;
+  const chunks = params.chunks.slice(0, RAG_TOP_K);
+  const now = params.now ?? Date.now;
+  const startedAt = now();
+
+  let modelVersion: string | null = null;
+  let tokenUsage: AiTokenUsage | null = null;
+
+  const finish = (
+    kategori: KategoriJawaban,
+    jawaban: string,
+    sumber: ChatSource[],
+    regenerated = false,
+  ): RagAnswer => ({
+    kategori,
+    jawaban,
+    sumber,
+    modelVersion,
+    tokenUsage,
+    latencyMs: Math.max(0, now() - startedAt),
+    regenerated,
+  });
+
+  // Tidak ada dasar dokumen → jangan panggil LLM.
+  if (chunks.length === 0) {
+    return finish("tidak_tahu", TEMPLATE_TIDAK_TAHU, []);
+  }
+
+  const baseMessages = buildRagMessages(question, formatContext(chunks));
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let result: RagGenerationResult;
+    try {
+      result = await generate(baseMessages);
+    } catch (err) {
+      // Percobaan pertama gagal (jaringan/timeout/API) → biarkan route handler
+      // mengembalikan pesan error ramah + opsi coba lagi.
+      if (attempt === 0) throw err;
+      // Regenerate gagal → template tidak_tahu.
+      return finish("tidak_tahu", TEMPLATE_TIDAK_TAHU, [], true);
+    }
+
+    modelVersion = result.model;
+    tokenUsage = result.tokenUsage;
+    const { kategori, jawaban } = result.data;
+
+    if (kategori === "tidak_tahu") {
+      return finish("tidak_tahu", TEMPLATE_TIDAK_TAHU, []);
+    }
+    if (kategori === "ditolak") {
+      return finish("ditolak", TEMPLATE_DITOLAK, []);
+    }
+
+    const validation = validateRagAnswer(jawaban, chunks);
+    if (validation.ok) {
+      const sumber = validation.cited
+        .map((n) => {
+          const chunk = chunks[n - 1];
+          return chunk ? toSource(chunk, n - 1) : null;
+        })
+        .filter((s): s is ChatSource => s !== null);
+      if (sumber.length === 0) {
+        return finish("tidak_tahu", TEMPLATE_TIDAK_TAHU, [], attempt > 0);
+      }
+      return finish("terjawab", jawaban, sumber, attempt > 0);
+    }
+
+    // Validasi gagal → regenerate 1x dengan umpan balik kesalahan.
+    if (attempt === 0) {
+      const feedback: AiMessage = {
+        role: "user",
+        content: [
+          `Jawaban sebelumnya (${JSON.stringify(result.data)}) tidak lolos validasi server: ${validation.reason}.`,
+          "Tulis ulang jawaban yang benar: hanya pakai fakta & angka yang tertulis persis di konteks, dan cantumkan sitasi [S1]…[S5] yang benar-benar mendukung setiap klaim.",
+          'Tetap balas HANYA dengan JSON {"kategori": ..., "jawaban": ...}. Jika tidak ada dasar di konteks, gunakan kategori "tidak_tahu".',
+        ].join(" "),
+      };
+      baseMessages.push(
+        { role: "assistant", content: JSON.stringify(result.data) },
+        feedback,
+      );
+    } else {
+      return finish("tidak_tahu", TEMPLATE_TIDAK_TAHU, [], true);
+    }
+  }
+
+  return finish("tidak_tahu", TEMPLATE_TIDAK_TAHU, [], true);
+}

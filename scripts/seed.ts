@@ -2,6 +2,7 @@ import "dotenv/config";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { createAdminClient } from "../lib/supabase/admin";
+import { reindexDocument } from "../lib/rag/reindex";
 
 const ROOT = path.resolve(__dirname, "..");
 const DATA_DIR = path.join(ROOT, "data");
@@ -166,6 +167,7 @@ async function main() {
   const docFiles = (await readdir(docsDir).catch(() => [] as string[])).filter(
     (f) => f.endsWith(".md") && f.toLowerCase() !== "readme.md",
   );
+  let totalChunks = 0;
   for (const file of docFiles) {
     const raw = await readFile(path.join(docsDir, file), "utf8");
     const { meta, body } = parseFrontMatter(raw, file);
@@ -188,20 +190,34 @@ async function main() {
       isi_markdown: body,
       aktif: true,
     };
+    let documentId: string;
     if (existing && existing.length > 0) {
+      documentId = existing[0].id as string;
       const { error } = await supabase
         .from("documents")
         .update(payload)
-        .eq("id", existing[0].id);
+        .eq("id", documentId);
       if (error) throw new Error(`Update dokumen ${file} gagal: ${error.message}`);
     } else {
-      const { error } = await supabase.from("documents").insert(payload);
-      if (error) throw new Error(`Insert dokumen ${file} gagal: ${error.message}`);
+      const { data: inserted, error } = await supabase
+        .from("documents")
+        .insert(payload)
+        .select("id")
+        .single();
+      if (error || !inserted) throw new Error(`Insert dokumen ${file} gagal: ${error?.message ?? "unknown"}`);
+      documentId = inserted.id as string;
     }
+    // Chunk + indeks leksikal (tanpa embedding) agar langsung bisa dirujuk chatbot.
+    const reindexed = await reindexDocument(supabase, {
+      id: documentId,
+      judul: meta.judul,
+      isi_markdown: body,
+    });
+    totalChunks += reindexed.chunks;
   }
   console.log(
     docFiles.length > 0
-      ? `documents: ${docFiles.length} file diimpor (chunking/reindex di Langkah 6)`
+      ? `documents: ${docFiles.length} file diimpor + ${totalChunks} chunk diindeks`
       : "documents: belum ada file .md resmi — dilewati (placeholder di data/documents/README.md)",
   );
 

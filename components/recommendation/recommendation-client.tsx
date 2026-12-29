@@ -242,13 +242,12 @@ function RecommendationCard({
         >
           Booking test drive
         </Link>
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event(CHAT_OPEN_EVENT))}
+        <Link
+          href="/simulasi-biaya"
           className="vf-btn vf-btn-outline !px-2.5 !text-[13px]"
         >
-          Tanya chatbot
-        </button>
+          Ubah ke simulasi biaya
+        </Link>
       </div>
     </article>
   );
@@ -263,7 +262,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
   const [arah, setArah] = useState<Arah>("maju");
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const [budgetDigits, setBudgetDigits] = useState("");
+  const [budgetDigits, setBudgetDigits] = useState("450000000");
   const [jarak, setJarak] = useState("40");
   const [penumpang, setPenumpang] = useState("5");
   const [daya, setDaya] = useState("2200");
@@ -481,27 +480,34 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
           <section id="form-rekomendasi" className="vf-card mt-4 p-5">
             <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
               <div className="sm:col-span-2">
-                <label htmlFor="budget" className="mb-1.5 block text-sm font-medium text-ink">
-                  Budget (Rp) <span className="text-red-700">*</span>
-                </label>
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <label htmlFor="budget" className="text-sm font-medium text-ink">
+                    Budget <span className="text-red-700">*</span>
+                  </label>
+                  <output
+                    htmlFor="budget"
+                    className="text-lg font-bold tracking-tight text-[#1d4ed8] tabular-nums"
+                  >
+                    {formatRupiah(budget)}
+                  </output>
+                </div>
                 <input
                   id="budget"
                   name="budget"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={budgetDigits}
-                  onChange={(e) => setBudgetDigits(e.target.value.replace(/\D/g, "").slice(0, 12))}
-                  placeholder="Contoh: 450000000"
+                  type="range"
+                  min={100000000}
+                  max={1000000000}
+                  step={5000000}
+                  value={budget}
+                  onChange={(e) => setBudgetDigits(e.target.value)}
                   disabled={loading}
-                  className="vf-input"
-                  aria-describedby="budget-hint"
+                  className="h-2 w-full cursor-pointer appearance-none rounded-full bg-zinc-200 accent-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-60"
+                  aria-valuetext={formatRupiah(budget)}
                 />
-                <p id="budget-hint" className="mt-1 text-xs text-zinc-500">
-                  {budget > 0
-                    ? `Terbaca: ${formatRupiah(budget)}`
-                    : "Tulis angka tanpa titik, mis. 450000000."}
-                </p>
+                <div className="mt-1 flex justify-between text-xs text-zinc-500 tabular-nums">
+                  <span>{formatRupiah(100000000)}</span>
+                  <span>{formatRupiah(1000000000)}</span>
+                </div>
               </div>
 
               <div>

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { AppRole } from "@/lib/auth/roles";
 import { NOTIFICATIONS_CHANGED_EVENT } from "@/lib/notifications-event";
+import { NavIcon } from "./nav-icons";
 
 export type NavItem = {
   href: string;
@@ -105,10 +106,11 @@ export function NavLinks({
               aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
               className={
                 active
-                  ? "inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-blue-50 px-2.5 text-[13px] font-semibold text-blue-700"
-                  : "inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
+                  ? "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-50 px-2.5 text-[13px] font-semibold text-blue-700"
+                  : "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
               }
             >
+              <NavIcon href={item.href} className="h-4 w-4 shrink-0" />
               {item.label}
               {showBadge ? (
                 <span className="rounded-md bg-blue-700 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
@@ -135,11 +137,12 @@ export function NavLinks({
             aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
             className={
               active
-                ? "flex min-h-[44px] items-center justify-between gap-2 rounded-lg bg-blue-50 px-3 text-sm font-semibold text-blue-700"
-                : "flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
+                ? "flex min-h-[44px] items-center gap-2.5 rounded-lg bg-blue-50 px-3 text-sm font-semibold text-blue-700"
+                : "flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
             }
           >
-            {item.label}
+            <NavIcon href={item.href} className="h-[18px] w-[18px] shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
             {showBadge ? (
               <span className="rounded-md bg-blue-700 px-1.5 py-0.5 text-xs font-semibold leading-none text-white">
                 {unread > 99 ? "99+" : unread}

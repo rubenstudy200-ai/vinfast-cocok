@@ -27,7 +27,8 @@ berlabel jelas, bukan gambar atau data karangan.
 ## Fitur utama
 
 - **Dashboard pembeli satu halaman** (`/`): fitur pembeli tersusun sebagai section
-  dalam satu halaman — Rekomendasi, Booking, Simulasi Biaya, Notifikasi, dan Profil.
+  dalam satu halaman — Rekomendasi, Booking (termasuk isian nama & nomor telepon),
+  Simulasi Biaya, dan Notifikasi.
   Chatbot tampil sebagai **ikon mengambang di kanan bawah** yang membuka panel chat
   tanpa meninggalkan halaman. Tamu yang belum login diarahkan ke `/masuk`.
 - **Hero video di halaman pembeli**: layar penuh dengan video latar native

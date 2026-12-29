@@ -16,6 +16,25 @@ export const createBookingSchema = z.object({
     .string()
     .trim()
     .refine((value) => parseTimeToMinutes(value) !== null, "Slot jam tidak valid."),
+  nama: z
+    .string()
+    .trim()
+    .min(2, "Nama minimal 2 karakter.")
+    .max(80, "Nama maksimal 80 karakter."),
+  telepon: z
+    .union([
+      z
+        .string()
+        .trim()
+        .max(20, "Nomor telepon maksimal 20 karakter.")
+        .regex(
+          /^[0-9+\-\s()]*$/,
+          "Nomor telepon hanya boleh berisi angka, spasi, +, -, tanda kurung.",
+        ),
+      z.null(),
+    ])
+    .optional()
+    .transform((v) => (v && v.trim() ? v.trim() : null)),
   catatan: z
     .union([
       z.string().trim().max(500, "Catatan maksimal 500 karakter."),

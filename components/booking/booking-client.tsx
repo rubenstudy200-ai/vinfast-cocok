@@ -43,13 +43,19 @@ export function BookingClient({
   models,
   dealers,
   initialModelId,
+  initialNama = "",
+  initialTelepon = null,
 }: {
   models: BookingModelOption[];
   dealers: BookingDealerOption[];
   initialModelId?: string;
+  initialNama?: string;
+  initialTelepon?: string | null;
 }) {
   const router = useRouter();
   const [today] = useState(() => todayWib());
+  const [nama, setNama] = useState(initialNama);
+  const [telepon, setTelepon] = useState(initialTelepon ?? "");
   const [modelId, setModelId] = useState(
     initialModelId && models.some((m) => m.id === initialModelId)
       ? initialModelId
@@ -118,6 +124,14 @@ export function BookingClient({
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    if (nama.trim().length < 2) {
+      setError("Nama lengkap minimal 2 karakter.");
+      return;
+    }
+    if (telepon.trim() && !/^[0-9+\-\s()]{1,20}$/.test(telepon.trim())) {
+      setError("Nomor telepon hanya boleh berisi angka, spasi, +, -, tanda kurung (maks 20 karakter).");
+      return;
+    }
     if (!modelId) {
       setError("Pilih model terlebih dahulu.");
       return;
@@ -149,6 +163,8 @@ export function BookingClient({
           dealer_id: dealerId,
           tanggal,
           slot,
+          nama: nama.trim(),
+          telepon: telepon.trim() ? telepon.trim() : null,
           catatan: catatan.trim() ? catatan.trim() : null,
           consent: true,
         }),
@@ -198,6 +214,44 @@ export function BookingClient({
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 grid gap-4" noValidate>
+        <div>
+          <label htmlFor="nama" className="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            Nama lengkap <span className="text-red-600">*</span>
+          </label>
+          <input
+            id="nama"
+            name="nama"
+            type="text"
+            autoComplete="name"
+            required
+            minLength={2}
+            maxLength={80}
+            value={nama}
+            onChange={(e) => setNama(e.target.value)}
+            disabled={submitting}
+            placeholder="Nama Anda"
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="telepon" className="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            Nomor telepon <span className="font-normal text-zinc-500">(opsional)</span>
+          </label>
+          <input
+            id="telepon"
+            name="telepon"
+            type="tel"
+            autoComplete="tel"
+            maxLength={20}
+            value={telepon}
+            onChange={(e) => setTelepon(e.target.value)}
+            disabled={submitting}
+            placeholder="08xx-xxxx-xxxx"
+            className={inputClass}
+          />
+        </div>
+
         <div>
           <label htmlFor="model" className="mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200">
             Model <span className="text-red-600">*</span>

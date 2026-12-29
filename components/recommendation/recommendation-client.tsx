@@ -452,10 +452,6 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                     </div>
                   </div>
 
-                  <p className="mt-3 text-center text-xs text-zinc-500">
-                    {namaLengkap(selectedModel)} · harga dapat berubah · diambil{" "}
-                    {formatTanggalPanjang(selectedModel.diambil_pada)}
-                  </p>
                 </>
               ) : null}
 

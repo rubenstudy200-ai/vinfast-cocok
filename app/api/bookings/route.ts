@@ -23,7 +23,7 @@ function namaLengkap(nama: string, varian: string | null): string {
 
 /**
  * POST /api/bookings — buat booking test drive (khusus pembeli).
- * Body: { model_id, dealer_id, tanggal, slot, catatan?, consent: true }
+ * Body: { model_id, dealer_id, tanggal, slot, nama, telepon?, catatan?, consent: true }
  *
  * Validasi server (PRD 4.2): model & dealer aktif, tanggal ≥ hari ini WIB,
  * slot sesuai jam operasional dealer dan belum lewat, kapasitas 1 booking
@@ -172,6 +172,20 @@ export async function POST(request: Request) {
     );
   }
 
+  // Simpan nama & nomor telepon terbaru ke profil (form booking kini menggantikan
+  // halaman profil). Profil tetap dipakai sales untuk menampilkan kontak prospek.
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ nama: input.nama, telepon: input.telepon })
+    .eq("id", current.userId);
+  if (profileError) {
+    console.error("[booking] gagal memperbarui kontak profil:", profileError.message);
+    return NextResponse.json(
+      { error: "Gagal menyimpan nama/nomor telepon. Coba lagi beberapa saat lagi." },
+      { status: 500 },
+    );
+  }
+
   // Insert via sesi pembeli (RLS bookings_insert_own); consent_followup diisi server.
   const { data: inserted, error: insertError } = await supabase
     .from("bookings")
@@ -230,7 +244,7 @@ export async function POST(request: Request) {
       {
         bookingId,
         userId: current.userId,
-        pembeliNama: current.profile.nama,
+        pembeliNama: input.nama,
         modelNama: namaLengkap(String(model.nama), (model.varian as string | null) ?? null),
         dealerNama: String(dealer.nama),
         tanggal: bookingTanggal,

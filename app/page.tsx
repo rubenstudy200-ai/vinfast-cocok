@@ -19,7 +19,6 @@ import {
   NotificationsClient,
   type NotificationItem,
 } from "@/components/notifications/notifications-client";
-import { ProfileForm } from "@/components/profile/profile-form";
 import {
   RecommendationClient,
   type ShowcaseModel,
@@ -266,6 +265,8 @@ export default async function PembeliDashboardPage({
               models={bookingModels}
               dealers={bookingDealers}
               initialModelId={modelParam}
+              initialNama={current.profile.nama}
+              initialTelepon={current.profile.telepon}
             />
 
             <div className="space-y-3 pt-2">
@@ -339,14 +340,6 @@ export default async function PembeliDashboardPage({
             <NotificationsClient initialItems={notifications} />
           </Section>
 
-          <Section id="profil" title="Profil">
-            <div className="vf-card p-5">
-              <p className="text-sm text-zinc-600">{current.profile.email}</p>
-              <div className="mt-4">
-                <ProfileForm nama={current.profile.nama} telepon={current.profile.telepon} />
-              </div>
-            </div>
-          </Section>
         </div>
       </AppShell>
       <FloatingChat

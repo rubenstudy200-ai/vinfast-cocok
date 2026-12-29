@@ -357,6 +357,8 @@ describe("validasi input booking (Zod)", () => {
     dealer_id: "22222222-2222-4222-8222-222222222222",
     tanggal: "2026-12-30",
     slot: "10:00",
+    nama: "  Budi Pembeli  ",
+    telepon: "  0812-3456-7890  ",
     catatan: "  ingin test varian Plus  ",
     consent: true,
   };
@@ -366,6 +368,8 @@ describe("validasi input booking (Zod)", () => {
     expect(parsed.success).toBe(true);
     if (parsed.success) {
       expect(parsed.data.catatan).toBe("ingin test varian Plus");
+      expect(parsed.data.nama).toBe("Budi Pembeli");
+      expect(parsed.data.telepon).toBe("0812-3456-7890");
       expect(parsed.data.consent).toBe(true);
     }
   });

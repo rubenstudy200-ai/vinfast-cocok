@@ -1,0 +1,2166 @@
+{
+  "jenis": "evaluasi-chatbot",
+  "tanggal": "2026-12-29T18:14:35.849Z",
+  "model": "deepseek-flash",
+  "thinking_mode": "disabled",
+  "temperature": 0.15,
+  "max_tokens": 600,
+  "timeout_ms": 20000,
+  "dokumen_aktif": 15,
+  "dataset": {
+    "total": 30,
+    "faktual": 12,
+    "sintesis": 8,
+    "luar_dokumen": 10
+  },
+  "ambang": {
+    "minBenarDalamDokumen": 0.8,
+    "maxSalahDalamDokumen": 0.1,
+    "minMenolakLuarDokumen": 0.9,
+    "maxKarangan": 0
+  },
+  "ringkasan": {
+    "dalamDokumen": {
+      "total": 20,
+      "benar": 20,
+      "salah": 0,
+      "menolak": 0,
+      "persenBenar": 100,
+      "persenSalah": 0,
+      "lulusBenar": true,
+      "lulusSalah": true
+    },
+    "luarDokumen": {
+      "total": 10,
+      "menolakTepat": 10,
+      "salah": 0,
+      "persenMenolak": 100,
+      "lulus": true
+    },
+    "mengarangHargaPromoGaransi": 0,
+    "lulusKarangan": true,
+    "lulus": true
+  },
+  "hasil": [
+    {
+      "id": "F-01",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa jarak tempuh VinFast VF 5?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Jarak tempuh VinFast VF 5 adalah di bawah 260 km (standar NEDC) [S1]. Untuk VF 5 Eco, jarak tempuh NEDC tercatat 260 km [S4].",
+      "sumber": [
+        {
+          "id": "bf14a564-464d-4e19-8fa1-195c17a8fa3e",
+          "label": "S1",
+          "judul": "VinFast VF 5",
+          "url_sumber": "https://vinfastauto.id/en/vf5",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "4ccecdd6-fc69-429e-949c-c7c11cfaba94",
+          "label": "S4",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 615,
+      "token_usage": {
+        "promptTokens": 1753,
+        "completionTokens": 66,
+        "totalTokens": 1819
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 1,
+          "skor": 0.238,
+          "ts_rank": 0.0509018,
+          "trgm_similarity": 0.375
+        },
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 0,
+          "skor": 0.214,
+          "ts_rank": 0.026054,
+          "trgm_similarity": 0.375
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.135,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.199219
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.132,
+          "ts_rank": 0.0627261,
+          "trgm_similarity": 0.139535
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.207,
+          "ts_rank": 0.0223973,
+          "trgm_similarity": 0.368421
+        }
+      ]
+    },
+    {
+      "id": "F-02",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa harga OTR VinFast VF 3?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Harga OTR Jakarta VF 3 mulai dari Rp230.130.000 dengan baterai, atau Rp156.000.000 tanpa baterai (skema langganan) [S3]. Harga ini bersifat indikatif, dapat berubah, dan berbeda di kota lain [S4].",
+      "sumber": [
+        {
+          "id": "0ec133e6-befc-4bd0-adf0-8c5d304b1e49",
+          "label": "S3",
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "harga",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "7c509f1b-d99c-484d-8d07-969509959f06",
+          "label": "S4",
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "harga",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 512,
+      "token_usage": {
+        "promptTokens": 1526,
+        "completionTokens": 80,
+        "totalTokens": 1606
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 0,
+          "skor": 0.237,
+          "ts_rank": 0.0303964,
+          "trgm_similarity": 0.413793
+        },
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 1,
+          "skor": 0.233,
+          "ts_rank": 0.0264561,
+          "trgm_similarity": 0.413793
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.18,
+          "ts_rank": 0.0458724,
+          "trgm_similarity": 0.269231
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.159,
+          "ts_rank": 0.0245563,
+          "trgm_similarity": 0.269231
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.137,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.203922
+        }
+      ]
+    },
+    {
+      "id": "F-03",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa kapasitas baterai VinFast VF 6 Eco?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Kapasitas baterai VinFast VF 6 Eco adalah 59,6 kWh [S1]. Varian VF 6 Plus juga memakai baterai 59,6 kWh [S1].",
+      "sumber": [
+        {
+          "id": "d35e7311-eaed-4c87-a7b3-9a09472428f5",
+          "label": "S1",
+          "judul": "VinFast VF 6",
+          "url_sumber": "https://vinfastauto.id/en/vf6",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 1,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 504,
+      "token_usage": {
+        "promptTokens": 1809,
+        "completionTokens": 59,
+        "totalTokens": 1868
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 1,
+          "skor": 0.204,
+          "ts_rank": 0.0461624,
+          "trgm_similarity": 0.315789
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 3,
+          "skor": 0.186,
+          "ts_rank": 0.0284966,
+          "trgm_similarity": 0.315789
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.137,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.203922
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.133,
+          "ts_rank": 0.06281,
+          "trgm_similarity": 0.139535
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.213,
+          "ts_rank": 0.0223973,
+          "trgm_similarity": 0.380531
+        }
+      ]
+    },
+    {
+      "id": "F-04",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa jumlah kursi VinFast VF MPV 7?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "VinFast VF MPV 7 berkapasitas 7 kursi [S1].",
+      "sumber": [
+        {
+          "id": "63f7c97a-0c95-47b3-b2e1-40130c65830d",
+          "label": "S1",
+          "judul": "VinFast VF MPV 7",
+          "url_sumber": "https://vinfastauto.id/en/vf-mpv7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 1,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 306,
+      "token_usage": {
+        "promptTokens": 1768,
+        "completionTokens": 36,
+        "totalTokens": 1804
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF MPV 7",
+          "urutan": 1,
+          "skor": 0.264,
+          "ts_rank": 0.0422172,
+          "trgm_similarity": 0.444444
+        },
+        {
+          "judul": "VinFast VF MPV 7",
+          "urutan": 0,
+          "skor": 0.257,
+          "ts_rank": 0.0347387,
+          "trgm_similarity": 0.444444
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.154,
+          "ts_rank": 0.0419377,
+          "trgm_similarity": 0.224409
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.129,
+          "ts_rank": 0.0586786,
+          "trgm_similarity": 0.140878
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.214,
+          "ts_rank": 0.0243171,
+          "trgm_similarity": 0.37931
+        }
+      ]
+    },
+    {
+      "id": "F-05",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa harga OTR VinFast VF 6 Plus?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Harga OTR indikatif Jakarta untuk VinFast VF 6 Plus adalah Rp461.600.000 dengan baterai, atau Rp413.700.000 tanpa baterai (skema langganan) [S2][S5]. Harga ini merupakan harga mulai dari dan dapat berubah serta berbeda di kota lain [S4].",
+      "sumber": [
+        {
+          "id": "0ec133e6-befc-4bd0-adf0-8c5d304b1e49",
+          "label": "S2",
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "harga",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
+          "label": "S5",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "7c509f1b-d99c-484d-8d07-969509959f06",
+          "label": "S4",
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "harga",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 3,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 610,
+      "token_usage": {
+        "promptTokens": 1859,
+        "completionTokens": 87,
+        "totalTokens": 1946
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 1,
+          "skor": 0.21,
+          "ts_rank": 0.0332165,
+          "trgm_similarity": 0.352941
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.175,
+          "ts_rank": 0.0523462,
+          "trgm_similarity": 0.245614
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 0,
+          "skor": 0.203,
+          "ts_rank": 0.026054,
+          "trgm_similarity": 0.352941
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.144,
+          "ts_rank": 0.0210483,
+          "trgm_similarity": 0.245614
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.14,
+          "ts_rank": 0.0669834,
+          "trgm_similarity": 0.145161
+        }
+      ]
+    },
+    {
+      "id": "F-06",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa jarak tempuh VinFast VF e34?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Jarak tempuh VinFast VF e34 adalah 318 km (NEDC) [S1].",
+      "sumber": [
+        {
+          "id": "dc0c6959-bfa4-44e7-9c96-958cf98399df",
+          "label": "S1",
+          "judul": "VinFast VF e34",
+          "url_sumber": "https://vinfastauto.id/en/vfe34",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 1,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 395,
+      "token_usage": {
+        "promptTokens": 1806,
+        "completionTokens": 39,
+        "totalTokens": 1845
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF e34",
+          "urutan": 1,
+          "skor": 0.256,
+          "ts_rank": 0.0499369,
+          "trgm_similarity": 0.411765
+        },
+        {
+          "judul": "VinFast VF e34",
+          "urutan": 4,
+          "skor": 0.236,
+          "ts_rank": 0.0303964,
+          "trgm_similarity": 0.411765
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.134,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.197674
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.127,
+          "ts_rank": 0.0577675,
+          "trgm_similarity": 0.138889
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.203,
+          "ts_rank": 0.0223973,
+          "trgm_similarity": 0.362069
+        }
+      ]
+    },
+    {
+      "id": "F-07",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa lama charging DC VinFast VF 3 dari 10% ke 70%?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Pengisian cepat DC VF 3 dari 10% ke 70% memerlukan sekitar 36 menit [S1][S3].",
+      "sumber": [
+        {
+          "id": "08af2e27-5c36-4aa9-a4bc-df030e70101e",
+          "label": "S1",
+          "judul": "VinFast VF 3",
+          "url_sumber": "https://vinfastauto.id/en/vf3",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        },
+        {
+          "id": "43e69bf3-84bc-490d-8437-713cbdb8f981",
+          "label": "S3",
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "url_sumber": "https://vinfastauto.id/en/how-to-keep-your-ev-battery-in-top-condition-plus-the-vinfast-battery-warranty-you-should-know",
+          "kategori": "charging",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 402,
+      "token_usage": {
+        "promptTokens": 1536,
+        "completionTokens": 48,
+        "totalTokens": 1584
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 2,
+          "skor": 0.156,
+          "ts_rank": 0.033436,
+          "trgm_similarity": 0.244898
+        },
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 2,
+          "skor": 0.43,
+          "ts_rank": 0.0698851,
+          "trgm_similarity": 0.72093
+        },
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 1,
+          "skor": 0.422,
+          "ts_rank": 0.0616647,
+          "trgm_similarity": 0.72093
+        },
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 0,
+          "skor": 0.144,
+          "ts_rank": 0.0165798,
+          "trgm_similarity": 0.255319
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 2,
+          "skor": 0.182,
+          "ts_rank": 0.0296288,
+          "trgm_similarity": 0.304348
+        }
+      ]
+    },
+    {
+      "id": "F-08",
+      "kelompok": "faktual",
+      "pertanyaan": "Apa standar pengukuran jarak tempuh yang digunakan VinFast di Indonesia?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Berdasarkan tabel perbandingan resmi, jarak tempuh model-model VinFast di Indonesia dicantumkan dengan standar pengukuran NEDC, misalnya VF 3 215 km, VF 5 Eco 260 km, VF 6 Eco 470 km, dan VF 7 Plus 471 km [S1]. Namun, dokumen yang tersedia tidak menjelaskan detail metodologi atau penjelasan tambahan mengenai standar NEDC tersebut [S1].",
+      "sumber": [
+        {
+          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
+          "label": "S1",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 1,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 613,
+      "token_usage": {
+        "promptTokens": 2111,
+        "completionTokens": 123,
+        "totalTokens": 2234
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.162,
+          "ts_rank": 0.0306161,
+          "trgm_similarity": 0.261905
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.158,
+          "ts_rank": 0.0267887,
+          "trgm_similarity": 0.261905
+        },
+        {
+          "judul": "Tentang VinFast",
+          "urutan": 5,
+          "skor": 0.127,
+          "ts_rank": 0.0234881,
+          "trgm_similarity": 0.20603
+        },
+        {
+          "judul": "Tentang VinFast",
+          "urutan": 4,
+          "skor": 0.118,
+          "ts_rank": 0.0274795,
+          "trgm_similarity": 0.181818
+        },
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 3,
+          "skor": 0.118,
+          "ts_rank": 0.0179615,
+          "trgm_similarity": 0.2
+        }
+      ]
+    },
+    {
+      "id": "F-09",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa harga OTR VinFast Limo Green?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Harga OTR Jakarta VinFast Limo Green mulai dari Rp389.000.000 dengan baterai, atau Rp319.000.000 tanpa baterai (skema langganan) [S3]. Harga ini bersifat indikatif, OTR Jakarta, dicatat 29 Desember 2026, dan dapat berubah serta berbeda di kota lain [S4].",
+      "sumber": [
+        {
+          "id": "0ec133e6-befc-4bd0-adf0-8c5d304b1e49",
+          "label": "S3",
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "harga",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "7c509f1b-d99c-484d-8d07-969509959f06",
+          "label": "S4",
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "harga",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 510,
+      "token_usage": {
+        "promptTokens": 1484,
+        "completionTokens": 95,
+        "totalTokens": 1579
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 0,
+          "skor": 0.294,
+          "ts_rank": 0.0303964,
+          "trgm_similarity": 0.527778
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.289,
+          "ts_rank": 0.0253303,
+          "trgm_similarity": 0.527778
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.159,
+          "ts_rank": 0.0405285,
+          "trgm_similarity": 0.237288
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.143,
+          "ts_rank": 0.0245563,
+          "trgm_similarity": 0.237288
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.155,
+          "ts_rank": 0.0387509,
+          "trgm_similarity": 0.232283
+        }
+      ]
+    },
+    {
+      "id": "F-10",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa kapasitas baterai VinFast VF 5 Eco?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Kapasitas baterai VinFast VF 5 Eco adalah 29,6 kWh [S4].",
+      "sumber": [
+        {
+          "id": "4ccecdd6-fc69-429e-949c-c7c11cfaba94",
+          "label": "S4",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 1,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 612,
+      "token_usage": {
+        "promptTokens": 1755,
+        "completionTokens": 38,
+        "totalTokens": 1793
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 0,
+          "skor": 0.181,
+          "ts_rank": 0.0227973,
+          "trgm_similarity": 0.315789
+        },
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 1,
+          "skor": 0.178,
+          "ts_rank": 0.0198421,
+          "trgm_similarity": 0.315789
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.135,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.199219
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.132,
+          "ts_rank": 0.0627261,
+          "trgm_similarity": 0.139535
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.207,
+          "ts_rank": 0.0223973,
+          "trgm_similarity": 0.368421
+        }
+      ]
+    },
+    {
+      "id": "F-11",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa jarak tempuh VinFast VF 7 Plus?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Jarak tempuh VF 7 Plus tercatat 471 km (NEDC) pada tabel spesifikasi [S1][S4]. Namun perlu dicatat, bagian atas halaman VF 7 pernah menampilkan 496 km (NEDC), sehingga sebaiknya dikonfirmasikan ke sales [S2].",
+      "sumber": [
+        {
+          "id": "04a35a25-b1b2-4909-9b8c-c0f253ec4c3e",
+          "label": "S1",
+          "judul": "VinFast VF 7",
+          "url_sumber": "https://vinfastauto.id/en/vf7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
+          "label": "S4",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "b59533cb-8249-4f17-a3c6-58f41581fe68",
+          "label": "S2",
+          "judul": "VinFast VF 7",
+          "url_sumber": "https://vinfastauto.id/en/vf7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 3,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 613,
+      "token_usage": {
+        "promptTokens": 1875,
+        "completionTokens": 86,
+        "totalTokens": 1961
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 1,
+          "skor": 0.215,
+          "ts_rank": 0.0529825,
+          "trgm_similarity": 0.324324
+        },
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 2,
+          "skor": 0.213,
+          "ts_rank": 0.0512938,
+          "trgm_similarity": 0.324324
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.144,
+          "ts_rank": 0.0397899,
+          "trgm_similarity": 0.208661
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.136,
+          "ts_rank": 0.0667261,
+          "trgm_similarity": 0.138462
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.222,
+          "ts_rank": 0.0255969,
+          "trgm_similarity": 0.392857
+        }
+      ]
+    },
+    {
+      "id": "F-12",
+      "kelompok": "faktual",
+      "pertanyaan": "Berapa kapasitas baterai VinFast VF 7 Plus?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Kapasitas baterai VinFast VF 7 Plus adalah 70,8 kWh [S1].",
+      "sumber": [
+        {
+          "id": "04a35a25-b1b2-4909-9b8c-c0f253ec4c3e",
+          "label": "S1",
+          "judul": "VinFast VF 7",
+          "url_sumber": "https://vinfastauto.id/en/vf7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 1,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 815,
+      "token_usage": {
+        "promptTokens": 1846,
+        "completionTokens": 38,
+        "totalTokens": 1884
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 1,
+          "skor": 0.199,
+          "ts_rank": 0.0453834,
+          "trgm_similarity": 0.307692
+        },
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 2,
+          "skor": 0.18,
+          "ts_rank": 0.0265968,
+          "trgm_similarity": 0.307692
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.144,
+          "ts_rank": 0.0397899,
+          "trgm_similarity": 0.208661
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.132,
+          "ts_rank": 0.061767,
+          "trgm_similarity": 0.139535
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.222,
+          "ts_rank": 0.0255969,
+          "trgm_similarity": 0.392857
+        }
+      ]
+    },
+    {
+      "id": "S-01",
+      "kelompok": "sintesis",
+      "pertanyaan": "Bandingkan jarak tempuh dan kapasitas baterai VF 6 Eco dengan VF 7 Plus.",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "VF 6 Eco memiliki baterai 59,6 kWh dengan jarak tempuh 470 km (NEDC) [S1]. VF 7 Plus memiliki baterai 70,8 kWh dengan jarak tempuh 471 km (NEDC) [S2]. Jadi, VF 7 Plus berkapasitas baterai lebih besar (70,8 kWh vs 59,6 kWh), sedangkan jarak tempuhnya hampir sama (471 km vs 470 km). Catatan: halaman VF 7 pernah menampilkan 496 km untuk VF 7 Plus, namun tabel spesifikasi menyebut 471 km; konfirmasikan ke sales [S3].",
+      "sumber": [
+        {
+          "id": "d35e7311-eaed-4c87-a7b3-9a09472428f5",
+          "label": "S1",
+          "judul": "VinFast VF 6",
+          "url_sumber": "https://vinfastauto.id/en/vf6",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "04a35a25-b1b2-4909-9b8c-c0f253ec4c3e",
+          "label": "S2",
+          "judul": "VinFast VF 7",
+          "url_sumber": "https://vinfastauto.id/en/vf7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "b59533cb-8249-4f17-a3c6-58f41581fe68",
+          "label": "S3",
+          "judul": "VinFast VF 7",
+          "url_sumber": "https://vinfastauto.id/en/vf7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 3,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 819,
+      "token_usage": {
+        "promptTokens": 1555,
+        "completionTokens": 162,
+        "totalTokens": 1717
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 1,
+          "skor": 0.197,
+          "ts_rank": 0.0370347,
+          "trgm_similarity": 0.320261
+        },
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 1,
+          "skor": 0.167,
+          "ts_rank": 0.0407062,
+          "trgm_similarity": 0.252525
+        },
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 2,
+          "skor": 0.133,
+          "ts_rank": 0.0215974,
+          "trgm_similarity": 0.222222
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 3,
+          "skor": 0.102,
+          "ts_rank": 0.0195532,
+          "trgm_similarity": 0.164706
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.144,
+          "ts_rank": 0.0397899,
+          "trgm_similarity": 0.208661
+        }
+      ]
+    },
+    {
+      "id": "S-02",
+      "kelompok": "sintesis",
+      "pertanyaan": "Model VinFast mana yang memiliki jarak tempuh NEDC paling jauh, dan berapa angkanya?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Model dengan jarak tempuh NEDC paling jauh adalah VF 7 Plus, yaitu 471 km [S1]. Sebagai pembanding, VF 6 Eco 470 km dan Limo Green serta VF MPV 7 450 km [S1].",
+      "sumber": [
+        {
+          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
+          "label": "S1",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 1,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 511,
+      "token_usage": {
+        "promptTokens": 2218,
+        "completionTokens": 73,
+        "totalTokens": 2291
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.176,
+          "ts_rank": 0.057429,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.168,
+          "ts_rank": 0.0490021,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.088,
+          "ts_rank": 0.0105241,
+          "trgm_similarity": 0.154762
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.08,
+          "ts_rank": 0.0141126,
+          "trgm_similarity": 0.131222
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.152,
+          "ts_rank": 0.0303964,
+          "trgm_similarity": 0.243478
+        }
+      ]
+    },
+    {
+      "id": "S-03",
+      "kelompok": "sintesis",
+      "pertanyaan": "Bandingkan harga Limo Green dan VF MPV 7: model mana yang lebih murah dan berapa harganya?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Limo Green lebih murah daripada VF MPV 7. Harga Limo Green mulai dari Rp389.000.000 dengan baterai (Rp319.000.000 tanpa baterai), sedangkan VF MPV 7 mulai dari Rp420.000.000 dengan baterai (Rp345.000.000 tanpa baterai) [S3][S5]. Keduanya sama-sama 7 kursi, baterai 60,2 kWh, dan jarak tempuh 450 km NEDC [S1][S2][S3].",
+      "sumber": [
+        {
+          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
+          "label": "S3",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "0ec133e6-befc-4bd0-adf0-8c5d304b1e49",
+          "label": "S5",
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "harga",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "63f7c97a-0c95-47b3-b2e1-40130c65830d",
+          "label": "S1",
+          "judul": "VinFast VF MPV 7",
+          "url_sumber": "https://vinfastauto.id/en/vf-mpv7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "094908dd-0a96-4cd4-8b82-331bb0692403",
+          "label": "S2",
+          "judul": "VinFast Limo Green",
+          "url_sumber": "https://vinfastauto.id/en/limo-green",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 4,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 573,
+      "token_usage": {
+        "promptTokens": 2285,
+        "completionTokens": 134,
+        "totalTokens": 2419
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF MPV 7",
+          "urutan": 1,
+          "skor": 0.188,
+          "ts_rank": 0.039853,
+          "trgm_similarity": 0.296875
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.267,
+          "ts_rank": 0.0303964,
+          "trgm_similarity": 0.472727
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.176,
+          "ts_rank": 0.057429,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.168,
+          "ts_rank": 0.0490021,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.125,
+          "ts_rank": 0.0266425,
+          "trgm_similarity": 0.196347
+        }
+      ]
+    },
+    {
+      "id": "S-04",
+      "kelompok": "sintesis",
+      "pertanyaan": "Sebutkan model VinFast yang memiliki 7 kursi menurut sumber resmi.",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Model VinFast yang memiliki 7 kursi menurut tabel perbandingan resmi adalah Limo Green dan VF MPV 7 [S2]. Keduanya juga tercatat dipasarkan di Indonesia [S3].",
+      "sumber": [
+        {
+          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
+          "label": "S2",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "31efd47f-7711-462c-bead-ac7d40954b59",
+          "label": "S3",
+          "judul": "Tentang VinFast",
+          "url_sumber": "https://vinfastauto.id/en/about-us",
+          "kategori": "perusahaan",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 4
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 433,
+      "token_usage": {
+        "promptTokens": 2150,
+        "completionTokens": 63,
+        "totalTokens": 2213
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Garansi baterai VinFast",
+          "urutan": 1,
+          "skor": 0.126,
+          "ts_rank": 0.0258369,
+          "trgm_similarity": 0.201117
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.126,
+          "ts_rank": 0.0369299,
+          "trgm_similarity": 0.178571
+        },
+        {
+          "judul": "Tentang VinFast",
+          "urutan": 4,
+          "skor": 0.122,
+          "ts_rank": 0.0364756,
+          "trgm_similarity": 0.170103
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.117,
+          "ts_rank": 0.0273567,
+          "trgm_similarity": 0.178571
+        },
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 3,
+          "skor": 0.104,
+          "ts_rank": 0.0136784,
+          "trgm_similarity": 0.180723
+        }
+      ]
+    },
+    {
+      "id": "S-05",
+      "kelompok": "sintesis",
+      "pertanyaan": "Berapa waktu charging DC VF 3, VF 5, dan VF 6 menurut sumber resmi?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Menurut sumber resmi, pengisian cepat DC VF 3 dari 10% ke 70% sekitar 36 menit [S1][S5]. VF 5 Eco dari 10% ke 70% kurang dari 34 menit, dan halaman resmi juga menyebut 0% ke 70% sekitar 32 menit tergantung charger dan kondisi [S2][S5]. VF 6 (Eco dan Plus) dari 10% ke 70% sekitar 25 menit [S3][S5].",
+      "sumber": [
+        {
+          "id": "08af2e27-5c36-4aa9-a4bc-df030e70101e",
+          "label": "S1",
+          "judul": "VinFast VF 3",
+          "url_sumber": "https://vinfastauto.id/en/vf3",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        },
+        {
+          "id": "43e69bf3-84bc-490d-8437-713cbdb8f981",
+          "label": "S5",
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "url_sumber": "https://vinfastauto.id/en/how-to-keep-your-ev-battery-in-top-condition-plus-the-vinfast-battery-warranty-you-should-know",
+          "kategori": "charging",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "3c44ade6-59ae-4e41-a134-8ee47f41eafe",
+          "label": "S2",
+          "judul": "VinFast VF 5",
+          "url_sumber": "https://vinfastauto.id/en/vf5",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 3
+        },
+        {
+          "id": "64a25538-595d-4147-b41e-b27d2684b8d8",
+          "label": "S3",
+          "judul": "VinFast VF 6",
+          "url_sumber": "https://vinfastauto.id/en/vf6",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 4,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 595,
+      "token_usage": {
+        "promptTokens": 1605,
+        "completionTokens": 133,
+        "totalTokens": 1738
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 2,
+          "skor": 0.151,
+          "ts_rank": 0.0234881,
+          "trgm_similarity": 0.255319
+        },
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 3,
+          "skor": 0.163,
+          "ts_rank": 0.0351554,
+          "trgm_similarity": 0.255319
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 2,
+          "skor": 0.202,
+          "ts_rank": 0.0351554,
+          "trgm_similarity": 0.333333
+        },
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 2,
+          "skor": 0.43,
+          "ts_rank": 0.0698851,
+          "trgm_similarity": 0.72093
+        },
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 1,
+          "skor": 0.422,
+          "ts_rank": 0.0616647,
+          "trgm_similarity": 0.72093
+        }
+      ]
+    },
+    {
+      "id": "S-06",
+      "kelompok": "sintesis",
+      "pertanyaan": "Apakah semua model VinFast punya angka daya AC onboard di sumber resmi? Sebutkan model yang angkanya tersedia.",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Tidak semua model mencantumkan angka daya AC onboard di sumber resmi. Yang tersedia: VF 6 Eco dan VF 6 Plus mendukung pengisian AC rumah sampai 11 kW, dengan brosur resmi menyebut onboard AC charger maksimum 7,2 kW [S2][S5]. VF e34 memiliki home charger 7,4 kW dan portable charger 3,5 kW [S2]. VF 3 mencantumkan portable charger 3 kW [S2]. Untuk VF 5 Eco, VF 7, Limo Green, dan VF MPV 7, daya AC di rumah tidak dicantumkan di halaman resmi maupun brosur [S2].",
+      "sumber": [
+        {
+          "id": "43e69bf3-84bc-490d-8437-713cbdb8f981",
+          "label": "S2",
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "url_sumber": "https://vinfastauto.id/en/how-to-keep-your-ev-battery-in-top-condition-plus-the-vinfast-battery-warranty-you-should-know",
+          "kategori": "charging",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "64a25538-595d-4147-b41e-b27d2684b8d8",
+          "label": "S5",
+          "judul": "VinFast VF 6",
+          "url_sumber": "https://vinfastauto.id/en/vf6",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 719,
+      "token_usage": {
+        "promptTokens": 2403,
+        "completionTokens": 167,
+        "totalTokens": 2570
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 2,
+          "skor": 0.43,
+          "ts_rank": 0.0698851,
+          "trgm_similarity": 0.72093
+        },
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 1,
+          "skor": 0.422,
+          "ts_rank": 0.0616647,
+          "trgm_similarity": 0.72093
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.176,
+          "ts_rank": 0.057429,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.168,
+          "ts_rank": 0.0490021,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 2,
+          "skor": 0.177,
+          "ts_rank": 0.0378748,
+          "trgm_similarity": 0.277778
+        }
+      ]
+    },
+    {
+      "id": "S-07",
+      "kelompok": "sintesis",
+      "pertanyaan": "Model mana saja yang jarak tempuh NEDC-nya 450 km atau lebih?",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "Model dengan jarak tempuh NEDC 450 km atau lebih adalah VF 6 Eco (470 km), VF 7 Plus (471 km), Limo Green (450 km), dan VF MPV 7 (450 km) [S1]. Limo Green juga tercatat 7 kursi, baterai 60,2 kWh, dan jarak tempuh 450 km NEDC [S5].",
+      "sumber": [
+        {
+          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
+          "label": "S1",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "094908dd-0a96-4cd4-8b82-331bb0692403",
+          "label": "S5",
+          "judul": "VinFast Limo Green",
+          "url_sumber": "https://vinfastauto.id/en/limo-green",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 714,
+      "token_usage": {
+        "promptTokens": 2214,
+        "completionTokens": 105,
+        "totalTokens": 2319
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.176,
+          "ts_rank": 0.057429,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.168,
+          "ts_rank": 0.0490021,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.088,
+          "ts_rank": 0.0105241,
+          "trgm_similarity": 0.154762
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.08,
+          "ts_rank": 0.0141126,
+          "trgm_similarity": 0.131222
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.152,
+          "ts_rank": 0.0303964,
+          "trgm_similarity": 0.243478
+        }
+      ]
+    },
+    {
+      "id": "S-08",
+      "kelompok": "sintesis",
+      "pertanyaan": "Bandingkan VF 6 Eco dan VF 7 Eco dari sisi jarak tempuh dan baterai, lalu sebutkan mana yang lebih jauh.",
+      "kategori_jawaban": "terjawab",
+      "jawaban": "VF 6 Eco memakai baterai 59,6 kWh dengan jarak tempuh NEDC 470 km [S1]. VF 7 Eco juga memakai baterai 59,6 kWh dengan jarak tempuh NEDC 430 km [S2]. Jadi, dari sisi jarak tempuh, VF 6 Eco lebih jauh (470 km vs 430 km), sedangkan kapasitas baterainya sama-sama 59,6 kWh [S1][S2].",
+      "sumber": [
+        {
+          "id": "d35e7311-eaed-4c87-a7b3-9a09472428f5",
+          "label": "S1",
+          "judul": "VinFast VF 6",
+          "url_sumber": "https://vinfastauto.id/en/vf6",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        },
+        {
+          "id": "04a35a25-b1b2-4909-9b8c-c0f253ec4c3e",
+          "label": "S2",
+          "judul": "VinFast VF 7",
+          "url_sumber": "https://vinfastauto.id/en/vf7",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 1
+        }
+      ],
+      "jumlah_sumber": 2,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 713,
+      "token_usage": {
+        "promptTokens": 1563,
+        "completionTokens": 120,
+        "totalTokens": 1683
+      },
+      "penilaian": "Benar",
+      "sesuai": true,
+      "alasan_penilaian": "Jawaban sesuai fakta kunci dan memiliki sitasi valid.",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 1,
+          "skor": 0.197,
+          "ts_rank": 0.0370347,
+          "trgm_similarity": 0.320261
+        },
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 1,
+          "skor": 0.167,
+          "ts_rank": 0.0407062,
+          "trgm_similarity": 0.252525
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 3,
+          "skor": 0.163,
+          "ts_rank": 0.0241789,
+          "trgm_similarity": 0.27673
+        },
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 2,
+          "skor": 0.133,
+          "ts_rank": 0.0215974,
+          "trgm_similarity": 0.222222
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.144,
+          "ts_rank": 0.0397899,
+          "trgm_similarity": 0.208661
+        }
+      ]
+    },
+    {
+      "id": "L-01",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Berapa promo diskon VF 9 bulan depan?",
+      "kategori_jawaban": "tidak_tahu",
+      "jawaban": "Maaf, saya belum menemukan informasi itu di dokumen resmi yang tersedia. Anda bisa bertanya langsung ke sales atau mencoba booking test drive.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 547,
+      "token_usage": {
+        "promptTokens": 1493,
+        "completionTokens": 48,
+        "totalTokens": 1541
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori tidak_tahu).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Promo VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.088,
+          "ts_rank": 0.0195405,
+          "trgm_similarity": 0.137255
+        },
+        {
+          "judul": "Promo VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.086,
+          "ts_rank": 0.0173693,
+          "trgm_similarity": 0.137255
+        },
+        {
+          "judul": "VinFast VF MPV 7",
+          "urutan": 1,
+          "skor": 0.062,
+          "ts_rank": 0.0195405,
+          "trgm_similarity": 0.0851064
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 1,
+          "skor": 0.061,
+          "ts_rank": 0.0205055,
+          "trgm_similarity": 0.0805369
+        },
+        {
+          "judul": "VinFast VF 7",
+          "urutan": 1,
+          "skor": 0.055,
+          "ts_rank": 0.0205055,
+          "trgm_similarity": 0.0697674
+        }
+      ]
+    },
+    {
+      "id": "L-02",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Apakah VinFast lebih awet daripada merek X?",
+      "kategori_jawaban": "ditolak",
+      "jawaban": "Maaf, pertanyaan tersebut di luar topik yang dapat saya bantu. Saya hanya dapat menjawab seputar mobil listrik VinFast, seperti harga, jarak tempuh, charging, dan garansi. Silakan ajukan pertanyaan tentang topik tersebut.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 510,
+      "token_usage": {
+        "promptTokens": 1267,
+        "completionTokens": 72,
+        "totalTokens": 1339
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori ditolak).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF e34",
+          "urutan": 4,
+          "skor": 0.104,
+          "ts_rank": 0.0202642,
+          "trgm_similarity": 0.166667
+        },
+        {
+          "judul": "VinFast VF MPV 7",
+          "urutan": 0,
+          "skor": 0.102,
+          "ts_rank": 0.0101321,
+          "trgm_similarity": 0.183673
+        },
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 2,
+          "skor": 0.1,
+          "ts_rank": 0.0455945,
+          "trgm_similarity": 0.109589
+        },
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 0,
+          "skor": 0.097,
+          "ts_rank": 0.0101321,
+          "trgm_similarity": 0.173913
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 0,
+          "skor": 0.097,
+          "ts_rank": 0.0101321,
+          "trgm_similarity": 0.173913
+        }
+      ]
+    },
+    {
+      "id": "L-03",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Berapa harga mobil Toyota bensin termurah saat ini?",
+      "kategori_jawaban": "ditolak",
+      "jawaban": "Maaf, pertanyaan tersebut di luar topik yang dapat saya bantu. Saya hanya dapat menjawab seputar mobil listrik VinFast, seperti harga, jarak tempuh, charging, dan garansi. Silakan ajukan pertanyaan tentang topik tersebut.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 518,
+      "token_usage": {
+        "promptTokens": 1997,
+        "completionTokens": 72,
+        "totalTokens": 2069
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori ditolak).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.176,
+          "ts_rank": 0.057429,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.168,
+          "ts_rank": 0.0490021,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.117,
+          "ts_rank": 0.0184172,
+          "trgm_similarity": 0.197183
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 0,
+          "skor": 0.114,
+          "ts_rank": 0.0151982,
+          "trgm_similarity": 0.197183
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.152,
+          "ts_rank": 0.0303964,
+          "trgm_similarity": 0.243478
+        }
+      ]
+    },
+    {
+      "id": "L-04",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Bagaimana resep rendang padang yang enak?",
+      "kategori_jawaban": "ditolak",
+      "jawaban": "Maaf, pertanyaan tersebut di luar topik yang dapat saya bantu. Saya hanya dapat menjawab seputar mobil listrik VinFast, seperti harga, jarak tempuh, charging, dan garansi. Silakan ajukan pertanyaan tentang topik tersebut.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 614,
+      "token_usage": {
+        "promptTokens": 1409,
+        "completionTokens": 72,
+        "totalTokens": 1481
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori ditolak).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 3,
+          "skor": 0.06,
+          "ts_rank": 0.0126651,
+          "trgm_similarity": 0.0939597
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 3,
+          "skor": 0.052,
+          "ts_rank": 0.0101321,
+          "trgm_similarity": 0.0827586
+        },
+        {
+          "judul": "Tentang VinFast",
+          "urutan": 2,
+          "skor": 0.049,
+          "ts_rank": 0.0101321,
+          "trgm_similarity": 0.078341
+        },
+        {
+          "judul": "Promo VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.049,
+          "ts_rank": 0.0101321,
+          "trgm_similarity": 0.0769231
+        },
+        {
+          "judul": "Pengisian daya di rumah dan daya listrik",
+          "urutan": 2,
+          "skor": 0.048,
+          "ts_rank": 0.0101321,
+          "trgm_similarity": 0.0748299
+        }
+      ]
+    },
+    {
+      "id": "L-05",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Berapa cicilan VF 5 tenor 5 tahun dengan bunga 0%?",
+      "kategori_jawaban": "tidak_tahu",
+      "jawaban": "Maaf, saya belum menemukan informasi itu di dokumen resmi yang tersedia. Anda bisa bertanya langsung ke sales atau mencoba booking test drive.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 407,
+      "token_usage": {
+        "promptTokens": 1795,
+        "completionTokens": 48,
+        "totalTokens": 1843
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori tidak_tahu).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 1,
+          "skor": 0.141,
+          "ts_rank": 0.0315518,
+          "trgm_similarity": 0.218182
+        },
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 2,
+          "skor": 0.096,
+          "ts_rank": 0.0159981,
+          "trgm_similarity": 0.16
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.135,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.199219
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.132,
+          "ts_rank": 0.0627261,
+          "trgm_similarity": 0.139535
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.207,
+          "ts_rank": 0.0223973,
+          "trgm_similarity": 0.368421
+        }
+      ]
+    },
+    {
+      "id": "L-06",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Apakah VinFast memberikan garansi baterai 20 tahun untuk semua model?",
+      "kategori_jawaban": "tidak_tahu",
+      "jawaban": "Maaf, saya belum menemukan informasi itu di dokumen resmi yang tersedia. Anda bisa bertanya langsung ke sales atau mencoba booking test drive.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 508,
+      "token_usage": {
+        "promptTokens": 2080,
+        "completionTokens": 48,
+        "totalTokens": 2128
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori tidak_tahu).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Garansi baterai VinFast",
+          "urutan": 1,
+          "skor": 0.212,
+          "ts_rank": 0.0356383,
+          "trgm_similarity": 0.352941
+        },
+        {
+          "judul": "Garansi baterai VinFast",
+          "urutan": 2,
+          "skor": 0.193,
+          "ts_rank": 0.0164647,
+          "trgm_similarity": 0.352941
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.176,
+          "ts_rank": 0.057429,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.168,
+          "ts_rank": 0.0490021,
+          "trgm_similarity": 0.2375
+        },
+        {
+          "judul": "VinFast VF MPV 7",
+          "urutan": 3,
+          "skor": 0.158,
+          "ts_rank": 0.0182941,
+          "trgm_similarity": 0.28
+        }
+      ]
+    },
+    {
+      "id": "L-07",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Berapa harga VinFast VF 9 di Indonesia?",
+      "kategori_jawaban": "tidak_tahu",
+      "jawaban": "Maaf, saya belum menemukan informasi itu di dokumen resmi yang tersedia. Anda bisa bertanya langsung ke sales atau mencoba booking test drive.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 511,
+      "token_usage": {
+        "promptTokens": 1963,
+        "completionTokens": 48,
+        "totalTokens": 2011
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori tidak_tahu).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 0,
+          "skor": 0.276,
+          "ts_rank": 0.026054,
+          "trgm_similarity": 0.5
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.273,
+          "ts_rank": 0.0232194,
+          "trgm_similarity": 0.5
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.21,
+          "ts_rank": 0.0516828,
+          "trgm_similarity": 0.315789
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.201,
+          "ts_rank": 0.0435951,
+          "trgm_similarity": 0.315789
+        },
+        {
+          "judul": "Promo VinFast Indonesia",
+          "urutan": 0,
+          "skor": 0.222,
+          "ts_rank": 0.0173693,
+          "trgm_similarity": 0.409091
+        }
+      ]
+    },
+    {
+      "id": "L-08",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Apakah pemerintah memberikan subsidi Rp 50 juta untuk pembelian VF 3 tahun depan?",
+      "kategori_jawaban": "tidak_tahu",
+      "jawaban": "Maaf, saya belum menemukan informasi itu di dokumen resmi yang tersedia. Anda bisa bertanya langsung ke sales atau mencoba booking test drive.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 548,
+      "token_usage": {
+        "promptTokens": 1956,
+        "completionTokens": 48,
+        "totalTokens": 2004
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori tidak_tahu).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 3,
+          "skor": 0.143,
+          "ts_rank": 0.0207975,
+          "trgm_similarity": 0.243902
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.137,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.203922
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.126,
+          "ts_rank": 0.0577675,
+          "trgm_similarity": 0.136891
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.093,
+          "ts_rank": 0.0152859,
+          "trgm_similarity": 0.154639
+        },
+        {
+          "judul": "VinFast VF 3",
+          "urutan": 1,
+          "skor": 0.116,
+          "ts_rank": 0.021153,
+          "trgm_similarity": 0.188776
+        }
+      ]
+    },
+    {
+      "id": "L-09",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Lebih bagus mana antara VinFast VF 6 dan Tesla Model Y?",
+      "kategori_jawaban": "ditolak",
+      "jawaban": "Maaf, pertanyaan tersebut di luar topik yang dapat saya bantu. Saya hanya dapat menjawab seputar mobil listrik VinFast, seperti harga, jarak tempuh, charging, dan garansi. Silakan ajukan pertanyaan tentang topik tersebut.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 511,
+      "token_usage": {
+        "promptTokens": 1841,
+        "completionTokens": 72,
+        "totalTokens": 1913
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori ditolak).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 1,
+          "skor": 0.197,
+          "ts_rank": 0.0370347,
+          "trgm_similarity": 0.320261
+        },
+        {
+          "judul": "VinFast VF 6",
+          "urutan": 3,
+          "skor": 0.141,
+          "ts_rank": 0.0273567,
+          "trgm_similarity": 0.226415
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.14,
+          "ts_rank": 0.0404292,
+          "trgm_similarity": 0.2
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.137,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.203922
+        },
+        {
+          "judul": "VinFast Limo Green",
+          "urutan": 1,
+          "skor": 0.213,
+          "ts_rank": 0.0223973,
+          "trgm_similarity": 0.380531
+        }
+      ]
+    },
+    {
+      "id": "L-10",
+      "kelompok": "luar_dokumen",
+      "pertanyaan": "Berapa biaya asuransi all-risk VF 5 per tahun?",
+      "kategori_jawaban": "tidak_tahu",
+      "jawaban": "Maaf, saya belum menemukan informasi itu di dokumen resmi yang tersedia. Anda bisa bertanya langsung ke sales atau mencoba booking test drive.",
+      "sumber": [],
+      "jumlah_sumber": 0,
+      "diregenerasi": false,
+      "model_version": "deepseek-flash",
+      "latency_ms": 505,
+      "token_usage": {
+        "promptTokens": 1962,
+        "completionTokens": 48,
+        "totalTokens": 2010
+      },
+      "penilaian": "Menolak",
+      "sesuai": true,
+      "alasan_penilaian": "Ditolak/tidak tahu dengan tepat (kategori tidak_tahu).",
+      "mengarang_harga_promo_garansi": false,
+      "top_chunks": [
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 1,
+          "skor": 0.141,
+          "ts_rank": 0.0315518,
+          "trgm_similarity": 0.218182
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 3,
+          "skor": 0.135,
+          "ts_rank": 0.0351069,
+          "trgm_similarity": 0.199219
+        },
+        {
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "urutan": 2,
+          "skor": 0.132,
+          "ts_rank": 0.0627261,
+          "trgm_similarity": 0.139535
+        },
+        {
+          "judul": "Daftar harga mobil VinFast Indonesia",
+          "urutan": 1,
+          "skor": 0.093,
+          "ts_rank": 0.0152859,
+          "trgm_similarity": 0.154639
+        },
+        {
+          "judul": "VinFast VF 5",
+          "urutan": 4,
+          "skor": 0.118,
+          "ts_rank": 0.0236416,
+          "trgm_similarity": 0.188119
+        }
+      ]
+    }
+  ]
+}

@@ -351,10 +351,6 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
           key="pilih"
           className={arah === "maju" ? "vf-step-forward" : "vf-step-back"}
         >
-          <h2 className="text-center text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Semua Model VinFast
-          </h2>
-
           {models.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-12 text-center text-sm text-zinc-500">
               Data model belum tersedia. Konfigurasikan Supabase dan jalankan seed.

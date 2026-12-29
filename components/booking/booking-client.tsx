@@ -210,11 +210,7 @@ export function BookingClient({
 
   return (
     <section id="form-booking" className="w-full min-w-0 max-w-full">
-      <h2 className="text-center text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-        Jadwalkan Test Drive
-      </h2>
-
-      <form onSubmit={handleSubmit} className="mt-5 flex w-full min-w-0 flex-col gap-5" noValidate>
+      <form onSubmit={handleSubmit} className="flex w-full min-w-0 flex-col gap-5" noValidate>
         {/* Informasi Pelanggan */}
         <div>
           <h3 className="text-base font-semibold tracking-tight text-ink">Informasi Pelanggan</h3>

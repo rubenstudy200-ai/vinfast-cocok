@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import { Titillium_Web } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+/**
+ * Titillium Web — sans-serif geometris-humanis yang paling dekat dengan
+ * karakter huruf Porsche Next di situs resmi Porsche (font proprietary tidak
+ * boleh/disalin langsung), sehingga dipakai sebagai typeface utama aplikasi.
+ */
+const titillium = Titillium_Web({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "600", "700"],
+  variable: "--font-titillium",
   display: "swap",
 });
 
@@ -17,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${inter.variable} h-full antialiased`}>
+    <html lang="id" className={`${titillium.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink">
         {children}
       </body>

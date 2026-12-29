@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { klasifikasiProspek, recomputeTingkatMinat } from "@/lib/ai/classification";
+import { recordEvent } from "@/lib/events";
 import { getCurrentUser } from "@/lib/auth/server";
 import { isSupabaseConfigured } from "@/lib/auth/types";
 import { buildBookingCreatedNotifications } from "@/lib/booking/notifications";
@@ -249,6 +250,15 @@ export async function POST(request: Request) {
   // PRD 5.4: klasifikasi prospek + hitung ulang tingkat_minat dijalankan async
   // setelah respons (tidak memblokir UI).
   after(async () => {
+    await recordEvent({
+      name: "booking_created",
+      userId: current.userId,
+      props: {
+        booking_id: bookingId,
+        model_id: input.model_id,
+        dealer_id: input.dealer_id,
+      },
+    });
     try {
       await klasifikasiProspek(current.userId);
       await recomputeTingkatMinat(current.userId);

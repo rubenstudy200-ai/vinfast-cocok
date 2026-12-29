@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { homeForRole } from "@/lib/auth/roles";
 import { getCurrentUser } from "@/lib/auth/server";
 
@@ -22,6 +23,7 @@ export default async function Home() {
 
   return (
     <main className="flex flex-1 flex-col bg-zinc-50 dark:bg-zinc-950">
+      <VisitTracker />
       <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <span className="text-lg font-semibold tracking-tight text-emerald-800 dark:text-emerald-400">
@@ -105,8 +107,8 @@ export default async function Home() {
           </p>
           <p className="mt-1">
             Calon pembeli, sales dealer, dan admin memiliki halaman berbeda yang
-            dibatasi sesuai role. Halaman fitur inti masih berupa placeholder dan
-            dibangun pada langkah berikutnya.
+            dibatasi sesuai role: rekomendasi model, chatbot bersitasi, simulasi
+            biaya, booking test drive, prospek sales, dan dashboard admin.
           </p>
         </div>
 

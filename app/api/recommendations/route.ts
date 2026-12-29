@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { AI_DEFAULTS, getAiProvider } from "@/lib/ai/provider";
 import {
   explainRecommendations,
@@ -7,6 +7,7 @@ import {
 } from "@/lib/ai/recommendation-explanation";
 import { getCurrentUser } from "@/lib/auth/server";
 import { isSupabaseConfigured } from "@/lib/auth/types";
+import { recordEvent } from "@/lib/events";
 import {
   recommendModels,
   type CarModelForScoring,
@@ -207,6 +208,18 @@ export async function POST(request: Request) {
     model_version: modelVersion,
     ...(warning ? { warning } : {}),
   };
+
+  // Event funnel KPI (best-effort, async setelah respons).
+  after(async () => {
+    await recordEvent({
+      name: "recommendation_completed",
+      userId: current.userId,
+      props: {
+        recommendation_id: recommendationId,
+        status: scoring.status,
+      },
+    });
+  });
 
   return NextResponse.json(response, { status: 200 });
 }

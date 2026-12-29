@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
 import { requireRole } from "@/lib/auth/server";
 
@@ -9,8 +10,11 @@ export const dynamic = "force-dynamic";
 export default async function PembeliLayout({ children }: { children: ReactNode }) {
   const current = await requireRole(["pembeli"]);
   return (
-    <AppShell role="pembeli" profile={current.profile}>
-      {children}
-    </AppShell>
+    <>
+      <VisitTracker />
+      <AppShell role="pembeli" profile={current.profile}>
+        {children}
+      </AppShell>
+    </>
   );
 }

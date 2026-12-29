@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   NotificationsClient,
   type NotificationItem,
@@ -40,48 +40,78 @@ export function FloatingInbox({
   initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
+  const [closing, setClosing] = useState(false);
   const [tab, setTab] = useState<Tab>("notifikasi");
+  const closeTimerRef = useRef<number | null>(null);
+
+  const bukaInbox = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setClosing(false);
+    setOpen(true);
+  }, []);
+
+  const tutupInbox = useCallback(() => {
+    if (closeTimerRef.current !== null) return;
+    const kurangiGerak = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    setClosing(true);
+    closeTimerRef.current = window.setTimeout(
+      () => {
+        setOpen(false);
+        setClosing(false);
+        closeTimerRef.current = null;
+      },
+      kurangiGerak ? 0 : 300,
+    );
+  }, []);
 
   useEffect(() => {
     const buka = (e: Event) => {
       e.preventDefault();
-      setOpen(true);
+      bukaInbox();
     };
     const cekHash = () => {
-      if (window.location.hash === "#inbox") setOpen(true);
+      if (window.location.hash === "#inbox") bukaInbox();
     };
     window.addEventListener(INBOX_OPEN_EVENT, buka);
     window.addEventListener("hashchange", cekHash);
     return () => {
       window.removeEventListener(INBOX_OPEN_EVENT, buka);
       window.removeEventListener("hashchange", cekHash);
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
     };
-  }, []);
+  }, [bukaInbox]);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") tutupInbox();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, tutupInbox]);
 
   return (
     <>
       {open ? (
         <div
-          className="fixed inset-0 z-[80] flex justify-end bg-black/40"
+          className={`fixed inset-0 z-[80] flex justify-end bg-black/40 ${
+            closing ? "vf-inbox-backdrop-out" : "vf-inbox-backdrop-in"
+          }`}
           role="presentation"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+            if (e.target === e.currentTarget) tutupInbox();
           }}
         >
           <aside
             role="dialog"
             aria-modal="true"
             aria-label="Inbox"
-            className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+            className={`flex h-full w-full max-w-md flex-col bg-white shadow-2xl ${
+              closing ? "vf-inbox-panel-out" : "vf-inbox-panel-in"
+            }`}
           >
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3">
               <div className="min-w-0">
@@ -90,7 +120,7 @@ export function FloatingInbox({
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={tutupInbox}
                 aria-label="Tutup inbox"
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50"
               >

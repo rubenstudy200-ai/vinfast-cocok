@@ -26,12 +26,10 @@ berlabel jelas, bukan gambar atau data karangan.
 
 ## Fitur utama
 
-- **Home publik & dashboard pembeli satu halaman** (`/`): tamu dapat langsung melihat
-  hero layar penuh dengan video latar YouTube, headline “Temukan mobil VinFast yang
-  cocok untuk mu”, dan tombol “Cari mobil yang cocok” tanpa login. Setelah login
-  sebagai pembeli, halaman berlanjut ke section Rekomendasi, Booking, Simulasi Biaya,
-  Notifikasi, dan Profil. Chatbot tampil sebagai **ikon mengambang di kanan bawah**
-  yang membuka panel chat tanpa meninggalkan halaman.
+- **Dashboard pembeli satu halaman** (`/`): fitur pembeli tersusun sebagai section
+  dalam satu halaman — Rekomendasi, Booking, Simulasi Biaya, Notifikasi, dan Profil.
+  Chatbot tampil sebagai **ikon mengambang di kanan bawah** yang membuka panel chat
+  tanpa meninggalkan halaman. Tamu yang belum login diarahkan ke `/masuk`.
 - **Rekomendasi model** (`/rekomendasi`): skor aturan 4 faktor berbobot (budget
   35%, jarak 25%, penumpang 25%, daya listrik rumah 15%), maksimal 3 model,
   penjelasan LLM dengan fallback template.

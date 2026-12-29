@@ -82,19 +82,16 @@ export async function POST(request: Request) {
     );
   }
 
+  // Tamu (belum login) boleh memakai rekomendasi; hasil hanya disimpan bila
+  // pengguna login sebagai calon pembeli.
   const current = await getCurrentUser();
-  if (!current) {
-    return NextResponse.json(
-      { error: "Sesi Anda tidak valid. Silakan masuk kembali." },
-      { status: 401 },
-    );
-  }
-  if (current.profile.role !== "pembeli") {
+  if (current && current.profile.role !== "pembeli") {
     return NextResponse.json(
       { error: "Rekomendasi hanya dapat digunakan oleh akun calon pembeli." },
       { status: 403 },
     );
   }
+  const pembeli = current?.profile.role === "pembeli" ? current : null;
 
   let rawBody: unknown;
   try {
@@ -154,20 +151,24 @@ export async function POST(request: Request) {
   let saved = false;
   let warning: string | undefined;
 
-  const { data: header, error: headerError } = await supabase
-    .from("recommendations")
-    .insert({
-      user_id: current.userId,
-      budget: input.budget,
-      jarak_harian_km: input.jarak_harian_km,
-      penumpang: input.penumpang,
-      daya_rumah_va: input.daya_rumah_va,
-      status: scoring.status,
-    })
-    .select("id")
-    .single();
+  const { data: header, error: headerError } = pembeli
+    ? await supabase
+        .from("recommendations")
+        .insert({
+          user_id: pembeli.userId,
+          budget: input.budget,
+          jarak_harian_km: input.jarak_harian_km,
+          penumpang: input.penumpang,
+          daya_rumah_va: input.daya_rumah_va,
+          status: scoring.status,
+        })
+        .select("id")
+        .single()
+    : { data: null, error: null };
 
-  if (headerError || !header) {
+  if (!pembeli) {
+    // Tamu: hasil dihitung & ditampilkan tanpa disimpan ke database.
+  } else if (headerError || !header) {
     console.error("[rekomendasi] gagal menyimpan header:", headerError?.message);
     warning = "Hasil rekomendasi tidak tersimpan karena kendala server.";
   } else {
@@ -213,7 +214,7 @@ export async function POST(request: Request) {
   after(async () => {
     await recordEvent({
       name: "recommendation_completed",
-      userId: current.userId,
+      userId: pembeli?.userId ?? null,
       props: {
         recommendation_id: recommendationId,
         status: scoring.status,

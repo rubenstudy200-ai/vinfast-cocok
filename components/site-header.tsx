@@ -20,14 +20,20 @@ export function SiteHeader({
   overlay = false,
   initialUnread = 0,
 }: {
-  role: AppRole;
+  /** null = tamu (belum login) di halaman publik pembeli. */
+  role: AppRole | null;
   overlay?: boolean;
   initialUnread?: number;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const homeHref =
-    role === "pembeli" ? "/" : role === "sales" ? "/sales/prospek" : "/admin";
+    role === "pembeli" || role === null
+      ? "/"
+      : role === "sales"
+        ? "/sales/prospek"
+        : "/admin";
+  const tampilMenuPembeli = role === "pembeli" || role === null;
   const menuPembeli = [
     { href: "/rekomendasi", label: "Rekomendasi" },
     { href: "/simulasi-biaya", label: "Simulasi Biaya" },
@@ -113,7 +119,7 @@ export function SiteHeader({
           </span>
         </Link>
 
-        {role === "pembeli" ? (
+        {tampilMenuPembeli ? (
           <nav
             aria-label="Menu utama"
             className="ml-4 hidden items-center gap-1 md:flex lg:ml-8"
@@ -183,22 +189,35 @@ export function SiteHeader({
               ) : null}
             </button>
           ) : null}
-          <form action={keluarAction}>
-            <button
-              type="submit"
-              className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-colors ${
+          {role === null ? (
+            <Link
+              href="/masuk"
+              className={
                 overlay
-                  ? "border-white/35 bg-black/25 text-white hover:bg-black/45"
-                  : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
-              }`}
+                  ? "inline-flex min-h-[44px] items-center rounded-lg border border-white/40 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+                  : "vf-btn vf-btn-primary !min-h-[44px] !px-4 !text-sm"
+              }
             >
-              Keluar
-            </button>
-          </form>
+              Masuk
+            </Link>
+          ) : (
+            <form action={keluarAction}>
+              <button
+                type="submit"
+                className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-colors ${
+                  overlay
+                    ? "border-white/35 bg-black/25 text-white hover:bg-black/45"
+                    : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
+                }`}
+              >
+                Keluar
+              </button>
+            </form>
+          )}
         </div>
       </div>
 
-      {role === "pembeli" ? (
+      {tampilMenuPembeli ? (
         <nav
           aria-label="Menu utama"
           className={`flex items-center gap-1 overflow-x-auto px-3 pb-2 md:hidden ${

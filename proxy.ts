@@ -5,6 +5,7 @@ import {
   homeForRole,
   isAuthPath,
   isProtectedPath,
+  isPublicCustomerPath,
   type AppRole,
 } from "@/lib/auth/roles";
 import { isAppRole } from "@/lib/auth/types";
@@ -61,8 +62,12 @@ export default async function proxy(request: NextRequest) {
   const userId = claimsData?.claims?.sub;
 
   if (claimsError || !userId) {
-    if (isProtectedPath(pathname)) {
-      return redirectWithCookies(`/masuk?next=${encodeURIComponent(pathname)}`);
+    // Halaman publik pembeli (rekomendasi, simulasi biaya) boleh diakses tamu.
+    if (isProtectedPath(pathname) && !isPublicCustomerPath(pathname)) {
+      const next = request.nextUrl.search
+        ? `${pathname}${request.nextUrl.search}`
+        : pathname;
+      return redirectWithCookies(`/masuk?next=${encodeURIComponent(next)}`);
     }
     return response;
   }

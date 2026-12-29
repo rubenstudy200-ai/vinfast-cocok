@@ -17,8 +17,9 @@ export async function AppShell({
   children,
   overlayHeader = false,
 }: {
-  role: AppRole;
-  profile: Profile;
+  /** null = tamu (belum login) di halaman publik pembeli. */
+  role: AppRole | null;
+  profile?: Profile | null;
   children: ReactNode;
   overlayHeader?: boolean;
 }) {
@@ -32,7 +33,7 @@ export async function AppShell({
       <SiteHeader role={role} overlay={overlayHeader} initialUnread={initialUnread} />
 
       <div className="flex flex-1">
-        {pakaiSidebar ? (
+        {pakaiSidebar && role ? (
           <aside className="hidden w-56 shrink-0 border-r border-zinc-200 bg-white lg:block">
             <div className="sticky top-16 p-3">
               <NavLinks role={role} variant="sidebar" initialUnread={initialUnread} />
@@ -41,7 +42,7 @@ export async function AppShell({
         ) : null}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {pakaiSidebar ? (
+          {pakaiSidebar && role ? (
             <div className="border-b border-zinc-200 bg-white lg:hidden">
               <NavLinks role={role} variant="mobile" initialUnread={initialUnread} />
             </div>

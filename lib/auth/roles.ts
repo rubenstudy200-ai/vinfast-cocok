@@ -28,9 +28,20 @@ export const ROLE_PATH_PREFIXES: Record<AppRole, readonly string[]> = {
   admin: ["/admin"],
 };
 
+/** Halaman pembeli yang boleh dibuka tanpa login (publik). */
+export const PUBLIC_CUSTOMER_PREFIXES: readonly string[] = [
+  "/rekomendasi",
+  "/simulasi-biaya",
+];
+
 export const PROTECTED_PREFIXES: readonly string[] = Array.from(
   new Set(Object.values(ROLE_PATH_PREFIXES).flat()),
 );
+
+/** Path publik yang boleh diakses tamu (tanpa login): beranda, rekomendasi, simulasi biaya. */
+export function isPublicCustomerPath(pathname: string): boolean {
+  return PUBLIC_CUSTOMER_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
+}
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);

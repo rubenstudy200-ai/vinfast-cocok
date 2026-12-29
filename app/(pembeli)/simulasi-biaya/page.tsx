@@ -3,7 +3,6 @@ import {
   CostSimulationClient,
   type SimulationModelOption,
 } from "@/components/simulation/cost-simulation-client";
-import { requireRole } from "@/lib/auth/server";
 import { getCatalogModels } from "@/lib/data/catalog";
 
 export const metadata: Metadata = { title: "Simulasi Biaya — VinFast Cocok" };
@@ -13,7 +12,6 @@ export default async function SimulasiBiayaPage({
 }: {
   searchParams: Promise<{ model?: string }>;
 }) {
-  await requireRole(["pembeli"]);
   const { model: modelParam } = await searchParams;
   const modelsRaw = await getCatalogModels();
 

@@ -3,13 +3,11 @@ import {
   RecommendationClient,
   type ShowcaseModel,
 } from "@/components/recommendation/recommendation-client";
-import { requireRole } from "@/lib/auth/server";
 import { getCatalogModels } from "@/lib/data/catalog";
 
 export const metadata: Metadata = { title: "Rekomendasi — VinFast Cocok" };
 
 export default async function RekomendasiPage() {
-  await requireRole(["pembeli"]);
   const modelsRaw = await getCatalogModels();
 
   const models: ShowcaseModel[] = modelsRaw.map((m) => ({

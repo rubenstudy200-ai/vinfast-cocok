@@ -254,9 +254,9 @@ export default async function PembeliDashboardPage({
   return (
     <>
       <VisitTracker />
-      <HeroVideo />
-      <AppShell role="pembeli" profile={current.profile}>
-        <div className="mx-auto max-w-5xl space-y-12 pb-8">
+      <AppShell role="pembeli" profile={current.profile} overlayHeader>
+        <HeroVideo />
+        <div className="mx-auto max-w-5xl space-y-12 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
           <section id="rekomendasi" className="scroll-mt-24">
             <RecommendationClient models={showcaseModels} />
           </section>

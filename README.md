@@ -149,6 +149,13 @@ terpisah oleh pemilik proyek.
 
 Semua nama, email, dan telepon adalah data dummy.
 
+Halaman `/masuk` juga menyediakan tombol **"Masuk cepat dengan akun demo"** (Admin,
+Sales Dealer A/B, Pembeli Demo 1–3). Tombol ini hanya mengirim `accountId` ke
+server action; password dibaca di server dari env `DEMO_*_PASSWORD` dan tidak
+pernah dikirim ke browser. Jika `DEMO_*_PASSWORD` belum diisi di server, tombol
+akun terkait ditandai belum tersedia. Fitur ini untuk demo/UAS — hapus atau
+kosongkan env `DEMO_*_PASSWORD` di server bila tidak ingin tombol demo aktif.
+
 ## Dokumen RAG
 
 Chatbot hanya menjawab berdasarkan dokumen aktif di tabel `documents`. Jika
@@ -198,6 +205,9 @@ npm run evaluasi:klasifikasi -- --dry-run
    - `DEEPSEEK_MODEL=deepseek-flash`
    - `DEEPSEEK_BASE_URL=https://api.deepseek.com`
    - `NEXT_PUBLIC_SITE_URL=https://<domain-vercel-anda>.vercel.app`
+   - `DEMO_ADMIN_PASSWORD`, `DEMO_SALES1_PASSWORD`, `DEMO_SALES2_PASSWORD`,
+     `DEMO_PEMBELI_PASSWORD` (hanya jika tombol **Masuk cepat akun demo** ingin
+     aktif di production; nilainya harus sama dengan saat seed)
 4. Deploy. Setelah mendapat URL produksi, perbarui `NEXT_PUBLIC_SITE_URL` dan
    Supabase Authentication → URL Configuration (Site URL + Redirect URL
    `https://<domain-vercel-anda>/masuk`), lalu redeploy bila perlu.

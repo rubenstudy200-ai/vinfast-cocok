@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { LoginForm } from "@/components/auth/login-form";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { DemoLoginButtons } from "@/components/auth/demo-login-buttons";
+import { LoginForm } from "@/components/auth/login-form";
+import {
+  DEMO_ACCOUNTS,
+  getDemoPassword,
+  type DemoAccountId,
+} from "@/lib/auth/demo-accounts";
 import { homeForRole } from "@/lib/auth/roles";
 import { getCurrentUser } from "@/lib/auth/server";
 
@@ -32,6 +38,11 @@ export default async function MasukPage({
   const error = first(params.error);
   const daftar = first(params.daftar);
 
+  const demoAvailability: Partial<Record<DemoAccountId, boolean>> = {};
+  for (const account of DEMO_ACCOUNTS) {
+    demoAvailability[account.id] = Boolean(getDemoPassword(account));
+  }
+
   let banner: { tone: "info" | "warning"; text: string } | null = null;
   if (error === "konfigurasi") {
     banner = {
@@ -53,7 +64,7 @@ export default async function MasukPage({
   return (
     <AuthShell
       title="Masuk"
-      subtitle="Gunakan akun yang sudah terdaftar. Role Anda (pembeli, sales, atau admin) menentukan halaman yang dapat diakses."
+      subtitle="Gunakan tombol akun demo untuk uji coba cepat, atau masuk manual dengan akun yang sudah terdaftar. Role Anda (pembeli, sales, atau admin) menentukan halaman yang dapat diakses."
     >
       {banner ? (
         <p
@@ -67,6 +78,12 @@ export default async function MasukPage({
           {banner.text}
         </p>
       ) : null}
+      <DemoLoginButtons availability={demoAvailability} next={next} />
+      <div className="mb-5 flex items-center gap-3 text-xs text-zinc-500">
+        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+        atau masuk manual
+        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+      </div>
       <LoginForm next={next} />
     </AuthShell>
   );

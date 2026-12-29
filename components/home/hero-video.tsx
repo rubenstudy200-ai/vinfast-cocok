@@ -2,10 +2,47 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const VIDEO_ID = "nejlAUY5gEw";
-const EMBED_URL = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&controls=0&loop=1&playlist=${VIDEO_ID}&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1`;
+const VIDEO_ID = "eIMoNFfwjO0";
+/** Durasi potongan video latar (detik): hanya 0–13 detik yang diputar berulang. */
+const DURASI_LOOP_DETIK = 13;
+
+type YtPlayerEvent = {
+  target: YtPlayer;
+  data?: number;
+};
+
+type YtPlayer = {
+  destroy: () => void;
+  playVideo: () => void;
+  pauseVideo: () => void;
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  mute: () => void;
+  getCurrentTime: () => number;
+  getPlayerState: () => number;
+};
+
+type YtNamespace = {
+  Player: new (
+    element: HTMLElement | string,
+    options: {
+      videoId: string;
+      width?: string | number;
+      height?: string | number;
+      playerVars?: Record<string, string | number>;
+      events?: {
+        onReady?: (event: YtPlayerEvent) => void;
+        onStateChange?: (event: YtPlayerEvent) => void;
+      };
+    },
+  ) => YtPlayer;
+};
+
+type YtWindow = Window & {
+  YT?: YtNamespace;
+  onYouTubeIframeAPIReady?: () => void;
+};
 
 function PauseIcon() {
   return (
@@ -34,35 +71,144 @@ function ChevronDown() {
 
 /**
  * Hero layar penuh untuk halaman pembeli dengan video latar YouTube.
+ * - Video eIMoNFfwjO0 diputar tanpa suara, dipotong pada 13 detik, lalu
+ *   diulang dari awal terus-menerus (loop 0–13 detik).
  * - Foto resmi VinFast menjadi fallback di belakang video.
  * - Tombol "Dapatkan rekomendasi" menggulir ke section rekomendasi.
- * - Tombol jeda/putar tersedia (44px) dan video dijeda otomatis bila
- *   pengguna memilih prefers-reduced-motion.
+ * - Tombol jeda/putar (44px) tersedia; video dijeda otomatis bila pengguna
+ *   memilih prefers-reduced-motion.
  */
 export function HeroVideo() {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<YtPlayer | null>(null);
   const [playing, setPlaying] = useState(true);
 
-  function kirimPerintah(func: "pauseVideo" | "playVideo") {
-    iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: "command", func, args: [] }),
-      "*",
-    );
-  }
+  useEffect(() => {
+    let cancelled = false;
+    const container = containerRef.current;
+    if (!container) return;
+
+    let monitor: number | undefined;
+
+    const initPlayer = () => {
+      if (cancelled || !containerRef.current) return;
+      const ytWindow = window as YtWindow;
+      if (!ytWindow.YT?.Player) return;
+
+      playerRef.current = new ytWindow.YT.Player(containerRef.current, {
+        videoId: VIDEO_ID,
+        width: "100%",
+        height: "100%",
+        playerVars: {
+          autoplay: 1,
+          mute: 1,
+          controls: 0,
+          loop: 1,
+          playlist: VIDEO_ID,
+          start: 0,
+          end: DURASI_LOOP_DETIK,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          iv_load_policy: 3,
+          disablekb: 1,
+          fs: 0,
+          enablejsapi: 1,
+        },
+        events: {
+          onReady: (event) => {
+            const player = event.target;
+            player.mute();
+            const kurangiGerak =
+              typeof window !== "undefined" &&
+              window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+            if (kurangiGerak) {
+              player.pauseVideo();
+              setPlaying(false);
+            } else {
+              player.seekTo(0, true);
+              player.playVideo();
+              setPlaying(true);
+            }
+          },
+          onStateChange: (event) => {
+            // State 0 = ENDED: potongan 13 detik selesai → ulang dari awal.
+            if (event.data === 0) {
+              const player = event.target;
+              player.mute();
+              player.seekTo(0, true);
+              player.playVideo();
+            }
+          },
+        },
+      });
+
+      // Jaring pengaman: bila parameter `end` player tidak memotong tepat di
+      // 13 detik, cek waktu berkala dan ulang dari 0 saat melewati batas.
+      monitor = window.setInterval(() => {
+        const player = playerRef.current;
+        if (!player) return;
+        try {
+          if (player.getCurrentTime() >= DURASI_LOOP_DETIK) {
+            const sedangDiputar = player.getPlayerState() === 1;
+            player.seekTo(0, true);
+            if (sedangDiputar) {
+              player.mute();
+              player.playVideo();
+            }
+          }
+        } catch {
+          // Player belum siap; coba lagi pada tick berikutnya.
+        }
+      }, 250);
+    };
+
+    const ytWindow = window as YtWindow;
+    if (ytWindow.YT?.Player) {
+      initPlayer();
+    } else {
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[data-youtube-iframe-api="true"]',
+      );
+      if (!existing) {
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        script.async = true;
+        script.dataset.youtubeIframeApi = "true";
+        document.head.appendChild(script);
+      }
+      const previous = ytWindow.onYouTubeIframeAPIReady;
+      ytWindow.onYouTubeIframeAPIReady = () => {
+        previous?.();
+        initPlayer();
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      if (monitor !== undefined) window.clearInterval(monitor);
+      try {
+        playerRef.current?.destroy();
+      } catch {
+        // Abaikan error saat cleanup player.
+      }
+      playerRef.current = null;
+    };
+  }, []);
 
   function toggleVideo() {
-    const berikutnya = !playing;
-    kirimPerintah(berikutnya ? "playVideo" : "pauseVideo");
-    setPlaying(berikutnya);
-  }
-
-  function handleIframeLoad() {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
-      kirimPerintah("pauseVideo");
+    const player = playerRef.current;
+    if (!player) {
+      setPlaying((v) => !v);
+      return;
+    }
+    if (playing) {
+      player.pauseVideo();
       setPlaying(false);
+    } else {
+      player.mute();
+      player.playVideo();
+      setPlaying(true);
     }
   }
 
@@ -81,26 +227,16 @@ export function HeroVideo() {
 
       {/* Video latar YouTube — cover penuh, tidak menangkap klik */}
       <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden" aria-hidden="true">
-        <iframe
-          ref={iframeRef}
-          src={EMBED_URL}
-          title="Video latar VinFast"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-          tabIndex={-1}
-          onLoad={handleIframeLoad}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
-        />
+        <div className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0">
+          <div ref={containerRef} className="h-full w-full" />
+        </div>
       </div>
 
       {/* Overlay gelap solid agar teks terbaca (tanpa gradien) */}
       <div className="absolute inset-0 -z-10 bg-black/40" aria-hidden="true" />
 
       <header className="relative z-10 flex h-16 items-center justify-center px-5 sm:h-20 sm:px-10">
-        <Link
-          href="/"
-          className="text-lg font-bold tracking-tight text-white sm:text-xl"
-        >
+        <Link href="/" className="text-lg font-bold tracking-tight text-white sm:text-xl">
           VinFast Cocok
         </Link>
       </header>

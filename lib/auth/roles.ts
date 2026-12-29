@@ -8,7 +8,7 @@ export const ROLE_LABEL: Record<AppRole, string> = {
 };
 
 export const HOME_FOR_ROLE: Record<AppRole, string> = {
-  pembeli: "/rekomendasi",
+  pembeli: "/",
   sales: "/sales/prospek",
   admin: "/admin",
 };

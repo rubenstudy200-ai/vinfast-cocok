@@ -26,6 +26,9 @@ berlabel jelas, bukan gambar atau data karangan.
 
 ## Fitur utama
 
+- **Dashboard pembeli** (`/`): satu halaman depan berisi menu utama ke Rekomendasi,
+  Chatbot, Simulasi Biaya, Booking, Notifikasi, dan Profil, plus ringkasan aktivitas
+  dan agenda test drive terdekat. Tamu yang belum login diarahkan ke `/masuk`.
 - **Rekomendasi model** (`/rekomendasi`): skor aturan 4 faktor berbobot (budget
   35%, jarak 25%, penumpang 25%, daya listrik rumah 15%), maksimal 3 model,
   penjelasan LLM dengan fallback template.

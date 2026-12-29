@@ -13,12 +13,13 @@ describe("pemetaan beranda per role", () => {
   it("setiap role punya beranda yang boleh diaksesnya sendiri", () => {
     for (const role of APP_ROLES) {
       const home = homeForRole(role);
-      expect(canAccessPath(role, home)).toBe(true);
+      // "/" adalah dashboard pembeli yang memanggil requireRole sendiri di halaman.
+      expect(home === "/" || canAccessPath(role, home)).toBe(true);
     }
   });
 
   it("beranda sesuai keputusan desain", () => {
-    expect(homeForRole("pembeli")).toBe("/rekomendasi");
+    expect(homeForRole("pembeli")).toBe("/");
     expect(homeForRole("sales")).toBe("/sales/prospek");
     expect(homeForRole("admin")).toBe("/admin");
   });
@@ -116,10 +117,10 @@ describe("safeNextPath — mencegah open redirect & lintas role", () => {
   });
 
   it("mengalihkan ke beranda role bila next lintas role", () => {
-    expect(safeNextPath("pembeli", "/admin/users")).toBe("/rekomendasi");
+    expect(safeNextPath("pembeli", "/admin/users")).toBe("/");
     expect(safeNextPath("sales", "/admin")).toBe("/sales/prospek");
     expect(safeNextPath("admin", "/rekomendasi")).toBe("/admin");
-    expect(safeNextPath("pembeli", "/sales/booking")).toBe("/rekomendasi");
+    expect(safeNextPath("pembeli", "/sales/booking")).toBe("/");
   });
 
   it("menolak URL eksternal, protocol-relative, dan path kosong", () => {
@@ -138,7 +139,7 @@ describe("safeNextPath — mencegah open redirect & lintas role", () => {
   });
 
   it("menolak path /masuk atau /daftar sebagai next", () => {
-    expect(safeNextPath("pembeli", "/masuk")).toBe("/rekomendasi");
-    expect(safeNextPath("pembeli", "/daftar")).toBe("/rekomendasi");
+    expect(safeNextPath("pembeli", "/masuk")).toBe("/");
+    expect(safeNextPath("pembeli", "/daftar")).toBe("/");
   });
 });

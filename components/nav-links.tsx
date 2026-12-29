@@ -13,6 +13,7 @@ export type NavItem = {
 
 export const NAV_ITEMS: Record<AppRole, readonly NavItem[]> = {
   pembeli: [
+    { href: "/", label: "Dashboard" },
     { href: "/rekomendasi", label: "Rekomendasi" },
     { href: "/chat", label: "Chatbot" },
     { href: "/simulasi-biaya", label: "Simulasi Biaya" },

@@ -72,108 +72,139 @@ function Chevron({ arah }: { arah: "kiri" | "kanan" }) {
   );
 }
 
-function RecommendationCard({ item, rank }: { item: RecommendationResultItem; rank: number }) {
-  const { model } = item;
+function RecommendationCard({ item }: { item: RecommendationResultItem }) {
+  const { model, perhitungan } = item;
   const harga = model.harga_otr !== null ? formatRupiah(model.harga_otr) : "Harga belum tersedia";
   const alasan = pecahAlasan(item.alasan);
+  const lebarProgres = Math.max(0, Math.min(100, item.skor_total));
+  const estimasiIsi =
+    perhitungan.jam_isi !== null
+      ? `± ${formatDesimal(perhitungan.jam_isi)} jam`
+      : "data belum tersedia";
 
   return (
-    <article className="vf-card overflow-hidden">
-      <div className="grid sm:grid-cols-[200px_1fr]">
-        <div className="flex items-center justify-center bg-zinc-100 p-4 sm:min-h-[200px]">
-          <ModelImage
-            src={modelImageSrc(model)}
-            alt={`${namaLengkap(model)} — foto resmi VinFast`}
-            className="h-36 w-full object-contain sm:h-40"
-          />
-        </div>
+    <article className="relative flex h-full flex-col rounded-2xl border border-zinc-200 bg-white px-5 pb-5 pt-28 shadow-sm">
+      <div className="pointer-events-none absolute -top-9 left-1/2 flex h-36 w-[86%] -translate-x-1/2 items-center justify-center">
+        <ModelImage
+          src={modelImageSrc(model)}
+          alt={`${namaLengkap(model)} — foto resmi VinFast`}
+          className="h-full w-full object-contain drop-shadow-sm"
+        />
+      </div>
 
-        <div className="p-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-zinc-500">Pilihan {rank}</p>
-              <h3 className="mt-1 text-xl font-bold tracking-tight text-ink">
-                {namaLengkap(model)}
-              </h3>
-              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-ink">
-                {harga}
-              </p>
-              <p className="mt-1 text-xs leading-5 text-zinc-500">
-                OTR indikatif Jakarta · harga dapat berubah · diambil{" "}
-                {formatTanggalPanjang(model.diambil_pada)}
-                {model.sumber_url ? (
-                  <>
-                    {" · "}
-                    <a
-                      href={model.sumber_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="underline underline-offset-2 hover:text-blue-700"
-                    >
-                      Sumber
-                    </a>
-                  </>
-                ) : null}
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <p className="text-3xl font-bold leading-none tabular-nums text-blue-700">
-                {formatDesimal(item.skor_total, 2)}
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">skor dari 100</p>
-            </div>
-          </div>
-
-          {item.flags.length > 0 ? (
-            <ul className="mt-4 space-y-1" aria-label="Peringatan">
-              {item.flags.map((flag) => (
-                <li key={flag} className="flex items-start gap-2 text-sm text-amber-700">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600"
-                  />
-                  <span>
-                    <span className="font-medium">Perhatian:</span> {flag}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          <ul className="mt-4 space-y-2" aria-label="Alasan rekomendasi">
-            {alasan.map((poin, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm leading-6 text-zinc-700">
-                <span
-                  aria-hidden="true"
-                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-700"
-                />
-                <span>{poin}</span>
-              </li>
-            ))}
-          </ul>
-
-          <p className="mt-3 text-xs leading-5 text-zinc-500">
-            {item.sumber_alasan === "llm"
-              ? "Penjelasan disusun AI dari data perhitungan; dapat salah, konfirmasi ke sales."
-              : "Alasan disusun dari data perhitungan aturan."}
-          </p>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link
-              href={`/booking?model=${encodeURIComponent(model.id)}`}
-              className="vf-btn vf-btn-primary"
+      <h3 className="text-2xl font-bold leading-tight tracking-tight text-ink">
+        {namaLengkap(model)}
+      </h3>
+      <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-ink">{harga}</p>
+      <p className="mt-0.5 text-xs leading-5 text-zinc-500">
+        OTR indikatif Jakarta · harga dapat berubah · diambil{" "}
+        {formatTanggalPanjang(model.diambil_pada)}
+        {model.sumber_url ? (
+          <>
+            {" · "}
+            <a
+              href={model.sumber_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-blue-700"
             >
-              Booking test drive
-            </Link>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event(CHAT_OPEN_EVENT))}
-              className="vf-btn vf-btn-outline"
-            >
-              Tanya chatbot
-            </button>
-          </div>
+              Sumber
+            </a>
+          </>
+        ) : null}
+      </p>
+
+      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Spesifikasi singkat">
+        <li className="rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-white">
+          {model.standar_jarak || "NEDC"}
+        </li>
+        <li className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">
+          {model.jarak_tempuh_km !== null ? `${model.jarak_tempuh_km} km` : "Jarak belum tersedia"}
+        </li>
+        <li className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">
+          {model.kursi !== null ? `${model.kursi} kursi` : "Kursi belum tersedia"}
+        </li>
+        <li className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">
+          {model.baterai_kwh !== null ? `${formatDesimal(model.baterai_kwh, 1)} kWh` : "Baterai belum tersedia"}
+        </li>
+      </ul>
+
+      <dl className="mt-5 grid grid-cols-2 gap-4">
+        <div>
+          <dd className="text-3xl font-bold leading-none tabular-nums text-blue-700">
+            {formatDesimal(item.skor_total, 2)}
+          </dd>
+          <dt className="mt-1.5 text-xs text-zinc-500">Skor kecocokan</dt>
         </div>
+        <div>
+          <dd className="text-2xl font-bold leading-none tabular-nums text-ink">
+            {estimasiIsi}
+          </dd>
+          <dt className="mt-1.5 text-xs text-zinc-500">Estimasi pengisian di rumah</dt>
+        </div>
+      </dl>
+
+      <div
+        role="progressbar"
+        aria-label="Progres skor kecocokan"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(lebarProgres)}
+        className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200"
+      >
+        <div
+          className="h-full rounded-full bg-blue-700"
+          style={{ width: `${lebarProgres}%` }}
+        />
+      </div>
+
+      {item.flags.length > 0 ? (
+        <ul className="mt-4 space-y-1" aria-label="Peringatan">
+          {item.flags.map((flag) => (
+            <li key={flag} className="flex items-start gap-2 text-sm text-amber-700">
+              <span
+                aria-hidden="true"
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600"
+              />
+              <span>
+                <span className="font-medium">Perhatian:</span> {flag}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <ul className="mt-4 space-y-2" aria-label="Alasan rekomendasi">
+        {alasan.map((poin, i) => (
+          <li key={i} className="flex items-start gap-2 text-sm leading-6 text-zinc-700">
+            <span
+              aria-hidden="true"
+              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-700"
+            />
+            <span>{poin}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs leading-5 text-zinc-500">
+        {item.sumber_alasan === "llm"
+          ? "Penjelasan disusun AI dari data perhitungan; dapat salah, konfirmasi ke sales."
+          : "Alasan disusun dari data perhitungan aturan."}
+      </p>
+
+      <div className="mt-auto grid grid-cols-2 gap-2 border-t border-zinc-200 pt-4">
+        <Link
+          href={`/booking?model=${encodeURIComponent(model.id)}`}
+          className="vf-btn vf-btn-primary !px-2.5 !text-[13px]"
+        >
+          Booking test drive
+        </Link>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(CHAT_OPEN_EVENT))}
+          className="vf-btn vf-btn-outline !px-2.5 !text-[13px]"
+        >
+          Tanya chatbot
+        </button>
       </div>
     </article>
   );
@@ -586,9 +617,17 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                   {result.saved ? "hasil tersimpan" : "hasil belum tersimpan"}
                 </p>
 
-                <div className="space-y-4">
-                  {result.items.map((item, index) => (
-                    <RecommendationCard key={item.model.id} item={item} rank={index + 1} />
+                <div
+                  className={
+                    result.items.length === 1
+                      ? "mx-auto grid max-w-md gap-6 pt-4"
+                      : result.items.length === 2
+                        ? "mt-8 grid gap-6 md:grid-cols-2"
+                        : "mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                  }
+                >
+                  {result.items.map((item) => (
+                    <RecommendationCard key={item.model.id} item={item} />
                   ))}
                 </div>
 

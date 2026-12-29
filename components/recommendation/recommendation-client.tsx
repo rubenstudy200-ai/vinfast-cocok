@@ -76,7 +76,6 @@ function RecommendationCard({ item }: { item: RecommendationResultItem }) {
   const { model, perhitungan } = item;
   const harga = model.harga_otr !== null ? formatRupiah(model.harga_otr) : "Harga belum tersedia";
   const alasan = pecahAlasan(item.alasan);
-  const lebarProgres = Math.max(0, Math.min(100, item.skor_total));
   const estimasiIsi =
     perhitungan.jam_isi !== null
       ? `± ${formatDesimal(perhitungan.jam_isi)} jam`
@@ -143,20 +142,6 @@ function RecommendationCard({ item }: { item: RecommendationResultItem }) {
           <dt className="mt-1.5 text-xs text-zinc-500">Estimasi pengisian di rumah</dt>
         </div>
       </dl>
-
-      <div
-        role="progressbar"
-        aria-label="Progres skor kecocokan"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(lebarProgres)}
-        className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200"
-      >
-        <div
-          className="h-full rounded-full bg-blue-700"
-          style={{ width: `${lebarProgres}%` }}
-        />
-      </div>
 
       {item.flags.length > 0 ? (
         <ul className="mt-4 space-y-1" aria-label="Peringatan">
@@ -230,6 +215,8 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
   const budget = budgetDigits ? Number(budgetDigits) : 0;
   const selectedModel = models[selectedIndex] ?? models[0] ?? null;
   const punyaBanyakModel = models.length > 1;
+  // Progres perpindahan tahap: pilih model → form → hasil (hanya garis, tanpa angka/teks).
+  const persenLangkah = tahap === "pilih" ? 100 / 3 : tahap === "form" ? 200 / 3 : 100;
 
   function pindah(target: Tahap) {
     setArah(
@@ -286,6 +273,20 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
 
   return (
     <div className="space-y-6">
+      <div
+        role="progressbar"
+        aria-label="Progres rekomendasi mobil"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(persenLangkah)}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200"
+      >
+        <div
+          className="h-full rounded-full bg-blue-700 transition-[width] duration-300 ease-out"
+          style={{ width: `${persenLangkah}%` }}
+        />
+      </div>
+
       {tahap === "pilih" ? (
         <div
           key="pilih"

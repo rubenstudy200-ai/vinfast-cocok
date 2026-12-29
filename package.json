@@ -11,7 +11,9 @@
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
     "reindex": "tsx scripts/reindex.ts",
-    "check:supabase": "tsx scripts/check-supabase.ts"
+    "check:supabase": "tsx scripts/check-supabase.ts",
+    "evaluasi:chatbot": "tsx scripts/evaluasi-chatbot.ts",
+    "evaluasi:klasifikasi": "tsx scripts/evaluasi-klasifikasi.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

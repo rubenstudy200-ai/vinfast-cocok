@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { keluarAction } from "@/app/(auth)/actions";
 import type { AppRole } from "@/lib/auth/roles";
@@ -25,8 +25,14 @@ export function SiteHeader({
   initialUnread?: number;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const homeHref =
     role === "pembeli" ? "/" : role === "sales" ? "/sales/prospek" : "/admin";
+  const menuPembeli = [
+    { href: "/rekomendasi", label: "Rekomendasi" },
+    { href: "/booking", label: "Booking Test Drive" },
+    { href: "/simulasi-biaya", label: "Simulasi Biaya" },
+  ];
 
   const [unread, setUnread] = useState(initialUnread);
   const [prevInitial, setPrevInitial] = useState(initialUnread);
@@ -106,6 +112,35 @@ export function SiteHeader({
           </span>
         </Link>
 
+        {role === "pembeli" ? (
+          <nav
+            aria-label="Menu utama"
+            className="ml-4 hidden items-center gap-1 md:flex lg:ml-8"
+          >
+            {menuPembeli.map((item) => {
+              const aktif = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={aktif ? "page" : undefined}
+                  className={`inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors ${
+                    overlay
+                      ? aktif
+                        ? "bg-white/15 text-white"
+                        : "text-white/85 hover:bg-white/10 hover:text-white"
+                      : aktif
+                        ? "bg-blue-50 text-[#1d4ed8]"
+                        : "text-zinc-700 hover:bg-zinc-100 hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
+
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
           {role === "pembeli" ? (
             <button
@@ -161,6 +196,37 @@ export function SiteHeader({
           </form>
         </div>
       </div>
+
+      {role === "pembeli" ? (
+        <nav
+          aria-label="Menu utama"
+          className={`flex items-center gap-1 overflow-x-auto px-3 pb-2 md:hidden ${
+            overlay ? "border-t border-white/15 pt-1.5" : "border-t border-zinc-200 pt-1.5"
+          }`}
+        >
+          {menuPembeli.map((item) => {
+            const aktif = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={aktif ? "page" : undefined}
+                className={`inline-flex min-h-[40px] shrink-0 items-center rounded-lg px-2.5 text-[13px] font-medium transition-colors ${
+                  overlay
+                    ? aktif
+                      ? "bg-white/15 text-white"
+                      : "text-white/85 hover:bg-white/10 hover:text-white"
+                    : aktif
+                      ? "bg-blue-50 text-[#1d4ed8]"
+                      : "text-zinc-700 hover:bg-zinc-100 hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
     </header>
   );
 }

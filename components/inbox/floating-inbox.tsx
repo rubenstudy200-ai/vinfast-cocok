@@ -147,7 +147,7 @@ export function FloatingInbox({
                 <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-8 text-center">
                   <p className="text-sm text-zinc-500">Belum ada booking test drive.</p>
                   <Link
-                    href="/#booking"
+                    href="/booking"
                     onClick={() => setOpen(false)}
                     className="vf-btn vf-btn-primary mt-3 !min-h-10 !px-4 !text-sm"
                   >

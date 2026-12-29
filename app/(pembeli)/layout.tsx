@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
+import { FloatingChatLoader } from "@/components/chat/floating-chat-loader";
+import { FloatingInboxLoader } from "@/components/inbox/floating-inbox-loader";
 import { requireRole } from "@/lib/auth/server";
 
 // Halaman terproteksi wajib dirender per request (status login & role dari cookie).
@@ -15,6 +17,8 @@ export default async function PembeliLayout({ children }: { children: ReactNode 
       <AppShell role="pembeli" profile={current.profile}>
         {children}
       </AppShell>
+      <FloatingChatLoader />
+      <FloatingInboxLoader />
     </>
   );
 }

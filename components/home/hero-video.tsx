@@ -96,7 +96,7 @@ export function HeroVideo() {
           yang cocok untuk mu
         </h1>
         <div className="mt-7">
-          <a href="#rekomendasi" className="vf-btn vf-btn-primary !min-h-[44px] !px-5 !text-sm">
+          <a href="/rekomendasi" className="vf-btn vf-btn-primary !min-h-[44px] !px-5 !text-sm">
             Dapatkan rekomendasi
           </a>
         </div>
@@ -104,8 +104,8 @@ export function HeroVideo() {
 
       {/* Petunjuk gulir ke bawah */}
       <a
-        href="#rekomendasi"
-        aria-label="Gulir ke rekomendasi"
+        href="/rekomendasi"
+        aria-label="Mulai rekomendasi"
         className="absolute bottom-6 left-1/2 z-20 hidden -translate-x-1/2 text-white/65 transition-colors hover:text-white sm:inline-flex"
       >
         <ChevronDown />

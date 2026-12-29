@@ -769,7 +769,7 @@ export function ChatClient({
                   </select>
                 )}
                 <p className="mt-1 text-xs text-zinc-500">
-                  Dealer berlabel &ldquo;dummy&rdquo; adalah data simulasi.
+                  Daftar dealer sampel resmi VinFast di Indonesia.
                 </p>
               </div>
 

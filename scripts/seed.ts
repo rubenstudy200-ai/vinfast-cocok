@@ -68,7 +68,7 @@ const DEMO_USERS = [
     role: "sales",
     nama: "Sales Dealer A (Demo)",
     telepon: "0800-0000-0002",
-    dealerName: "Dealer Simulasi Jakarta Selatan (dummy)",
+    dealerName: "VinFast Jakarta Selatan",
   },
   {
     email: "sales2@demo.local",
@@ -76,7 +76,7 @@ const DEMO_USERS = [
     role: "sales",
     nama: "Sales Dealer B (Demo)",
     telepon: "0800-0000-0003",
-    dealerName: "Dealer Simulasi Jakarta Barat (dummy)",
+    dealerName: "VinFast Alto Cengkareng",
   },
   {
     email: "pembeli1@demo.local",
@@ -160,7 +160,7 @@ async function main() {
   const dealerIdByName = new Map(
     (dealerRows ?? []).map((d) => [d.nama as string, d.id as string]),
   );
-  console.log(`dealers: ${dealers.length} baris di-upsert (dummy simulasi)`);
+  console.log(`dealers: ${dealers.length} baris di-upsert (dealer sampel nyata)`);
 
   // 4. Dokumen RAG (hanya bila file .md resmi sudah tersedia).
   const docsDir = path.join(DATA_DIR, "documents");
@@ -277,8 +277,8 @@ async function main() {
   const pembeli3Id = profileIdByEmail.get("pembeli3@demo.local")!;
   const pembeliIds = [pembeli1Id, pembeli2Id, pembeli3Id];
 
-  const dealerA = dealerIdByName.get("Dealer Simulasi Jakarta Selatan (dummy)")!;
-  const dealerB = dealerIdByName.get("Dealer Simulasi Jakarta Barat (dummy)")!;
+  const dealerA = dealerIdByName.get("VinFast Jakarta Selatan")!;
+  const dealerB = dealerIdByName.get("VinFast Alto Cengkareng")!;
 
   const modelId = (slug: string) => {
     const id = modelIdBySlug.get(slug);

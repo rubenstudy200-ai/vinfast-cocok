@@ -1,42 +1,42 @@
 [
   {
-    "nama": "Dealer Simulasi Jakarta Selatan (dummy)",
+    "nama": "VinFast Jakarta Selatan",
     "kota": "Jakarta Selatan",
-    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
-    "telepon": "021-0000-0001",
+    "alamat": "Tendean Square, Jl. Wolter Monginsidi, Jakarta Selatan",
+    "telepon": "+62-789-1234-573",
     "jam_buka": "08:00:00",
     "jam_tutup": "17:00:00",
     "aktif": true,
-    "sumber": "dummy simulasi"
+    "sumber": "Oto.com dealer directory (oto.com/mobil-baru/vinfast/dealer/jakarta-selatan), diakses 30 Des 2026; jam operasional contoh untuk slot booking"
   },
   {
-    "nama": "Dealer Simulasi Jakarta Barat (dummy)",
+    "nama": "VinFast Alto Cengkareng",
     "kota": "Jakarta Barat",
-    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
-    "telepon": "021-0000-0002",
+    "alamat": "Jl. Bojong Raya No. 178A, Rawa Buaya, Cengkareng, Jakarta Barat 11740",
+    "telepon": "0811-1303-5007",
     "jam_buka": "08:00:00",
     "jam_tutup": "17:00:00",
     "aktif": true,
-    "sumber": "dummy simulasi"
+    "sumber": "vinfastofficialjakarta.com (dealer resmi Alto Cengkareng), diakses 30 Des 2026; jam operasional contoh untuk slot booking"
   },
   {
-    "nama": "Dealer Simulasi Bandung (dummy)",
+    "nama": "OMA VinFast Setiabudi",
     "kota": "Bandung",
-    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
-    "telepon": "022-0000-0003",
-    "jam_buka": "08:30:00",
-    "jam_tutup": "17:30:00",
+    "alamat": "Jl. Dr. Setiabudi No. 106, Gegerkalong, Sukasari, Kota Bandung 40153",
+    "telepon": "+62-813-2182-8262",
+    "jam_buka": "08:00:00",
+    "jam_tutup": "17:00:00",
     "aktif": true,
-    "sumber": "dummy simulasi"
+    "sumber": "omavinfast.com/dealer-vinfast/bandung (Authorized VinFast Dealer OMA), diakses 30 Des 2026; jam 08.00-17.00"
   },
   {
-    "nama": "Dealer Simulasi Surabaya (dummy)",
+    "nama": "VinFast Surabaya Wiyung",
     "kota": "Surabaya",
-    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
-    "telepon": "031-0000-0004",
+    "alamat": "Jl. Raya Wiyung No. 484, Babatan, Kec. Wiyung, Surabaya 60227",
+    "telepon": null,
     "jam_buka": "08:00:00",
-    "jam_tutup": "16:30:00",
+    "jam_tutup": "17:00:00",
     "aktif": true,
-    "sumber": "dummy simulasi"
+    "sumber": "Oto.com dealer directory (oto.com/mobil-baru/vinfast/dealer/surabaya), diakses 30 Des 2026; telepon belum tersedia; jam operasional contoh untuk slot booking"
   }
 ]

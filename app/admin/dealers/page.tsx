@@ -22,9 +22,9 @@ export default async function AdminDealersPage() {
           Kelola dealer
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          Kelola dealer resmi atau dummy berlabel simulasi beserta kota, kontak, dan jam operasional
-          (dasar slot booking test drive). Nonaktifkan dealer alih-alih menghapus agar riwayat
-          booking tetap utuh.
+          Kelola dealer sampel resmi beserta kota, kontak, sumber data, dan jam operasional (dasar
+          slot booking test drive). Nonaktifkan dealer alih-alih menghapus agar riwayat booking
+          tetap utuh.
         </p>
       </div>
       {error ? (

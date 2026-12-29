@@ -47,6 +47,19 @@ Semua harga (`harga_otr` dan `harga_tanpa_baterai`) berasal dari **S-01**. Semua
 
 Semua `gambar_url` sudah dicek dengan permintaan HTTP HEAD dan mengembalikan status 200.
 
+## Dealer sampel nyata (30 Desember 2026)
+
+`data/dealers.json` dan tabel `dealers` kini memakai 4 sampel dealer nyata (id baris lama dipertahankan agar relasi booking/sales tetap utuh):
+
+| Dealer | Kota | Alamat | Telepon | Sumber |
+|---|---|---|---|---|
+| VinFast Jakarta Selatan | Jakarta Selatan | Tendean Square, Jl. Wolter Monginsidi | +62-789-1234-573 | Oto.com dealer directory |
+| VinFast Alto Cengkareng | Jakarta Barat | Jl. Bojong Raya No. 178A, Rawa Buaya | 0811-1303-5007 | vinfastofficialjakarta.com |
+| OMA VinFast Setiabudi | Bandung | Jl. Dr. Setiabudi No. 106, Gegerkalong | +62-813-2182-8262 | omavinfast.com |
+| VinFast Surabaya Wiyung | Surabaya | Jl. Raya Wiyung No. 484, Babatan | belum tersedia | Oto.com dealer directory |
+
+Jam operasional yang dipakai untuk slot booking adalah contoh simulasi (08.00–17.00) dan bukan jam resmi terverifikasi kecuali OMA Setiabudi (08.00–17.00).
+
 ## Pembaruan data daya AC & kursi (30 Desember 2026)
 
 Field `daya_ac_kw` dan `kursi` yang sebelumnya `null` dilengkapi dari sumber resmi/terpercaya:

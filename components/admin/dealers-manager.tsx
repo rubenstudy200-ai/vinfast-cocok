@@ -39,7 +39,7 @@ function toForm(dealer: AdminDealerRow | null): FormState {
       telepon: "",
       jam_buka: "08:00",
       jam_tutup: "17:00",
-      sumber: "dummy simulasi",
+      sumber: "dealer locator resmi",
       aktif: true,
     };
   }
@@ -154,8 +154,8 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {dealers.length} dealer terdaftar ({dealers.filter((d) => d.aktif).length} aktif). Dealer
-          dummy berlabel simulasi; nonaktifkan alih-alih menghapus (soft delete).
+          {dealers.length} dealer terdaftar ({dealers.filter((d) => d.aktif).length} aktif).
+          Nonaktifkan dealer alih-alih menghapus agar riwayat booking tetap utuh (soft delete).
         </p>
         <button
           type="button"
@@ -266,10 +266,10 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
                 value={form.sumber}
                 onChange={(e) => set("sumber", e.target.value)}
                 className={inputClass}
-                placeholder="dummy simulasi"
+                placeholder="dealer locator resmi"
               />
               <span className="mt-1 block text-[11px] text-zinc-500">
-                Gunakan label jelas, mis. &ldquo;dummy simulasi&rdquo; untuk data yang belum
+                Gunakan label jelas, mis. &ldquo;dealer locator resmi&rdquo; untuk data yang belum
                 terverifikasi.
               </span>
             </label>

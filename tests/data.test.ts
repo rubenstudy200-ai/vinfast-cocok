@@ -63,14 +63,23 @@ describe("data/models.json", () => {
 });
 
 describe("data/dealers.json", () => {
-  it("semua dealer dummy diberi label sumber dummy simulasi", () => {
+  it("berisi sampel dealer nyata dengan sumber yang jelas dan tanpa label dummy", () => {
     const dealers = JSON.parse(
       readFileSync(path.join(root, "data", "dealers.json"), "utf8"),
-    ) as Array<{ nama: string; sumber: string; aktif: boolean }>;
+    ) as Array<{
+      nama: string;
+      kota: string;
+      alamat: string;
+      sumber: string;
+      aktif: boolean;
+    }>;
     expect(dealers.length).toBeGreaterThanOrEqual(3);
     for (const d of dealers) {
-      expect(d.sumber).toBe("dummy simulasi");
-      expect(d.nama.toLowerCase()).toContain("dummy");
+      expect(d.sumber.trim().length).toBeGreaterThan(10);
+      expect(d.nama.toLowerCase()).not.toContain("dummy");
+      expect(d.nama.toLowerCase()).not.toContain("simulasi");
+      expect(d.kota.trim().length).toBeGreaterThan(0);
+      expect(d.alamat.trim().length).toBeGreaterThan(0);
       expect(d.aktif).toBe(true);
     }
   });

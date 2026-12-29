@@ -138,8 +138,8 @@ export function SiteHeader({
                         ? "bg-white/15 text-white"
                         : "text-white/85 hover:bg-white/10 hover:text-white"
                       : aktif
-                        ? "bg-blue-50 text-[#1d4ed8]"
-                        : "text-zinc-700 hover:bg-zinc-100 hover:text-ink"
+                        ? "bg-ink/[0.06] text-ink"
+                        : "text-zinc-600 hover:bg-ink/[0.04] hover:text-ink"
                   }`}
                 >
                   {item.label}
@@ -242,8 +242,8 @@ export function SiteHeader({
                       ? "bg-white/15 text-white"
                       : "text-white/85 hover:bg-white/10 hover:text-white"
                     : aktif
-                      ? "bg-blue-50 text-[#1d4ed8]"
-                      : "text-zinc-700 hover:bg-zinc-100 hover:text-ink"
+                      ? "bg-ink/[0.06] text-ink"
+                      : "text-zinc-600 hover:bg-ink/[0.04] hover:text-ink"
                 }`}
               >
                 {item.label}

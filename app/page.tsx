@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
+import { HeroScreen } from "@/components/home/hero-screen";
 import {
   BookingClient,
   type BookingDealerOption,
@@ -24,7 +26,8 @@ import {
   CostSimulationClient,
   type SimulationModelOption,
 } from "@/components/simulation/cost-simulation-client";
-import { requireRole } from "@/lib/auth/server";
+import { homeForRole } from "@/lib/auth/roles";
+import { getCurrentUser } from "@/lib/auth/server";
 import {
   STATUS_BADGE_CLASS,
   STATUS_LABEL,
@@ -79,7 +82,23 @@ export default async function PembeliDashboardPage({
 }: {
   searchParams: Promise<{ model?: string; chat?: string }>;
 }) {
-  const current = await requireRole(["pembeli"]);
+  const current = await getCurrentUser();
+
+  // Tamu boleh langsung melihat hero home screen tanpa login.
+  if (!current) {
+    return (
+      <>
+        <VisitTracker />
+        <HeroScreen loggedIn={false} />
+      </>
+    );
+  }
+
+  // Admin & sales tetap diarahkan ke beranda role masing-masing.
+  if (current.profile.role !== "pembeli") {
+    redirect(homeForRole(current.profile.role));
+  }
+
   const { model: modelParam, chat: chatParam } = await searchParams;
   const supabase = await createClient();
 
@@ -232,18 +251,9 @@ export default async function PembeliDashboardPage({
   return (
     <>
       <VisitTracker />
+      <HeroScreen loggedIn />
       <AppShell role="pembeli" profile={current.profile}>
         <div className="mx-auto max-w-3xl space-y-12 pb-8">
-          {/* Home: satu headline, satu tombol utama */}
-          <header className="pt-2">
-            <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Temukan mobil VinFast yang cocok untuk Anda.
-            </h1>
-            <a href="#rekomendasi" className="vf-btn vf-btn-primary mt-6">
-              Cari mobil yang cocok
-            </a>
-          </header>
-
           <Section id="rekomendasi" title="Rekomendasi mobil">
             <RecommendationClient />
           </Section>

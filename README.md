@@ -179,14 +179,18 @@ kosongkan env `DEMO_*_PASSWORD` di server bila tidak ingin tombol demo aktif.
 
 ## Dokumen RAG
 
-Chatbot hanya menjawab berdasarkan dokumen aktif di tabel `documents`. Jika
-`data/documents/` belum berisi dokumen resmi, chatbot akan menjawab template
-`tidak_tahu`. Tambahkan dokumen melalui:
+Chatbot hanya menjawab berdasarkan dokumen aktif di tabel `documents`. Saat ini
+`data/documents/` berisi **12 dokumen resmi** (7 model, harga, garansi baterai,
+buyback/RVG, promo, perawatan baterai) yang sudah diimpor ke Supabase
+(50 chunk terindeks). Tambahkan atau perbarui dokumen melalui:
 
-- halaman `/admin/documents` (admin → **+ Tambah dokumen** → **Simpan & indeks**),
-  atau
 - file Markdown resmi di `data/documents/` (dengan front matter sesuai
-  `data/documents/README.md`) lalu jalankan `npm run seed`.
+  `data/documents/README.md`) lalu jalankan `npm run import:documents`
+  (impor + chunk + indeks ulang tanpa reset data lain), atau
+- halaman `/admin/documents` (admin → **+ Tambah dokumen** → **Simpan & indeks**).
+
+`npm run seed` juga membaca folder `data/documents/`, tetapi seed penuh mengatur
+ulang seluruh data dummy.
 
 Jangan mengarang harga, promo, garansi, atau spesifikasi. Field yang tidak
 tersedia di sumber resmi ditulis `null` dan ditampilkan "data belum tersedia".
@@ -201,6 +205,7 @@ npm run typecheck           # cek TypeScript
 npm test                    # unit test (Vitest)
 npm run check:supabase      # uji koneksi + cek tabel (butuh .env)
 npm run seed                # seed data dari data/ (butuh .env)
+npm run import:documents    # impor data/documents/*.md + chunk + indeks (tanpa reset data lain)
 npm run reindex             # chunk + indeks ulang dokumen di DB
 npm run evaluasi:chatbot    # evaluasi 30 pertanyaan chatbot (butuh .env + dokumen)
 npm run evaluasi:klasifikasi # evaluasi 30 contoh klasifikasi (butuh DEEPSEEK_API_KEY)

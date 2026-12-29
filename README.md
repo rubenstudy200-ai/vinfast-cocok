@@ -30,6 +30,9 @@ berlabel jelas, bukan gambar atau data karangan.
   dalam satu halaman — Rekomendasi, Booking, Simulasi Biaya, Notifikasi, dan Profil.
   Chatbot tampil sebagai **ikon mengambang di kanan bawah** yang membuka panel chat
   tanpa meninggalkan halaman. Tamu yang belum login diarahkan ke `/masuk`.
+- **Section rekomendasi bertahap** di halaman pembeli: pilihan model (tab + panah + foto
+  resmi + 3 statistik) → klik **Rekomendasi Mobil** → form 4 input → hasil maksimal
+  3 kartu; semuanya berganti di section yang sama pada halaman utama.
 - **Rekomendasi model** (`/rekomendasi`): skor aturan 4 faktor berbobot (budget
   35%, jarak 25%, penumpang 25%, daya listrik rumah 15%), maksimal 3 model,
   penjelasan LLM dengan fallback template.

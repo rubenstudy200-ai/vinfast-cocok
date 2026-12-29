@@ -19,18 +19,57 @@ import {
 const DISCLAIMER_REKOMENDASI =
   "Aplikasi hanya memuat model VinFast; skor adalah indeks kecocokan berbasis aturan, bukan prediksi atau probabilitas.";
 
-function namaLengkap(item: RecommendationResultItem): string {
-  const { nama, varian } = item.model;
-  return varian ? `${nama} ${varian}` : nama;
+export type ShowcaseModel = {
+  id: string;
+  slug: string;
+  nama: string;
+  varian: string | null;
+  harga_otr: number;
+  jarak_tempuh_km: number;
+  baterai_kwh: number;
+  kursi: number | null;
+  standar_jarak: string;
+  gambar_url: string | null;
+  diambil_pada: string | null;
+  sumber_url: string | null;
+};
+
+type Tahap = "pilih" | "form" | "hasil";
+type Arah = "maju" | "mundur";
+
+function namaLengkap(model: {
+  nama: string;
+  varian: string | null;
+}): string {
+  return model.varian ? `${model.nama} ${model.varian}` : model.nama;
 }
 
-/** Pecah penjelasan menjadi maksimal 3 poin alasan (presentasi UI, bukan logika baru). */
+function namaPendek(model: { nama: string; varian: string | null }): string {
+  const dasar = model.nama.replace(/^VinFast\s+/i, "");
+  return model.varian ? `${dasar} ${model.varian}` : dasar;
+}
+
+/** Pecah penjelasan menjadi maksimal 3 poin alasan (presentasi UI). */
 function pecahAlasan(alasan: string): string[] {
   const parts = alasan
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
   return (parts.length > 0 ? parts : [alasan]).slice(0, 3);
+}
+
+function Chevron({ arah }: { arah: "kiri" | "kanan" }) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-5 w-5">
+      <path
+        d={arah === "kiri" ? "M12.5 4.5 7 10l5.5 5.5" : "M7.5 4.5 13 10l-5.5 5.5"}
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 function RecommendationCard({ item, rank }: { item: RecommendationResultItem; rank: number }) {
@@ -44,7 +83,7 @@ function RecommendationCard({ item, rank }: { item: RecommendationResultItem; ra
         <div className="flex items-center justify-center bg-zinc-100 p-4 sm:min-h-[200px]">
           <ModelImage
             src={modelImageSrc(model)}
-            alt={`${namaLengkap(item)} — foto resmi VinFast`}
+            alt={`${namaLengkap(model)} — foto resmi VinFast`}
             className="h-36 w-full object-contain sm:h-40"
           />
         </div>
@@ -54,7 +93,7 @@ function RecommendationCard({ item, rank }: { item: RecommendationResultItem; ra
             <div className="min-w-0">
               <p className="text-xs font-medium text-zinc-500">Pilihan {rank}</p>
               <h3 className="mt-1 text-xl font-bold tracking-tight text-ink">
-                {namaLengkap(item)}
+                {namaLengkap(model)}
               </h3>
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-ink">
                 {harga}
@@ -89,7 +128,10 @@ function RecommendationCard({ item, rank }: { item: RecommendationResultItem; ra
             <ul className="mt-4 space-y-1" aria-label="Peringatan">
               {item.flags.map((flag) => (
                 <li key={flag} className="flex items-start gap-2 text-sm text-amber-700">
-                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600" />
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-600"
+                  />
                   <span>
                     <span className="font-medium">Perhatian:</span> {flag}
                   </span>
@@ -101,7 +143,10 @@ function RecommendationCard({ item, rank }: { item: RecommendationResultItem; ra
           <ul className="mt-4 space-y-2" aria-label="Alasan rekomendasi">
             {alasan.map((poin, i) => (
               <li key={i} className="flex items-start gap-2 text-sm leading-6 text-zinc-700">
-                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-700" />
+                <span
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-700"
+                />
                 <span>{poin}</span>
               </li>
             ))}
@@ -134,7 +179,15 @@ function RecommendationCard({ item, rank }: { item: RecommendationResultItem; ra
   );
 }
 
-export function RecommendationClient() {
+/**
+ * Section utama halaman pembeli: pilihan model → form → hasil, semuanya
+ * berlangsung di dalam satu section pada halaman yang sama.
+ */
+export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
+  const [tahap, setTahap] = useState<Tahap>("pilih");
+  const [arah, setArah] = useState<Arah>("maju");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
   const [budgetDigits, setBudgetDigits] = useState("");
   const [jarak, setJarak] = useState("40");
   const [penumpang, setPenumpang] = useState("5");
@@ -144,6 +197,21 @@ export function RecommendationClient() {
   const [result, setResult] = useState<RecommendationResponse | null>(null);
 
   const budget = budgetDigits ? Number(budgetDigits) : 0;
+  const selectedModel = models[selectedIndex] ?? models[0] ?? null;
+  const punyaBanyakModel = models.length > 1;
+
+  function pindah(target: Tahap) {
+    setArah(
+      target === "pilih" || (tahap === "hasil" && target === "form") ? "mundur" : "maju",
+    );
+    setError(null);
+    setTahap(target);
+  }
+
+  function geserModel(step: number) {
+    if (models.length === 0) return;
+    setSelectedIndex((prev) => (prev + step + models.length) % models.length);
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -176,6 +244,8 @@ export function RecommendationClient() {
         throw new Error(data.error ?? "Gagal menghitung rekomendasi.");
       }
       setResult(data as RecommendationResponse);
+      setArah("maju");
+      setTahap("hasil");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghitung rekomendasi.");
     } finally {
@@ -184,172 +254,351 @@ export function RecommendationClient() {
   }
 
   return (
-    <div className="space-y-5">
-      <section id="form-rekomendasi" className="vf-card p-5">
-        <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
-          <div className="sm:col-span-2">
-            <label htmlFor="budget" className="mb-1.5 block text-sm font-medium text-ink">
-              Budget (Rp) <span className="text-red-700">*</span>
-            </label>
-            <input
-              id="budget"
-              name="budget"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={budgetDigits}
-              onChange={(e) => setBudgetDigits(e.target.value.replace(/\D/g, "").slice(0, 12))}
-              placeholder="Contoh: 450000000"
-              disabled={loading}
-              className="vf-input"
-              aria-describedby="budget-hint"
-            />
-            <p id="budget-hint" className="mt-1 text-xs text-zinc-500">
-              {budget > 0
-                ? `Terbaca: ${formatRupiah(budget)}`
-                : "Tulis angka tanpa titik, mis. 450000000."}
-            </p>
-          </div>
+    <div className="space-y-6">
+      {tahap === "pilih" ? (
+        <div
+          key="pilih"
+          className={arah === "maju" ? "vf-step-forward" : "vf-step-back"}
+        >
+          <h2 className="text-center text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            Semua Model VinFast
+          </h2>
 
-          <div>
-            <label htmlFor="jarak" className="mb-1.5 block text-sm font-medium text-ink">
-              Jarak harian (km) <span className="text-red-700">*</span>
-            </label>
-            <input
-              id="jarak"
-              name="jarak_harian_km"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={2000}
-              step={1}
-              value={jarak}
-              onChange={(e) => setJarak(e.target.value)}
-              disabled={loading}
-              className="vf-input"
-            />
-            <p className="mt-1 text-xs text-zinc-500">Perkiraan pemakaian rata-rata per hari.</p>
-          </div>
-
-          <div>
-            <label htmlFor="penumpang" className="mb-1.5 block text-sm font-medium text-ink">
-              Jumlah penumpang <span className="text-red-700">*</span>
-            </label>
-            <select
-              id="penumpang"
-              name="penumpang"
-              value={penumpang}
-              onChange={(e) => setPenumpang(e.target.value)}
-              disabled={loading}
-              className="vf-input"
-            >
-              {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-                <option key={n} value={n}>
-                  {n} orang
-                </option>
-              ))}
-            </select>
-            <p className="mt-1 text-xs text-zinc-500">Termasuk pengemudi.</p>
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="daya" className="mb-1.5 block text-sm font-medium text-ink">
-              Daya listrik rumah (VA) <span className="text-red-700">*</span>
-            </label>
-            <select
-              id="daya"
-              name="daya_rumah_va"
-              value={daya}
-              onChange={(e) => setDaya(e.target.value)}
-              disabled={loading}
-              className="vf-input"
-            >
-              {DAYA_RUMAH_VA_OPTIONS.map((va) => (
-                <option key={va} value={va}>
-                  {va.toLocaleString("id-ID")} VA
-                </option>
-              ))}
-            </select>
-            <p className="mt-1 text-xs text-zinc-500">
-              Dipakai untuk memperkirakan lama pengisian di rumah (asumsi beban kontinu 80%).
-            </p>
-          </div>
-
-          {error ? (
-            <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="sm:col-span-2">
-            <button
-              type="submit"
-              disabled={loading}
-              className="vf-btn vf-btn-primary w-full disabled:cursor-not-allowed sm:w-auto"
-            >
-              {loading ? "Menghitung…" : "Lihat rekomendasi"}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {loading ? (
-        <div role="status" aria-live="polite" className="space-y-3">
-          <p className="text-sm font-medium text-blue-700">Menghitung skor dan menyusun alasan…</p>
-          {[1, 2].map((n) => (
-            <div key={n} className="vf-card h-36 animate-pulse bg-zinc-50" />
-          ))}
-        </div>
-      ) : null}
-
-      {result && !loading ? (
-        <section aria-live="polite" className="space-y-4">
-          {result.warning ? (
-            <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              {result.warning}
-            </p>
-          ) : null}
-
-          {result.status === "tidak_ada_model" ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
-              <h3 className="text-base font-semibold text-amber-800">
-                Belum ada model yang sesuai budget
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-amber-800">{result.pesan}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <a href="#form-rekomendasi" className="vf-btn vf-btn-outline">
-                  Ubah budget
-                </a>
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new Event(CHAT_OPEN_EVENT))}
-                  className="vf-btn vf-btn-primary"
-                >
-                  Tanya chatbot
-                </button>
-              </div>
+          {models.length === 0 ? (
+            <div className="mt-6 rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-12 text-center text-sm text-zinc-500">
+              Data model belum tersedia. Konfigurasikan Supabase dan jalankan seed.
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-lg font-semibold text-ink">Hasil rekomendasi</h3>
-                <p className="text-xs text-zinc-500">
-                  {result.items.length} model · {result.saved ? "tersimpan" : "belum tersimpan"}
+              <div className="mt-5 flex justify-center">
+                <div
+                  role="tablist"
+                  aria-label="Pilih model VinFast"
+                  className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-zinc-200 bg-zinc-100 p-1"
+                >
+                  {models.map((m, index) => {
+                    const active = index === selectedIndex;
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setSelectedIndex(index)}
+                        className={
+                          active
+                            ? "min-h-[44px] shrink-0 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-sm"
+                            : "min-h-[44px] shrink-0 rounded-full px-4 text-sm font-medium text-zinc-500 transition-colors hover:text-ink"
+                        }
+                      >
+                        {namaPendek(m)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {selectedModel ? (
+                <>
+                  <div className="relative mt-4 flex items-center justify-center px-10 py-2 sm:px-16">
+                    {punyaBanyakModel ? (
+                      <button
+                        type="button"
+                        onClick={() => geserModel(-1)}
+                        aria-label="Model sebelumnya"
+                        className="absolute left-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-200 bg-white text-ink transition-colors hover:bg-zinc-50"
+                      >
+                        <Chevron arah="kiri" />
+                      </button>
+                    ) : null}
+
+                    <ModelImage
+                      src={modelImageSrc(selectedModel)}
+                      alt={`${namaLengkap(selectedModel)} — foto resmi VinFast`}
+                      className="mx-auto h-48 w-full max-w-2xl object-contain sm:h-72"
+                    />
+
+                    {punyaBanyakModel ? (
+                      <button
+                        type="button"
+                        onClick={() => geserModel(1)}
+                        aria-label="Model berikutnya"
+                        className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-200 bg-white text-ink transition-colors hover:bg-zinc-50"
+                      >
+                        <Chevron arah="kanan" />
+                      </button>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
+                        {formatRupiah(selectedModel.harga_otr)}
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-500">Harga OTR indikatif</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
+                        {selectedModel.jarak_tempuh_km}
+                        <span className="ml-1 text-sm font-medium text-zinc-500">km</span>
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-500">
+                        Jarak tempuh {selectedModel.standar_jarak || "NEDC"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold tabular-nums text-ink sm:text-2xl">
+                        {formatDesimal(selectedModel.baterai_kwh, 1)}
+                        <span className="ml-1 text-sm font-medium text-zinc-500">kWh</span>
+                      </p>
+                      <p className="mt-1 text-xs text-zinc-500">Kapasitas baterai</p>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 text-center text-xs text-zinc-500">
+                    {namaLengkap(selectedModel)} · harga dapat berubah · diambil{" "}
+                    {formatTanggalPanjang(selectedModel.diambil_pada)}
+                  </p>
+                </>
+              ) : null}
+
+              <div className="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => pindah("form")}
+                  className="vf-btn vf-btn-primary"
+                >
+                  Rekomendasi Mobil
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      ) : null}
+
+      {tahap === "form" ? (
+        <div
+          key="form"
+          className={arah === "maju" ? "vf-step-forward" : "vf-step-back"}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => pindah("pilih")}
+              className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-600 underline-offset-4 hover:text-ink hover:underline"
+            >
+              ← Pilih model
+            </button>
+            <h2 className="w-full text-center text-2xl font-bold tracking-tight text-ink sm:w-auto sm:text-3xl">
+              Rekomendasi Mobil
+            </h2>
+            <span className="hidden w-24 sm:block" aria-hidden="true" />
+          </div>
+
+          <section id="form-rekomendasi" className="vf-card mt-4 p-5">
+            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
+              <div className="sm:col-span-2">
+                <label htmlFor="budget" className="mb-1.5 block text-sm font-medium text-ink">
+                  Budget (Rp) <span className="text-red-700">*</span>
+                </label>
+                <input
+                  id="budget"
+                  name="budget"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={budgetDigits}
+                  onChange={(e) => setBudgetDigits(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                  placeholder="Contoh: 450000000"
+                  disabled={loading}
+                  className="vf-input"
+                  aria-describedby="budget-hint"
+                />
+                <p id="budget-hint" className="mt-1 text-xs text-zinc-500">
+                  {budget > 0
+                    ? `Terbaca: ${formatRupiah(budget)}`
+                    : "Tulis angka tanpa titik, mis. 450000000."}
                 </p>
               </div>
 
-              <div className="space-y-4">
-                {result.items.map((item, index) => (
-                  <RecommendationCard key={item.model.id} item={item} rank={index + 1} />
-                ))}
+              <div>
+                <label htmlFor="jarak" className="mb-1.5 block text-sm font-medium text-ink">
+                  Jarak harian (km) <span className="text-red-700">*</span>
+                </label>
+                <input
+                  id="jarak"
+                  name="jarak_harian_km"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={2000}
+                  step={1}
+                  value={jarak}
+                  onChange={(e) => setJarak(e.target.value)}
+                  disabled={loading}
+                  className="vf-input"
+                />
+                <p className="mt-1 text-xs text-zinc-500">Perkiraan pemakaian rata-rata per hari.</p>
               </div>
 
-              <p className="text-xs leading-5 text-zinc-500">
-                {DISCLAIMER_REKOMENDASI} Harga OTR indikatif Jakarta dapat berubah.
+              <div>
+                <label htmlFor="penumpang" className="mb-1.5 block text-sm font-medium text-ink">
+                  Jumlah penumpang <span className="text-red-700">*</span>
+                </label>
+                <select
+                  id="penumpang"
+                  name="penumpang"
+                  value={penumpang}
+                  onChange={(e) => setPenumpang(e.target.value)}
+                  disabled={loading}
+                  className="vf-input"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+                    <option key={n} value={n}>
+                      {n} orang
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-zinc-500">Termasuk pengemudi.</p>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="daya" className="mb-1.5 block text-sm font-medium text-ink">
+                  Daya listrik rumah (VA) <span className="text-red-700">*</span>
+                </label>
+                <select
+                  id="daya"
+                  name="daya_rumah_va"
+                  value={daya}
+                  onChange={(e) => setDaya(e.target.value)}
+                  disabled={loading}
+                  className="vf-input"
+                >
+                  {DAYA_RUMAH_VA_OPTIONS.map((va) => (
+                    <option key={va} value={va}>
+                      {va.toLocaleString("id-ID")} VA
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Dipakai untuk memperkirakan lama pengisian di rumah (asumsi beban kontinu 80%).
+                </p>
+              </div>
+
+              {error ? (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2"
+                >
+                  {error}
+                </p>
+              ) : null}
+
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="vf-btn vf-btn-primary w-full disabled:cursor-not-allowed sm:w-auto"
+                >
+                  {loading ? "Menghitung…" : "Lihat rekomendasi"}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {loading ? (
+            <div role="status" aria-live="polite" className="mt-4 space-y-3">
+              <p className="text-sm font-medium text-blue-700">
+                Menghitung skor dan menyusun alasan…
               </p>
-            </>
-          )}
-        </section>
+              {[1, 2].map((n) => (
+                <div key={n} className="vf-card h-36 animate-pulse bg-zinc-50" />
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {tahap === "hasil" && result ? (
+        <div
+          key="hasil"
+          className={arah === "maju" ? "vf-step-forward" : "vf-step-back"}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => pindah("form")}
+              className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-600 underline-offset-4 hover:text-ink hover:underline"
+            >
+              ← Ubah kebutuhan
+            </button>
+            <h2 className="w-full text-center text-2xl font-bold tracking-tight text-ink sm:w-auto sm:text-3xl">
+              Hasil Rekomendasi
+            </h2>
+            <button
+              type="button"
+              onClick={() => pindah("pilih")}
+              className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-600 underline-offset-4 hover:text-ink hover:underline"
+            >
+              Pilih model lain
+            </button>
+          </div>
+
+          <div aria-live="polite" className="mt-4 space-y-4">
+            {result.warning ? (
+              <p
+                role="status"
+                className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+              >
+                {result.warning}
+              </p>
+            ) : null}
+
+            {result.status === "tidak_ada_model" ? (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+                <h3 className="text-base font-semibold text-amber-800">
+                  Belum ada model yang sesuai budget
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-amber-800">{result.pesan}</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => pindah("form")}
+                    className="vf-btn vf-btn-outline"
+                  >
+                    Ubah budget
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event(CHAT_OPEN_EVENT))}
+                    className="vf-btn vf-btn-primary"
+                  >
+                    Tanya chatbot
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-sm text-zinc-600">
+                  Budget {formatRupiah(result.input.budget)} · {result.input.jarak_harian_km} km/hari ·{" "}
+                  {result.input.penumpang} penumpang ·{" "}
+                  {result.input.daya_rumah_va.toLocaleString("id-ID")} VA ·{" "}
+                  {result.saved ? "hasil tersimpan" : "hasil belum tersimpan"}
+                </p>
+
+                <div className="space-y-4">
+                  {result.items.map((item, index) => (
+                    <RecommendationCard key={item.model.id} item={item} rank={index + 1} />
+                  ))}
+                </div>
+
+                <p className="text-xs leading-5 text-zinc-500">
+                  {DISCLAIMER_REKOMENDASI} Harga OTR indikatif Jakarta dapat berubah.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
       ) : null}
     </div>
   );

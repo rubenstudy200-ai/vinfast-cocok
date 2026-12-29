@@ -19,7 +19,10 @@ import {
   type NotificationItem,
 } from "@/components/notifications/notifications-client";
 import { ProfileForm } from "@/components/profile/profile-form";
-import { RecommendationClient } from "@/components/recommendation/recommendation-client";
+import {
+  RecommendationClient,
+  type ShowcaseModel,
+} from "@/components/recommendation/recommendation-client";
 import {
   CostSimulationClient,
   type SimulationModelOption,
@@ -114,7 +117,7 @@ export default async function PembeliDashboardPage({
     supabase
       .from("car_models")
       .select(
-        "id, nama, varian, baterai_kwh, jarak_tempuh_km, standar_jarak, diambil_pada, sumber_url",
+        "id, slug, nama, varian, harga_otr, kursi, baterai_kwh, jarak_tempuh_km, standar_jarak, gambar_url, diambil_pada, sumber_url",
       )
       .eq("aktif", true)
       .order("nama", { ascending: true })
@@ -163,14 +166,32 @@ export default async function PembeliDashboardPage({
 
   const modelsRaw = (modelsRes.data ?? []) as unknown as Array<{
     id: string;
+    slug: string;
     nama: string;
     varian: string | null;
+    harga_otr: number | string;
+    kursi: number | null;
     baterai_kwh: number | string;
     jarak_tempuh_km: number | string;
     standar_jarak: string;
+    gambar_url: string | null;
     diambil_pada: string | null;
     sumber_url: string | null;
   }>;
+  const showcaseModels: ShowcaseModel[] = modelsRaw.map((m) => ({
+    id: m.id,
+    slug: m.slug,
+    nama: m.nama,
+    varian: m.varian ?? null,
+    harga_otr: Number(m.harga_otr),
+    jarak_tempuh_km: Number(m.jarak_tempuh_km),
+    baterai_kwh: Number(m.baterai_kwh),
+    kursi: m.kursi ?? null,
+    standar_jarak: m.standar_jarak ?? "NEDC",
+    gambar_url: m.gambar_url ?? null,
+    diambil_pada: m.diambil_pada ?? null,
+    sumber_url: m.sumber_url ?? null,
+  }));
   const bookingModels: BookingModelOption[] = modelsRaw.map((m) => ({
     id: m.id,
     nama: m.nama,
@@ -233,20 +254,10 @@ export default async function PembeliDashboardPage({
     <>
       <VisitTracker />
       <AppShell role="pembeli" profile={current.profile}>
-        <div className="mx-auto max-w-3xl space-y-12 pb-8">
-          {/* Home: satu headline, satu tombol utama */}
-          <header className="pt-2">
-            <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Temukan mobil VinFast yang cocok untuk Anda.
-            </h1>
-            <a href="#rekomendasi" className="vf-btn vf-btn-primary mt-6">
-              Cari mobil yang cocok
-            </a>
-          </header>
-
-          <Section id="rekomendasi" title="Rekomendasi mobil">
-            <RecommendationClient />
-          </Section>
+        <div className="mx-auto max-w-5xl space-y-12 pb-8">
+          <section id="rekomendasi" className="scroll-mt-24">
+            <RecommendationClient models={showcaseModels} />
+          </section>
 
           <Section id="booking" title="Booking test drive">
             <BookingClient

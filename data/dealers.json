@@ -1,0 +1,42 @@
+[
+  {
+    "nama": "Dealer Simulasi Jakarta Selatan (dummy)",
+    "kota": "Jakarta Selatan",
+    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
+    "telepon": "021-0000-0001",
+    "jam_buka": "08:00:00",
+    "jam_tutup": "17:00:00",
+    "aktif": true,
+    "sumber": "dummy simulasi"
+  },
+  {
+    "nama": "Dealer Simulasi Jakarta Barat (dummy)",
+    "kota": "Jakarta Barat",
+    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
+    "telepon": "021-0000-0002",
+    "jam_buka": "08:00:00",
+    "jam_tutup": "17:00:00",
+    "aktif": true,
+    "sumber": "dummy simulasi"
+  },
+  {
+    "nama": "Dealer Simulasi Bandung (dummy)",
+    "kota": "Bandung",
+    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
+    "telepon": "022-0000-0003",
+    "jam_buka": "08:30:00",
+    "jam_tutup": "17:30:00",
+    "aktif": true,
+    "sumber": "dummy simulasi"
+  },
+  {
+    "nama": "Dealer Simulasi Surabaya (dummy)",
+    "kota": "Surabaya",
+    "alamat": "Alamat dummy — belum diverifikasi ke dealer locator resmi",
+    "telepon": "031-0000-0004",
+    "jam_buka": "08:00:00",
+    "jam_tutup": "16:30:00",
+    "aktif": true,
+    "sumber": "dummy simulasi"
+  }
+]

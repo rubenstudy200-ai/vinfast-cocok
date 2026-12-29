@@ -60,7 +60,7 @@ docs/
 PRD.md  AGENTS.md  README.md  .env.example  .gitignore
 ```
 
-**Status saat ini (akhir Langkah 0):** hanya `PRD.md`, `AGENTS.md`, `data/models.json`, `data/SOURCES.md`, `supabase/migrations/20261229000000_car_models.sql`, `docs/agent-log.md`, `.gitignore`, `.env.example`. Belum ada kode aplikasi.
+**Status saat ini (akhir Langkah 1):** scaffold Next.js 16 (App Router, TypeScript, Tailwind) + `lib/supabase/` (client/server/admin); migrasi `car_models` + skema inti P1+P2 + RLS; data dummy (`data/dealers.json`, `scripts/seed.ts`, `scripts/check-supabase.ts`); halaman `/` placeholder. Fitur aplikasi (auth, rekomendasi, chat, booking, sales, admin) belum dibuat.
 
 ---
 
@@ -132,12 +132,14 @@ PRD.md  AGENTS.md  README.md  .env.example  .gitignore
 ## 5. Perintah (akan tersedia setelah Langkah 1)
 
 ```bash
-npm run dev        # jalankan lokal
-npm run build      # build produksi
-npm run lint       # lint
-npm test           # unit test (Vitest)
-npm run seed       # seed database dari data/ (Langkah 3)
-npm run reindex    # chunk + indeks dokumen RAG
+npm run dev             # jalankan lokal
+npm run build           # build produksi
+npm run lint            # lint
+npm run typecheck       # cek TypeScript
+npm test                # unit test (Vitest)
+npm run check:supabase  # uji koneksi + cek tabel (butuh .env)
+npm run seed            # seed models, dealer dummy, akun demo, prospek contoh (butuh .env)
+npm run reindex         # chunk + indeks dokumen RAG (menyusul Langkah 6)
 ```
 
-Belum ada `package.json` sampai Langkah 1. Jangan menjalankan perintah yang belum tersedia dan mengklaim berhasil.
+Jangan menjalankan perintah yang belum tersedia dan mengklaim berhasil. Seed membutuhkan `.env` berisi URL/anon/service role Supabase dan `DEMO_*_PASSWORD`; tanpa itu seed gagal dengan pesan jelas.

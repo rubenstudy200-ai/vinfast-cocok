@@ -246,7 +246,7 @@ function RecommendationCard({
           href="/simulasi-biaya"
           className="vf-btn vf-btn-outline !px-2.5 !text-[13px]"
         >
-          Ubah ke simulasi biaya
+          Simulasi biaya
         </Link>
       </div>
     </article>
@@ -463,21 +463,15 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
           key="form"
           className={arah === "maju" ? "vf-step-forward" : "vf-step-back"}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => pindah("pilih")}
-              className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-600 underline-offset-4 hover:text-ink hover:underline"
-            >
-              ← Pilih model
-            </button>
-            <h2 className="w-full text-center text-2xl font-bold tracking-tight text-ink sm:w-auto sm:text-3xl">
-              Rekomendasi Mobil
-            </h2>
-            <span className="hidden w-24 sm:block" aria-hidden="true" />
-          </div>
+          <button
+            type="button"
+            onClick={() => pindah("pilih")}
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-600 underline-offset-4 hover:text-ink hover:underline"
+          >
+            ← Kembali
+          </button>
 
-          <section id="form-rekomendasi" className="vf-card mt-4 p-5">
+          <section id="form-rekomendasi" className="vf-card mt-3 p-5">
             <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
               <div className="sm:col-span-2">
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -624,13 +618,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
             <h2 className="w-full text-center text-2xl font-bold tracking-tight text-ink sm:w-auto sm:text-3xl">
               Hasil Rekomendasi
             </h2>
-            <button
-              type="button"
-              onClick={() => pindah("pilih")}
-              className="inline-flex min-h-[44px] items-center text-sm font-medium text-zinc-600 underline-offset-4 hover:text-ink hover:underline"
-            >
-              Pilih model lain
-            </button>
+            <span className="hidden w-32 sm:block" aria-hidden="true" />
           </div>
 
           <div aria-live="polite" className="mt-4 space-y-4">

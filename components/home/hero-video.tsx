@@ -73,7 +73,7 @@ export function HeroVideo() {
       {/* Video latar native: tanpa kontrol, tanpa suara, tanpa UI player */}
       <video
         ref={videoRef}
-        src="/videos/hero-vinfast.mp4"
+        src="/videos/hero-vinfast-720.mp4"
         poster="/images/vinfast/hero-vf5-1920.webp"
         autoPlay
         muted

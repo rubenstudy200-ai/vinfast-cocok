@@ -131,9 +131,11 @@ function Chevron({ arah }: { arah: "kiri" | "kanan" }) {
 function RecommendationCard({
   item,
   input,
+  utama = false,
 }: {
   item: RecommendationResultItem;
   input: RecommendationResponse["input"];
+  utama?: boolean;
 }) {
   const { model, perhitungan } = item;
   const harga = model.harga_otr !== null ? formatRupiah(model.harga_otr) : "Harga belum tersedia";
@@ -147,7 +149,13 @@ function RecommendationCard({
       : "data belum tersedia";
 
   return (
-    <article className="relative flex h-full flex-col rounded-2xl border border-zinc-200 bg-white px-5 pb-5 pt-28 shadow-sm">
+    <article
+      className={`relative flex h-full flex-col rounded-2xl bg-white px-5 pb-5 pt-28 ${
+        utama
+          ? "border-2 border-[#1d4ed8] shadow-[0_0_0_4px_rgba(29,78,216,0.15),0_0_28px_rgba(29,78,216,0.45)]"
+          : "border border-zinc-200 shadow-sm"
+      }`}
+    >
       <div className="pointer-events-none absolute -top-9 left-1/2 flex h-36 w-[86%] -translate-x-1/2 items-center justify-center">
         <ModelImage
           src={modelImageSrc(model)}
@@ -665,8 +673,13 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                         : "mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
                   }
                 >
-                  {result.items.map((item) => (
-                    <RecommendationCard key={item.model.id} item={item} input={result.input} />
+                  {result.items.map((item, index) => (
+                    <RecommendationCard
+                      key={item.model.id}
+                      item={item}
+                      input={result.input}
+                      utama={index === 0}
+                    />
                   ))}
                 </div>
 

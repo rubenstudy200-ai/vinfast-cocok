@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ModelImage } from "@/components/media/model-image";
 import { CHAT_OPEN_EVENT } from "@/lib/chat-event";
-import { DAYA_RUMAH_VA_OPTIONS } from "@/lib/scoring/constants";
+import {
+  DAYA_RUMAH_VA_OPTIONS,
+  FLAG_KURSI_KURANG_1,
+  FLAG_PERLU_CHARGING,
+} from "@/lib/scoring/constants";
 import { modelImageSrc } from "@/lib/utils/images";
 import type {
   RecommendationResponse,
@@ -49,13 +53,65 @@ function namaPendek(model: { nama: string; varian: string | null }): string {
   return model.varian ? `${dasar} ${model.varian}` : dasar;
 }
 
-/** Pecah penjelasan menjadi maksimal 3 poin alasan (presentasi UI). */
+/** Pecah penjelasan LLM menjadi maksimal 3 poin kuat (baris bullet atau kalimat). */
 function pecahAlasan(alasan: string): string[] {
-  const parts = alasan
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
+  const bersihkan = (s: string) =>
+    s
+      .replace(/^[\s\-*•]+/, "")
+      .replace(/^\d+[.)]\s*/, "")
+      .trim();
+  const baris = alasan
+    .split(/\r?\n/)
+    .map(bersihkan)
     .filter(Boolean);
-  return (parts.length > 0 ? parts : [alasan]).slice(0, 3);
+  if (baris.length > 1) return baris.slice(0, 3);
+
+  const kalimat = alasan
+    .split(/(?<=[.!?])\s+/)
+    .map(bersihkan)
+    .filter(Boolean);
+  return (kalimat.length > 0 ? kalimat : [bersihkan(alasan)]).filter(Boolean).slice(0, 3);
+}
+
+/** Poin kuat ringkas dari data perhitungan (fallback template, tanpa kalimat bertele-tele). */
+function poinDariFaktor(
+  item: RecommendationResultItem,
+  input: RecommendationResponse["input"],
+): string[] {
+  const { model, flags, perhitungan } = item;
+  const poin: string[] = [];
+
+  if (model.jarak_tempuh_km === null) {
+    poin.push("Data jarak tempuh belum tersedia.");
+  } else if (flags.includes(FLAG_PERLU_CHARGING)) {
+    poin.push(
+      `Jarak tempuh ${model.jarak_tempuh_km} km NEDC belum cukup untuk ${input.jarak_harian_km} km/hari.`,
+    );
+  } else {
+    poin.push(
+      `Jarak tempuh ${model.jarak_tempuh_km} km NEDC cukup untuk ${input.jarak_harian_km} km/hari.`,
+    );
+  }
+
+  if (model.kursi === null) {
+    poin.push("Data jumlah kursi belum tersedia.");
+  } else if (model.kursi >= input.penumpang) {
+    poin.push(`${model.kursi} kursi sesuai untuk ${input.penumpang} penumpang.`);
+  } else if (flags.includes(FLAG_KURSI_KURANG_1)) {
+    poin.push(`${model.kursi} kursi kurang 1 dari ${input.penumpang} penumpang.`);
+  } else {
+    poin.push(`${model.kursi} kursi tidak cukup untuk ${input.penumpang} penumpang.`);
+  }
+
+  if (perhitungan.jam_isi !== null && perhitungan.daya_efektif_kw !== null) {
+    poin.push(
+      `Estimasi pengisian di rumah ±${formatDesimal(perhitungan.jam_isi)} jam dengan daya efektif ${formatDesimal(perhitungan.daya_efektif_kw, 2)} kW.`,
+    );
+  } else {
+    poin.push("Data daya AC belum tersedia; skor daya dinilai netral.");
+  }
+
+  return poin.slice(0, 3);
 }
 
 function Chevron({ arah }: { arah: "kiri" | "kanan" }) {
@@ -72,10 +128,19 @@ function Chevron({ arah }: { arah: "kiri" | "kanan" }) {
   );
 }
 
-function RecommendationCard({ item }: { item: RecommendationResultItem }) {
+function RecommendationCard({
+  item,
+  input,
+}: {
+  item: RecommendationResultItem;
+  input: RecommendationResponse["input"];
+}) {
   const { model, perhitungan } = item;
   const harga = model.harga_otr !== null ? formatRupiah(model.harga_otr) : "Harga belum tersedia";
-  const alasan = pecahAlasan(item.alasan);
+  const alasan =
+    item.sumber_alasan === "llm" && item.alasan.trim()
+      ? pecahAlasan(item.alasan)
+      : poinDariFaktor(item, input);
   const estimasiIsi =
     perhitungan.jam_isi !== null
       ? `± ${formatDesimal(perhitungan.jam_isi)} jam`
@@ -628,7 +693,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                   }
                 >
                   {result.items.map((item) => (
-                    <RecommendationCard key={item.model.id} item={item} />
+                    <RecommendationCard key={item.model.id} item={item} input={result.input} />
                   ))}
                 </div>
 

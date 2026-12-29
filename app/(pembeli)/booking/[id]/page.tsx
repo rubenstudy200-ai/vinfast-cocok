@@ -273,7 +273,7 @@ function BookingNotFound() {
       </p>
       <Link
         href="/booking"
-        className="inline-block rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+        className="vf-btn vf-btn-primary"
       >
         Kembali ke halaman booking
       </Link>

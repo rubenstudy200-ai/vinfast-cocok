@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import {
   NotificationsClient,
   type NotificationItem,
@@ -10,6 +11,10 @@ export const metadata: Metadata = { title: "Notifikasi — VinFast Cocok" };
 
 export default async function NotifikasiPage() {
   const current = await requireRole(["pembeli", "sales"]);
+  if (current.profile.role === "pembeli") {
+    redirect("/#notifikasi");
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("notifications")
@@ -18,27 +23,24 @@ export default async function NotifikasiPage() {
     .order("created_at", { ascending: false })
     .limit(50);
 
-  const initialItems = (data ?? []) as NotificationItem[];
+  const initialItems = (data ?? []) as unknown as NotificationItem[];
 
   return (
     <section className="mx-auto max-w-3xl space-y-5">
       <div>
-        <p className="vf-eyebrow text-emerald-700 dark:text-emerald-400">
-          Halaman bersama
-        </p>
-        <h1 className="mt-3 font-display text-3xl font-medium uppercase leading-[1.02] tracking-[-0.01em] text-ink dark:text-zinc-100 sm:text-4xl">
+        <h1 className="font-display text-3xl font-medium uppercase leading-[1.02] tracking-[-0.01em] text-ink sm:text-4xl">
           Notifikasi
         </h1>
-        <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          Pemberitahuan perubahan status booking, booking baru untuk sales, dan permintaan dihubungi
-          sales. Halaman ini menyegarkan diri otomatis setiap 30 detik.
+        <p className="mt-2 text-sm leading-6 text-zinc-600">
+          Pemberitahuan booking baru dan permintaan dihubungi sales. Halaman ini menyegarkan
+          diri otomatis setiap 30 detik.
         </p>
       </div>
 
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           Gagal memuat notifikasi. Coba muat ulang halaman beberapa saat lagi.
         </p>

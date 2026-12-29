@@ -39,8 +39,7 @@ export function AuthShell({
         </Link>
 
         <div className="max-w-xl">
-          <p className="vf-eyebrow text-emerald-300">Electric Showroom · Indonesia</p>
-          <h2 className="mt-5 font-display text-[clamp(2.4rem,4.2vw,3.9rem)] font-medium uppercase leading-[0.98] tracking-[-0.015em] text-white">
+          <h2 className="font-display text-[clamp(2.4rem,4.2vw,3.9rem)] font-medium uppercase leading-[0.98] tracking-[-0.015em] text-white">
             Masa depan mobilitas listrik dimulai dari pertimbangan yang jernih.
           </h2>
           <ul className="mt-7 space-y-2.5 border-t border-white/20 pt-6 text-sm leading-6 text-zinc-200">
@@ -70,10 +69,7 @@ export function AuthShell({
         </Link>
 
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center py-8">
-          <p className="vf-eyebrow text-emerald-700 dark:text-emerald-400">
-            Akses akun
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-medium uppercase leading-[0.98] tracking-[-0.01em] sm:text-5xl">
+          <h1 className="font-display text-4xl font-medium uppercase leading-[0.98] tracking-[-0.01em] sm:text-5xl">
             {title}
           </h1>
           <p className="mt-3 mb-6 max-w-lg text-sm leading-6 text-zinc-600 dark:text-zinc-400">

@@ -137,7 +137,7 @@ function UserRow({
         <button
           type="submit"
           disabled={saving || !berubah}
-          className="rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
         >
           {saving ? "Menyimpan…" : "Simpan"}
         </button>

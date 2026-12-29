@@ -1,41 +1,106 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
+import {
+  BookingClient,
+  type BookingDealerOption,
+  type BookingModelOption,
+} from "@/components/booking/booking-client";
+import {
+  ChatClient,
+  type ChatMessageItem,
+  type ChatSessionSummary,
+  type DealerOption,
+} from "@/components/chat/chat-client";
+import {
+  NotificationsClient,
+  type NotificationItem,
+} from "@/components/notifications/notifications-client";
+import { ProfileForm } from "@/components/profile/profile-form";
+import { RecommendationClient } from "@/components/recommendation/recommendation-client";
+import {
+  CostSimulationClient,
+  type SimulationModelOption,
+} from "@/components/simulation/cost-simulation-client";
 import { requireRole } from "@/lib/auth/server";
 import {
   STATUS_BADGE_CLASS,
   STATUS_LABEL,
   isBookingStatus,
 } from "@/lib/booking/status";
-import { todayWib } from "@/lib/booking/time";
 import { createClient } from "@/lib/supabase/server";
 import { formatJamSlot, formatTanggalPanjang } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "Dashboard — VinFast Cocok" };
 
-type MenuItem = {
-  nomor: string;
-  href: string;
-  judul: string;
-  deskripsi: string;
-  meta: string;
-  utama?: boolean;
+type RawChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  isi: string;
+  sumber: unknown;
+  kategori_jawaban: string | null;
+  latency_ms: number | null;
+  created_at: string;
 };
 
-function ArrowRight({ className = "h-4 w-4" }: { className?: string }) {
+function normalizeMessages(rows: RawChatMessage[] | null | undefined): ChatMessageItem[] {
+  return (rows ?? []).map((m) => ({
+    id: m.id,
+    role: m.role,
+    isi: m.isi,
+    sumber: Array.isArray(m.sumber) ? (m.sumber as ChatMessageItem["sumber"]) : [],
+    kategori_jawaban: m.kategori_jawaban,
+    latency_ms: m.latency_ms,
+    created_at: m.created_at,
+  }));
+}
+
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className}>
-      <path d="M3 10h13M11 4.5 16.5 10 11 15.5" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
+    <section id={id} className="scroll-mt-36 border-t border-zinc-200 pt-8">
+      <h2 className="font-display text-3xl font-medium uppercase leading-none tracking-[0.01em] text-ink">
+        {title}
+      </h2>
+      <div className="mt-5">{children}</div>
+    </section>
   );
 }
 
-export default async function PembeliDashboardPage() {
+export default async function PembeliDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ model?: string }>;
+}) {
   const current = await requireRole(["pembeli"]);
+  const { model: modelParam } = await searchParams;
   const supabase = await createClient();
 
-  const [unreadRes, recCountRes, bookingsRes] = await Promise.all([
+  const [
+    notificationsRes,
+    unreadRes,
+    recCountRes,
+    chatSessionsRes,
+    dealersRes,
+    docsRes,
+    modelsRes,
+    bookingsRes,
+  ] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select("id, tipe, judul, isi, link, dibaca, created_at")
+      .eq("user_id", current.userId)
+      .order("created_at", { ascending: false })
+      .limit(50),
     supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
@@ -46,290 +111,268 @@ export default async function PembeliDashboardPage() {
       .select("id", { count: "exact", head: true })
       .eq("user_id", current.userId),
     supabase
+      .from("chat_sessions")
+      .select("id, judul, consent_followup, created_at, updated_at")
+      .order("updated_at", { ascending: false })
+      .limit(30),
+    supabase
+      .from("dealers")
+      .select("id, nama, kota, jam_buka, jam_tutup")
+      .eq("aktif", true)
+      .order("nama"),
+    supabase
+      .from("documents")
+      .select("id", { count: "exact", head: true })
+      .eq("aktif", true),
+    supabase
+      .from("car_models")
+      .select(
+        "id, nama, varian, baterai_kwh, jarak_tempuh_km, standar_jarak, diambil_pada, sumber_url",
+      )
+      .eq("aktif", true)
+      .order("nama", { ascending: true })
+      .order("varian", { ascending: true }),
+    supabase
       .from("bookings")
-      .select("id, tanggal, slot, status, model_id, dealer_id")
+      .select("id, model_id, dealer_id, tanggal, slot, status, created_at")
       .eq("user_id", current.userId)
-      .in("status", ["diajukan", "dikonfirmasi"])
-      .order("tanggal", { ascending: true })
-      .order("slot", { ascending: true }),
+      .order("tanggal", { ascending: false })
+      .order("slot", { ascending: false })
+      .limit(50),
   ]);
 
-  if (unreadRes.error) console.error("[dashboard] notifikasi:", unreadRes.error.message);
-  if (recCountRes.error) console.error("[dashboard] rekomendasi:", recCountRes.error.message);
-  if (bookingsRes.error) console.error("[dashboard] booking:", bookingsRes.error.message);
+  const sessions = (chatSessionsRes.data ?? []) as unknown as ChatSessionSummary[];
+  const initialSessionId = sessions[0]?.id ?? null;
+  let initialMessages: ChatMessageItem[] = [];
+  if (initialSessionId) {
+    const { data } = await supabase
+      .from("chat_messages")
+      .select("id, role, isi, sumber, kategori_jawaban, latency_ms, created_at")
+      .eq("session_id", initialSessionId)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true });
+    initialMessages = normalizeMessages(data as RawChatMessage[] | null);
+  }
 
-  const unread = unreadRes.count ?? 0;
-  const recCount = recCountRes.count ?? 0;
-  const activeBookings = (bookingsRes.data ?? []) as Array<{
+  const dealersRaw = (dealersRes.data ?? []) as unknown as Array<{
     id: string;
+    nama: string;
+    kota: string;
+    jam_buka: string;
+    jam_tutup: string;
+  }>;
+  const chatDealers: DealerOption[] = dealersRaw.map((d) => ({
+    id: d.id,
+    nama: d.nama,
+    kota: d.kota,
+  }));
+  const bookingDealers: BookingDealerOption[] = dealersRaw.map((d) => ({
+    id: d.id,
+    nama: d.nama,
+    kota: d.kota,
+    jam_buka: String(d.jam_buka),
+    jam_tutup: String(d.jam_tutup),
+  }));
+
+  const modelsRaw = (modelsRes.data ?? []) as unknown as Array<{
+    id: string;
+    nama: string;
+    varian: string | null;
+    baterai_kwh: number | string;
+    jarak_tempuh_km: number | string;
+    standar_jarak: string;
+    diambil_pada: string | null;
+    sumber_url: string | null;
+  }>;
+  const bookingModels: BookingModelOption[] = modelsRaw.map((m) => ({
+    id: m.id,
+    nama: m.nama,
+    varian: m.varian ?? null,
+  }));
+  const simulationModels: SimulationModelOption[] = modelsRaw.map((m) => ({
+    id: m.id,
+    nama: m.nama,
+    varian: m.varian ?? null,
+    baterai_kwh: Number(m.baterai_kwh),
+    jarak_tempuh_km: Number(m.jarak_tempuh_km),
+    standar_jarak: m.standar_jarak ?? "NEDC",
+    diambil_pada: m.diambil_pada ?? null,
+    sumber_url: m.sumber_url ?? null,
+  }));
+
+  const bookings = (bookingsRes.data ?? []) as unknown as Array<{
+    id: string;
+    model_id: string;
+    dealer_id: string;
     tanggal: string;
     slot: string;
     status: string;
-    model_id: string;
-    dealer_id: string;
+    created_at: string;
   }>;
-  const today = todayWib();
-  const bookingBerikutnya =
-    activeBookings.find((b) => b.tanggal >= today) ?? activeBookings[0] ?? null;
+  const modelIds = [...new Set(bookings.map((b) => b.model_id))];
+  const dealerIds = [...new Set(bookings.map((b) => b.dealer_id))];
+  const [bookingModelsRes, bookingDealersRes] = await Promise.all([
+    modelIds.length
+      ? supabase.from("car_models").select("id, nama, varian").in("id", modelIds)
+      : Promise.resolve({ data: [] }),
+    dealerIds.length
+      ? supabase.from("dealers").select("id, nama, kota").in("id", dealerIds)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const modelMap = new Map(
+    ((bookingModelsRes.data ?? []) as unknown as Array<{
+      id: string;
+      nama: string;
+      varian: string | null;
+    }>).map((m) => [m.id, m.varian ? `${m.nama} ${m.varian}` : m.nama]),
+  );
+  const dealerMap = new Map(
+    ((bookingDealersRes.data ?? []) as unknown as Array<{
+      id: string;
+      nama: string;
+      kota: string;
+    }>).map((d) => [d.id, `${d.nama} · ${d.kota}`]),
+  );
 
-  let bookingModel = "Model VinFast";
-  let bookingDealer = "Dealer";
-  if (bookingBerikutnya) {
-    const [modelRes, dealerRes] = await Promise.all([
-      supabase
-        .from("car_models")
-        .select("nama, varian")
-        .eq("id", bookingBerikutnya.model_id)
-        .maybeSingle(),
-      supabase
-        .from("dealers")
-        .select("nama, kota")
-        .eq("id", bookingBerikutnya.dealer_id)
-        .maybeSingle(),
-    ]);
-    if (modelRes.data) {
-      const m = modelRes.data as { nama: string; varian: string | null };
-      bookingModel = m.varian ? `${m.nama} ${m.varian}` : m.nama;
-    }
-    if (dealerRes.data) {
-      const d = dealerRes.data as { nama: string; kota: string };
-      bookingDealer = `${d.nama} · ${d.kota}`;
-    }
-  }
+  const notifications = (notificationsRes.data ?? []) as unknown as NotificationItem[];
+  const unread = unreadRes.count ?? 0;
+  const recCount = recCountRes.count ?? 0;
+  const activeBooking = bookings.filter(
+    (b) => b.status === "diajukan" || b.status === "dikonfirmasi",
+  ).length;
+  const hasDocuments = (docsRes.count ?? 0) > 0;
 
-  const menu: MenuItem[] = [
-    {
-      nomor: "01",
-      href: "/rekomendasi",
-      judul: "Rekomendasi Model",
-      deskripsi:
-        "Hitung maksimal tiga model paling cocok dari budget, jarak harian, penumpang, dan daya listrik rumah.",
-      meta: recCount > 0 ? `${recCount} perhitungan tersimpan` : "Skor aturan + penjelasan AI",
-      utama: true,
-    },
-    {
-      nomor: "02",
-      href: "/chat",
-      judul: "Chatbot RAG",
-      deskripsi:
-        "Tanya harga, jarak tempuh, charging, atau garansi. Jawaban hanya dari dokumen resmi dengan sitasi.",
-      meta: "Sumber [S1]–[S5]",
-    },
-    {
-      nomor: "03",
-      href: "/simulasi-biaya",
-      judul: "Simulasi Biaya",
-      deskripsi:
-        "Bandingkan perkiraan biaya energi dan servis EV dengan mobil bensin memakai asumsi yang bisa diubah.",
-      meta: "EV vs bensin · 5 tahun",
-    },
-    {
-      nomor: "04",
-      href: "/booking",
-      judul: "Booking Test Drive",
-      deskripsi:
-        "Pilih dealer, tanggal, dan slot sesuai jam operasional. Status dan riwayat tercatat rapi.",
-      meta:
-        activeBookings.length > 0
-          ? `${activeBookings.length} booking aktif`
-          : "Ajukan jadwal test drive",
-    },
-    {
-      nomor: "05",
-      href: "/notifikasi",
-      judul: "Notifikasi",
-      deskripsi:
-        "Pembaruan status booking dan pesan terkait dealer tampil di sini secara otomatis.",
-      meta: unread > 0 ? `${unread} belum dibaca` : "Semua sudah dibaca",
-    },
-    {
-      nomor: "06",
-      href: "/profil",
-      judul: "Profil",
-      deskripsi: "Perbarui nama dan nomor telepon yang tercatat pada akun calon pembeli Anda.",
-      meta: "Data akun",
-    },
-  ];
+  if (notificationsRes.error) console.error("[dashboard] notifikasi:", notificationsRes.error.message);
+  if (chatSessionsRes.error) console.error("[dashboard] chat:", chatSessionsRes.error.message);
+  if (modelsRes.error) console.error("[dashboard] model:", modelsRes.error.message);
+  if (bookingsRes.error) console.error("[dashboard] booking:", bookingsRes.error.message);
 
   return (
     <>
       <VisitTracker />
       <AppShell role="pembeli" profile={current.profile}>
-        <div className="mx-auto max-w-5xl space-y-8">
-          {/* Salam + aksi utama */}
-          <section className="border-b border-zinc-200 pb-8">
-            <p className="vf-eyebrow text-emerald-700">Dashboard pembeli</p>
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-5">
-              <div>
-                <h1 className="font-display text-4xl font-medium uppercase leading-[0.98] tracking-[-0.01em] text-ink sm:text-5xl">
-                  Halo, {current.profile.nama}.
-                </h1>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-zinc-600">
-                  Semua yang Anda butuhkan untuk memilih VinFast dan menjadwalkan test drive ada
-                  di satu halaman ini.
+        <div className="mx-auto max-w-6xl space-y-12 pb-10">
+          <header>
+            <h1 className="font-display text-4xl font-medium uppercase leading-[0.98] tracking-[-0.01em] text-ink sm:text-5xl">
+              Halo, {current.profile.nama}.
+            </h1>
+            <div className="mt-6 grid grid-cols-3 border-y border-zinc-200">
+              <div className="py-4 pr-4">
+                <p className="text-2xl font-medium leading-none tabular-nums text-ink sm:text-3xl">
+                  {unread}
                 </p>
+                <p className="mt-1.5 text-xs text-zinc-500">Notifikasi belum dibaca</p>
               </div>
-              <Link href="/rekomendasi" className="vf-btn vf-btn-primary shrink-0">
-                Mulai rekomendasi <ArrowRight />
-              </Link>
+              <div className="border-l border-zinc-200 px-4 py-4">
+                <p className="text-2xl font-medium leading-none tabular-nums text-ink sm:text-3xl">
+                  {activeBooking}
+                </p>
+                <p className="mt-1.5 text-xs text-zinc-500">Booking aktif</p>
+              </div>
+              <div className="border-l border-zinc-200 px-4 py-4">
+                <p className="text-2xl font-medium leading-none tabular-nums text-ink sm:text-3xl">
+                  {recCount}
+                </p>
+                <p className="mt-1.5 text-xs text-zinc-500">Rekomendasi tersimpan</p>
+              </div>
             </div>
-          </section>
+          </header>
 
-          {/* Ringkasan singkat */}
-          <section
-            aria-label="Ringkasan aktivitas"
-            className="grid gap-px border border-zinc-200 bg-zinc-200 sm:grid-cols-3"
-          >
-            <div className="bg-paper px-4 py-4">
-              <p className="font-display text-3xl font-medium leading-none tabular-nums text-ink">
-                {unread}
-              </p>
-              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Notifikasi belum dibaca
-              </p>
-            </div>
-            <div className="bg-paper px-4 py-4">
-              <p className="font-display text-3xl font-medium leading-none tabular-nums text-ink">
-                {activeBookings.length}
-              </p>
-              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Booking test drive aktif
-              </p>
-            </div>
-            <div className="bg-paper px-4 py-4">
-              <p className="font-display text-3xl font-medium leading-none tabular-nums text-ink">
-                {recCount}
-              </p>
-              <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Perhitungan rekomendasi
-              </p>
-            </div>
-          </section>
+          <Section id="rekomendasi" title="Rekomendasi">
+            <RecommendationClient />
+          </Section>
 
-          {/* Menu utama */}
-          <section aria-labelledby="menu-utama-heading">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-              <h2
-                id="menu-utama-heading"
-                className="font-display text-2xl font-medium uppercase leading-none tracking-[0.02em] text-ink"
+          <Section id="chat" title="Chatbot">
+            {!hasDocuments ? (
+              <p
+                role="status"
+                className="mb-4 rounded-sm border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-6 text-zinc-700"
               >
-                Menu utama
-              </h2>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-                Pilih layanan
-              </span>
+                Dokumen resmi untuk RAG belum tersedia di database. Chatbot akan menjawab
+                &ldquo;belum menemukan informasi&rdquo; sampai dokumen resmi ditambahkan dan
+                diindeks.
+              </p>
+            ) : null}
+            <ChatClient
+              initialSessions={sessions}
+              initialSessionId={initialSessionId}
+              initialMessages={initialMessages}
+              dealers={chatDealers}
+            />
+          </Section>
+
+          <Section id="simulasi-biaya" title="Simulasi Biaya">
+            <CostSimulationClient models={simulationModels} />
+          </Section>
+
+          <Section id="booking" title="Booking">
+            <BookingClient
+              models={bookingModels}
+              dealers={bookingDealers}
+              initialModelId={modelParam}
+            />
+
+            <div className="mt-8 border-t border-zinc-200 pt-6">
+              <h3 className="font-display text-2xl font-medium uppercase leading-none tracking-[0.01em] text-ink">
+                Booking saya
+              </h3>
+              {bookings.length === 0 ? (
+                <p className="mt-4 border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500">
+                  Belum ada booking test drive.
+                </p>
+              ) : (
+                <ul className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
+                  {bookings.map((b) => {
+                    const status = isBookingStatus(b.status) ? b.status : "diajukan";
+                    return (
+                      <li
+                        key={b.id}
+                        className="flex flex-wrap items-start justify-between gap-3 py-4"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium text-ink">
+                            {modelMap.get(b.model_id) ?? "Model tidak tersedia"}
+                          </p>
+                          <p className="mt-0.5 text-sm text-zinc-500">
+                            {dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia"}
+                          </p>
+                          <p className="mt-1 text-sm tabular-nums text-zinc-700">
+                            {formatTanggalPanjang(b.tanggal)} · {formatJamSlot(b.slot)} WIB
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-4">
+                          <span
+                            className={`rounded-sm px-2.5 py-1 text-xs font-semibold ${STATUS_BADGE_CLASS[status]}`}
+                          >
+                            {STATUS_LABEL[status]}
+                          </span>
+                          <Link
+                            href={`/booking/${b.id}`}
+                            className="text-sm font-medium text-ink underline underline-offset-4 hover:text-emerald-700"
+                          >
+                            Detail
+                          </Link>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
+          </Section>
 
-            <ul className="mt-4 grid gap-px border border-zinc-200 bg-zinc-200 sm:grid-cols-2 lg:grid-cols-3">
-              {menu.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={
-                      item.utama
-                        ? "group flex h-full min-h-[210px] flex-col justify-between bg-ink p-5 text-white transition-colors duration-200 hover:bg-[#151a17] active:scale-[0.995]"
-                        : "group flex h-full min-h-[210px] flex-col justify-between bg-white p-5 text-ink transition-colors duration-200 hover:bg-ink hover:text-white active:scale-[0.995]"
-                    }
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span
-                          className={
-                            item.utama
-                              ? "font-display text-xs font-semibold tracking-[0.18em] text-emerald-300"
-                              : "font-display text-xs font-semibold tracking-[0.18em] text-emerald-700 group-hover:text-emerald-300"
-                          }
-                        >
-                          {item.nomor}
-                        </span>
-                        <span
-                          className={
-                            item.utama
-                              ? "h-px flex-1 bg-white/15"
-                              : "h-px flex-1 bg-zinc-200 group-hover:bg-white/15"
-                          }
-                        />
-                      </div>
-                      <h3 className="mt-5 font-display text-2xl font-medium uppercase leading-none tracking-[0.01em]">
-                        {item.judul}
-                      </h3>
-                      <p
-                        className={
-                          item.utama
-                            ? "mt-3 text-sm leading-6 text-zinc-300"
-                            : "mt-3 text-sm leading-6 text-zinc-600 group-hover:text-zinc-300"
-                        }
-                      >
-                        {item.deskripsi}
-                      </p>
-                    </div>
-                    <div
-                      className={
-                        item.utama
-                          ? "mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-3.5"
-                          : "mt-5 flex items-center justify-between gap-3 border-t border-zinc-200 pt-3.5 group-hover:border-white/15"
-                      }
-                    >
-                      <span
-                        className={
-                          item.utama
-                            ? "text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400"
-                            : "text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500 group-hover:text-zinc-400"
-                        }
-                      >
-                        {item.meta}
-                      </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Section id="notifikasi" title="Notifikasi">
+            <NotificationsClient initialItems={notifications} />
+          </Section>
 
-          {/* Agenda terdekat (jika ada booking aktif) */}
-          {bookingBerikutnya ? (
-            <section
-              aria-labelledby="agenda-heading"
-              className="border border-zinc-200 bg-white p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="vf-eyebrow text-emerald-700">Agenda terdekat</p>
-                  <h2
-                    id="agenda-heading"
-                    className="mt-2 font-display text-2xl font-medium uppercase leading-none tracking-[0.01em] text-ink"
-                  >
-                    Test drive {bookingModel}
-                  </h2>
-                  <p className="mt-2 text-sm text-zinc-600">
-                    {formatTanggalPanjang(bookingBerikutnya.tanggal)} · pukul{" "}
-                    {formatJamSlot(bookingBerikutnya.slot)} WIB
-                  </p>
-                  <p className="mt-1 text-xs text-zinc-500">{bookingDealer}</p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-3">
-                  <span
-                    className={`rounded-sm px-2.5 py-1 text-xs font-semibold ${
-                      isBookingStatus(bookingBerikutnya.status)
-                        ? STATUS_BADGE_CLASS[bookingBerikutnya.status]
-                        : STATUS_BADGE_CLASS.diajukan
-                    }`}
-                  >
-                    {isBookingStatus(bookingBerikutnya.status)
-                      ? STATUS_LABEL[bookingBerikutnya.status]
-                      : bookingBerikutnya.status}
-                  </span>
-                  <Link
-                    href={`/booking/${bookingBerikutnya.id}`}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700 transition-colors hover:text-emerald-900"
-                  >
-                    Lihat detail <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
+          <Section id="profil" title="Profil">
+            <div className="max-w-xl border border-zinc-200 bg-white p-5">
+              <p className="text-sm text-zinc-600">{current.profile.email}</p>
+              <div className="mt-4">
+                <ProfileForm nama={current.profile.nama} telepon={current.profile.telepon} />
               </div>
-            </section>
-          ) : null}
+            </div>
+          </Section>
         </div>
       </AppShell>
     </>

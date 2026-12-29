@@ -131,7 +131,7 @@ export function SalesBookingList({ rows }: { rows: SalesBookingRow[] }) {
                       className={
                         aksi === "batal"
                           ? "rounded-lg border border-red-300 px-3 py-1.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950"
-                          : "rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+                          : "vf-btn vf-btn-primary !min-h-8 !px-3 !py-1.5 disabled:cursor-not-allowed"
                       }
                     >
                       {busy && loadingAksi === aksi ? "Memproses…" : AKSI_LABEL[aksi]}

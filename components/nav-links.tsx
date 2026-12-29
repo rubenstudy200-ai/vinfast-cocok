@@ -13,13 +13,12 @@ export type NavItem = {
 
 export const NAV_ITEMS: Record<AppRole, readonly NavItem[]> = {
   pembeli: [
-    { href: "/", label: "Dashboard" },
-    { href: "/rekomendasi", label: "Rekomendasi" },
-    { href: "/chat", label: "Chatbot" },
-    { href: "/simulasi-biaya", label: "Simulasi Biaya" },
-    { href: "/booking", label: "Booking" },
-    { href: "/notifikasi", label: "Notifikasi" },
-    { href: "/profil", label: "Profil" },
+    { href: "/#rekomendasi", label: "Rekomendasi" },
+    { href: "/#chat", label: "Chatbot" },
+    { href: "/#simulasi-biaya", label: "Simulasi Biaya" },
+    { href: "/#booking", label: "Booking" },
+    { href: "/#notifikasi", label: "Notifikasi" },
+    { href: "/#profil", label: "Profil" },
   ],
   sales: [
     { href: "/sales/prospek", label: "Prospek" },
@@ -36,6 +35,8 @@ export const NAV_ITEMS: Record<AppRole, readonly NavItem[]> = {
 };
 
 function isActive(pathname: string, href: string): boolean {
+  // Tautan anchor (dashboard satu halaman) tidak diberi status aktif per section.
+  if (href.includes("#")) return false;
   if (pathname === href) return true;
   // /admin tidak boleh aktif untuk /admin/models (hanya prefix untuk item non-root)
   return href !== "/admin" && pathname.startsWith(`${href}/`);

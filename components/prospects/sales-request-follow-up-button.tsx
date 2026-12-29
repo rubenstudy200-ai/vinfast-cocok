@@ -41,7 +41,7 @@ export function SalesRequestFollowUpButton({
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="vf-btn vf-btn-primary !min-h-8 !px-3 !py-1.5 disabled:cursor-not-allowed"
       >
         {loading ? "Memproses…" : "Tandai ditindaklanjuti"}
       </button>

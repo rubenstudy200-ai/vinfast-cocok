@@ -94,7 +94,7 @@ function kategoriLabel(kategori: string | null): { text: string; className: stri
 const bubbleAssistant =
   "rounded-2xl rounded-tl-sm border border-zinc-200 bg-white px-4 py-3 text-sm leading-6 text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
 const bubbleUser =
-  "ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-emerald-700 px-4 py-3 text-sm leading-6 whitespace-pre-wrap text-white";
+  "ml-auto max-w-[90%] rounded-sm bg-ink px-4 py-3 text-sm leading-6 whitespace-pre-wrap text-white";
 
 export function ChatClient({
   initialSessions,
@@ -310,7 +310,7 @@ export function ChatClient({
           type="button"
           onClick={startNewConversation}
           disabled={busy}
-          className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="vf-btn vf-btn-primary w-full disabled:cursor-not-allowed"
         >
           + Percakapan baru
         </button>
@@ -461,7 +461,7 @@ export function ChatClient({
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link
                       href="/booking"
-                      className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-800"
+                      className="vf-btn vf-btn-primary !min-h-7 !px-2.5 !py-1 !text-xs"
                     >
                       Booking test drive
                     </Link>
@@ -540,7 +540,7 @@ export function ChatClient({
             <button
               type="submit"
               disabled={sending || input.trim() === ""}
-              className="shrink-0 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="vf-btn vf-btn-primary shrink-0 disabled:cursor-not-allowed"
             >
               {sending ? "Mengirim…" : "Kirim"}
             </button>
@@ -647,7 +647,7 @@ export function ChatClient({
                 <button
                   type="submit"
                   disabled={salesSubmitting || dealers.length === 0}
-                  className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
                 >
                   {salesSubmitting ? "Mengirim…" : "Kirim permintaan"}
                 </button>

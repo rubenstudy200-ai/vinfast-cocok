@@ -41,5 +41,6 @@ export async function simpanProfilAction(
   }
 
   revalidatePath("/profil");
+  revalidatePath("/");
   return { success: "Profil berhasil disimpan." };
 }

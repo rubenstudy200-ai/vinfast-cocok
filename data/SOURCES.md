@@ -47,6 +47,21 @@ Semua harga (`harga_otr` dan `harga_tanpa_baterai`) berasal dari **S-01**. Semua
 
 Semua `gambar_url` sudah dicek dengan permintaan HTTP HEAD dan mengembalikan status 200.
 
+## Pembaruan data daya AC & kursi (30 Desember 2026)
+
+Field `daya_ac_kw` dan `kursi` yang sebelumnya `null` dilengkapi dari sumber resmi/terpercaya:
+
+| Model | Field | Nilai | Sumber |
+|---|---|---|---|
+| VF 3 | `daya_ac_kw` | 3 kW | Brosur resmi VF 3 (portable charger 3 kW) |
+| VF 5 Eco | `daya_ac_kw` | 7,4 kW | Artikel dealer resmi/Astra Otoshop; halaman resmi Indonesia belum mencantumkan |
+| VF 7 Eco, VF 7 Plus | `daya_ac_kw` | 7,2 kW | Halaman resmi VinFast Vietnam `vinfastauto.com/vn_vi/dat-coc-xe-dien-vf7` |
+| VF 7 Eco, VF 7 Plus | `kursi` | 5 | Halaman resmi VinFast Vietnam `vinfastauto.com/vn_vi/dat-coc-xe-dien-vf7` |
+| Limo Green | `daya_ac_kw` | 6,9 kW | Halaman/brosur resmi VinFast Vietnam |
+| VF MPV 7 | `daya_ac_kw` | 6,9 kW | Halaman resmi VinFast Vietnam `vinfastauto.com/vn_vi/dat-coc-xe-vf-mpv7` |
+
+Catatan: halaman resmi Indonesia (`vinfastauto.id`) tidak mencantumkan daya AC untuk sebagian model; sumber alternatif resmi Vietnam/dealer digunakan dan dicatat di `catatan_charging`.
+
 ## Field `null` dan alasannya
 
 | Field | Model | Alasan |

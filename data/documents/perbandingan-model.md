@@ -10,17 +10,17 @@ tanggal_ambil: 2026-12-29
 ## Tabel perbandingan semua model
 Disusun dari halaman resmi model dan daftar harga resmi VinFast Indonesia (diambil 29 Desember 2026). Harga adalah OTR indikatif Jakarta "mulai dari" dan dapat berubah.
 
-| Model | Harga dengan baterai | Harga tanpa baterai | Kursi | Baterai | Jarak tempuh (NEDC) | Charging DC 10%-70% |
-|---|---|---|---|---|---|---|
-| VF 3 | Rp230.130.000 | Rp156.000.000 | 4 | 18,6 kWh | 215 km | 36 menit |
-| VF 5 Eco | Rp323.170.000 | Rp232.000.000 | 5 | 29,6 kWh | 260 km | 32 menit (0%-70%) |
-| VF e34 | Rp411.860.000 | Rp299.000.000 | 5 | 41,9 kWh | 318 km | 27 menit |
-| VF 6 Eco | Rp404.200.000 | Rp351.750.000 | 5 | 59,6 kWh | 470 km | 25 menit |
-| VF 6 Plus | Rp461.600.000 | Rp413.700.000 | 5 | 59,6 kWh | 430 km | 25 menit |
-| VF 7 Eco | Rp519.000.000 | Rp464.000.000 | data belum tersedia | 59,6 kWh | 430 km | 25 menit |
-| VF 7 Plus | Rp645.000.000 | Rp580.000.000 | data belum tersedia | 70,8 kWh | 471 km | 28 menit |
-| Limo Green | Rp389.000.000 | Rp319.000.000 | 7 | 60,2 kWh | 450 km | 30 menit |
-| VF MPV 7 | Rp420.000.000 | Rp345.000.000 | 7 | 60,2 kWh | 450 km | 30 menit |
+| Model | Harga dengan baterai | Harga tanpa baterai | Kursi | Baterai | Jarak tempuh (NEDC) | Charging AC maks | Charging DC 10%-70% |
+|---|---|---|---|---|---|---|---|
+| VF 3 | Rp230.130.000 | Rp156.000.000 | 4 | 18,6 kWh | 215 km | 3 kW (portable charger) | 36 menit |
+| VF 5 Eco | Rp323.170.000 | Rp232.000.000 | 5 | 29,6 kWh | 260 km | 7,4 kW | 32 menit (0%-70%) |
+| VF e34 | Rp411.860.000 | Rp299.000.000 | 5 | 41,9 kWh | 318 km | 7,4 kW (home charger) | 27 menit |
+| VF 6 Eco | Rp404.200.000 | Rp351.750.000 | 5 | 59,6 kWh | 470 km | 11 kW | 25 menit |
+| VF 6 Plus | Rp461.600.000 | Rp413.700.000 | 5 | 59,6 kWh | 430 km | 11 kW | 25 menit |
+| VF 7 Eco | Rp519.000.000 | Rp464.000.000 | 5 | 59,6 kWh | 430 km | 7,2 kW | 25 menit |
+| VF 7 Plus | Rp645.000.000 | Rp580.000.000 | 5 | 70,8 kWh | 471 km | 7,2 kW | 28 menit |
+| Limo Green | Rp389.000.000 | Rp319.000.000 | 7 | 60,2 kWh | 450 km | 6,9 kW | 30 menit |
+| VF MPV 7 | Rp420.000.000 | Rp345.000.000 | 7 | 60,2 kWh | 450 km | 6,9 kW | 30 menit |
 
 ## Perbandingan VF 5 Eco dan VF 6 (Eco/Plus)
 - Harga OTR: VF 5 Eco Rp323.170.000; VF 6 Eco Rp404.200.000; VF 6 Plus Rp461.600.000.

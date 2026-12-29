@@ -7,7 +7,7 @@ import {
   validasiBiayaInput,
   type BiayaInput,
 } from "@/lib/simulation/cost";
-import { formatDesimal, formatRupiah, formatTanggalPanjang } from "@/lib/utils/format";
+import { formatRupiah } from "@/lib/utils/format";
 
 export type SimulationModelOption = {
   id: string;
@@ -111,34 +111,10 @@ export function CostSimulationClient({
               >
                 {models.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {namaLengkap(m)} — {formatDesimal(m.baterai_kwh, 2)} kWh ·{" "}
-                    {m.jarak_tempuh_km} km {m.standar_jarak}
+                    {namaLengkap(m)}
                   </option>
                 ))}
               </select>
-              {model ? (
-                <span className="mt-1 block text-[11px] leading-5 text-zinc-500">
-                  Spesifikasi baterai &amp; jarak tempuh {model.jarak_tempuh_km} km (
-                  {model.standar_jarak}) dari data resmi model
-                  {model.diambil_pada
-                    ? ` · diambil ${formatTanggalPanjang(model.diambil_pada)}`
-                    : ""}
-                  {model.sumber_url ? (
-                    <>
-                      {" · "}
-                      <a
-                        href={model.sumber_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline underline-offset-2"
-                      >
-                        sumber
-                      </a>
-                    </>
-                  ) : null}
-                  .
-                </span>
-              ) : null}
             </label>
 
             <label className="block">
@@ -164,10 +140,6 @@ export function CostSimulationClient({
                 asumsi
               </span>
             </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500">
-              Nilai default adalah asumsi awal, bukan tarif/harga resmi. Ubah sesuai kondisi Anda.
-              Faktor losses pengisian 10% (× 1,1) mengikuti rumus PRD.
-            </p>
 
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="block">
@@ -183,9 +155,6 @@ export function CostSimulationClient({
                   onChange={(e) => setTarifListrik(e.target.value)}
                   className={inputClass}
                 />
-                <span className="mt-1 block text-[11px] text-zinc-500">
-                  Default Rp1.444,70/kWh (asumsi tarif PLN)
-                </span>
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -200,9 +169,6 @@ export function CostSimulationClient({
                   onChange={(e) => setHargaBensin(e.target.value)}
                   className={inputClass}
                 />
-                <span className="mt-1 block text-[11px] text-zinc-500">
-                  Default Rp10.000/liter (asumsi)
-                </span>
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -217,9 +183,6 @@ export function CostSimulationClient({
                   onChange={(e) => setKonsumsiBensin(e.target.value)}
                   className={inputClass}
                 />
-                <span className="mt-1 block text-[11px] text-zinc-500">
-                  Default 8 L/100 km (asumsi)
-                </span>
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -234,9 +197,6 @@ export function CostSimulationClient({
                   onChange={(e) => setServisEv(e.target.value)}
                   className={inputClass}
                 />
-                <span className="mt-1 block text-[11px] text-zinc-500">
-                  Default Rp1.500.000/tahun (asumsi)
-                </span>
               </label>
               <label className="block sm:col-span-2">
                 <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -251,9 +211,6 @@ export function CostSimulationClient({
                   onChange={(e) => setServisBensin(e.target.value)}
                   className={inputClass}
                 />
-                <span className="mt-1 block text-[11px] text-zinc-500">
-                  Default Rp3.500.000/tahun (asumsi)
-                </span>
               </label>
             </div>
           </div>
@@ -372,28 +329,6 @@ export function CostSimulationClient({
                 </table>
               </div>
 
-              <dl className="mt-4 grid gap-2 rounded-xl bg-zinc-50 p-3 text-xs sm:grid-cols-2 dark:bg-zinc-950/60">
-                <div>
-                  <dt className="text-zinc-500">Konsumsi energi EV (estimasi)</dt>
-                  <dd className="font-medium text-zinc-800 dark:text-zinc-200">
-                    {formatDesimal(hasil.kwhPerKm, 3)} kWh/km
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-zinc-500">Energi listrik EV per bulan</dt>
-                  <dd className="font-medium text-zinc-800 dark:text-zinc-200">
-                    {formatRupiah(hasil.energiEvPerBulan)}
-                  </dd>
-                </div>
-                <div className="sm:col-span-2">
-                  <dt className="text-zinc-500">Rumus yang dipakai</dt>
-                  <dd className="mt-0.5 leading-5 text-zinc-600 dark:text-zinc-400">
-                    kWh/km = (baterai ÷ range) × 1,1 · Energi EV/bulan = km/hari × 30 × kWh/km ×
-                    tarif listrik · BBM/bulan = km/hari × 30 × (konsumsi ÷ 100) × harga bensin ·
-                    Servis/bulan = servis tahunan ÷ 12 · Total 5 tahun = total/bulan × 60.
-                  </dd>
-                </div>
-              </dl>
             </>
           )}
         </section>

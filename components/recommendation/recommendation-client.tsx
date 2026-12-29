@@ -153,7 +153,7 @@ function RecommendationCard({
     <article
       className={`relative flex h-full flex-col rounded-2xl bg-white px-5 pb-5 pt-28 ${
         utama
-          ? "border-2 border-[#1d4ed8] shadow-[0_0_0_4px_rgba(29,78,216,0.15),0_0_28px_rgba(29,78,216,0.45)]"
+          ? "vf-glow-eased border-2 border-[#1d4ed8]"
           : "border border-zinc-200 shadow-sm"
       }`}
     >

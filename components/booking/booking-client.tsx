@@ -277,9 +277,9 @@ export function BookingClient({
                     setSuccess(null);
                   }}
                   disabled={submitting}
-                  className={`group relative flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-white text-left shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 ${
+                  className={`group relative flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-xl border-2 bg-white text-left shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 ${
                     aktif
-                      ? "border-[#1d4ed8] ring-2 ring-[#1d4ed8]/25"
+                      ? "border-[#1d4ed8] shadow-none"
                       : "border-zinc-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"
                   }`}
                 >

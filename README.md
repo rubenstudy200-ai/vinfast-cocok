@@ -30,11 +30,11 @@ berlabel jelas, bukan gambar atau data karangan.
   dalam satu halaman — Rekomendasi, Booking, Simulasi Biaya, Notifikasi, dan Profil.
   Chatbot tampil sebagai **ikon mengambang di kanan bawah** yang membuka panel chat
   tanpa meninggalkan halaman. Tamu yang belum login diarahkan ke `/masuk`.
-- **Hero video di halaman pembeli**: layar penuh dengan video latar YouTube
-  `eIMoNFfwjO0` yang diputar tanpa suara, dipotong 13 detik pertama dan diulang
-  terus-menerus, headline “Temukan mobil VinFast yang cocok untuk mu”, tombol
-  **Dapatkan rekomendasi**, dan kontrol jeda/putar yang menghormati
-  `prefers-reduced-motion`.
+- **Hero video di halaman pembeli**: layar penuh dengan video latar native
+  `public/videos/hero-vinfast.mp4` (potongan video-only dari YouTube `eIMoNFfwjO0`)
+  yang diputar tanpa suara, dipotong 13 detik pertama dan diulang terus-menerus
+  tanpa kontrol/player yang terlihat; headline “Temukan mobil VinFast yang cocok
+  untuk mu” dan tombol **Dapatkan rekomendasi**.
 - **Section rekomendasi bertahap** di halaman pembeli: pilihan model (tab + panah + foto
   resmi + 3 statistik) → klik **Rekomendasi Mobil** → form 4 input → hasil maksimal
   3 kartu; semuanya berganti di section yang sama pada halaman utama.

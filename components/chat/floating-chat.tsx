@@ -80,9 +80,9 @@ export function FloatingChat({
           id="floating-chat-panel"
           role="dialog"
           aria-label="Chatbot VinFast"
-          className="vf-material fixed bottom-20 right-4 z-50 flex h-[min(640px,calc(100vh-6.5rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 shadow-xl"
+          className="fixed bottom-20 left-3 right-3 z-[70] flex h-[min(660px,calc(100dvh-6.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl sm:left-auto sm:right-4 sm:w-[420px]"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-ink">Tanya chatbot</p>
               <p className="text-xs text-zinc-500">Jawaban dari dokumen resmi dengan sitasi.</p>
@@ -109,7 +109,7 @@ export function FloatingChat({
             </p>
           ) : null}
 
-          <div className="min-h-0 flex-1 p-3">
+          <div className="min-h-0 flex-1 overflow-hidden p-2.5 sm:p-3">
             <ChatClient
               initialSessions={initialSessions}
               initialSessionId={initialSessionId}
@@ -126,7 +126,7 @@ export function FloatingChat({
         aria-label={open ? "Tutup chatbot" : "Buka chatbot"}
         aria-expanded={open}
         aria-controls="floating-chat-panel"
-        className="fixed bottom-4 right-4 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg transition-colors hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+        className="fixed bottom-4 right-4 z-[70] inline-flex h-14 w-14 items-center justify-center rounded-full bg-blue-700 text-white shadow-lg transition-colors hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
       >
         <ChatIcon open={open} />
       </button>

@@ -310,7 +310,7 @@ export function ChatClient({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-col gap-2">
       {/* Riwayat sesi ringkas agar muat di panel mengambang */}
       <details className="shrink-0 rounded-xl border border-zinc-200 bg-white">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -364,33 +364,31 @@ export function ChatClient({
 
       {/* Panel percakapan */}
       <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-zinc-200 bg-white">
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2.5">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              {activeSession?.judul?.trim() || "Percakapan baru"}
-            </p>
-            <p className="text-xs text-zinc-500">
-              {activeConsent
-                ? "Sesi ini diizinkan untuk ditindaklanjuti sales."
-                : "Sesi ini tidak diizinkan untuk ditindaklanjuti sales."}
-            </p>
-          </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-3 py-2">
+          <p
+            className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-900"
+            title={activeSession?.judul?.trim() || "Percakapan baru"}
+          >
+            {activeSession?.judul?.trim() || "Percakapan baru"}
+          </p>
           <button
             type="button"
             onClick={openSalesDialog}
             disabled={!activeSessionId}
             title={
               activeSessionId
-                ? "Minta dihubungi sales"
+                ? activeConsent
+                  ? "Minta dihubungi sales"
+                  : "Minta dihubungi sales (sesi ini belum mengizinkan follow-up)"
                 : "Kirim minimal satu pesan terlebih dahulu"
             }
-            className="inline-flex min-h-[44px] items-center rounded-xl border border-zinc-300 bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border border-zinc-300 bg-white px-2.5 text-xs font-medium text-ink transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Minta dihubungi sales
+            Hubungi sales
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3" aria-live="polite">
+        <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-2.5 py-2.5" aria-live="polite">
           {banner ? (
             <p
               role="status"
@@ -401,18 +399,11 @@ export function ChatClient({
           ) : null}
 
           {messages.length === 0 && !sending ? (
-            <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-5 text-sm leading-6 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
-              <p className="font-medium text-zinc-900 dark:text-zinc-100">
-                Mulai percakapan
-              </p>
-              <p className="mt-1">
-                Contoh pertanyaan: &ldquo;Berapa jarak tempuh VF 5?&rdquo;,
-                &ldquo;Bagaimana cara charging di rumah?&rdquo;, atau &ldquo;Apa
-                saja syarat garansinya?&rdquo;
-              </p>
-              <p className="mt-2 text-xs text-zinc-500">
-                Jawaban hanya berdasarkan dokumen resmi yang tersedia. Harga,
-                promo, dan garansi yang tidak tertulis di dokumen tidak akan
+            <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-4 text-sm leading-6 text-zinc-600">
+              <p className="font-medium text-zinc-900">Mulai percakapan</p>
+              <p className="mt-1 text-xs leading-5">
+                Ketik pertanyaan atau pilih saran di bawah. Jawaban hanya dari
+                dokumen resmi; harga, promo, dan garansi di luar dokumen tidak
                 dikarang.
               </p>
             </div>
@@ -510,34 +501,35 @@ export function ChatClient({
 
         <form
           onSubmit={sendMessage}
-          className="border-t border-zinc-200 bg-white px-4 py-3"
+          className="shrink-0 border-t border-zinc-200 bg-white px-3 py-2.5"
         >
-          <div className="mb-3 flex flex-wrap gap-2" aria-label="Saran pertanyaan">
+          <div
+            className="-mx-1 mb-2 flex gap-1.5 overflow-x-auto px-1 pb-1"
+            aria-label="Saran pertanyaan"
+          >
             {SARAN_PERTANYAAN.map((saran) => (
               <button
                 key={saran}
                 type="button"
                 onClick={() => setInput(saran)}
                 disabled={sending}
-                className="min-h-[44px] rounded-full border border-zinc-200 bg-zinc-50 px-3 text-left text-xs text-zinc-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-60"
+                className="min-h-[36px] shrink-0 whitespace-nowrap rounded-full border border-zinc-200 bg-zinc-50 px-3 text-xs text-zinc-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-60"
               >
                 {saran}
               </button>
             ))}
           </div>
           {activeSessionId === null ? (
-            <label className="mb-2 flex items-start gap-2 text-xs leading-5 text-zinc-600 dark:text-zinc-400">
+            <label className="mb-2 flex items-start gap-2 text-[11px] leading-4 text-zinc-600">
               <input
                 type="checkbox"
                 checked={newConsent}
                 onChange={(e) => setNewConsent(e.target.checked)}
                 disabled={sending}
-                className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-emerald-700"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-zinc-300 accent-emerald-700"
               />
               <span>
-                Izinkan isi chat ini digunakan untuk ditindaklanjuti sales
-                (opsional). Tanpa izin, chat tetap berfungsi tetapi tidak
-                ditampilkan ke sales.
+                Izinkan chat ini ditindaklanjuti sales (opsional).
               </span>
             </label>
           ) : null}
@@ -551,12 +543,12 @@ export function ChatClient({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleTextareaKeyDown}
-              rows={2}
+              rows={1}
               maxLength={1000}
               required
               disabled={sending}
               placeholder="Tulis pertanyaan tentang mobil listrik VinFast…"
-              className="vf-input min-h-[44px] flex-1 resize-none"
+              className="vf-input min-h-[44px] flex-1 resize-none py-2.5"
             />
             <button
               type="submit"
@@ -566,8 +558,8 @@ export function ChatClient({
               {sending ? "Mengirim…" : "Kirim"}
             </button>
           </div>
-          <p className="mt-1.5 text-[11px] text-zinc-500">
-            Maksimal 20 pesan per jam. {AI_DISCLAIMER}
+          <p className="mt-1 text-[11px] leading-4 text-zinc-500">
+            Maks. 20 pesan/jam. {AI_DISCLAIMER}
           </p>
         </form>
       </div>

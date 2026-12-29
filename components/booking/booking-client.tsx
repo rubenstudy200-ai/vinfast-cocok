@@ -67,7 +67,6 @@ export function BookingClient({
   const [dealerId, setDealerId] = useState("");
   const [tanggal, setTanggal] = useState(today);
   const [slot, setSlot] = useState("");
-  const [catatan, setCatatan] = useState("");
   const [consent, setConsent] = useState(false);
 
   const [slots, setSlots] = useState<SlotAvailability[]>([]);
@@ -175,7 +174,7 @@ export function BookingClient({
           slot,
           nama: nama.trim(),
           telepon: telepon.trim() ? telepon.trim() : null,
-          catatan: catatan.trim() ? catatan.trim() : null,
+          catatan: null,
           consent: true,
         }),
       });
@@ -188,7 +187,6 @@ export function BookingClient({
       }
       setSuccess(data.booking);
       setSlot("");
-      setCatatan("");
       setConsent(false);
       router.refresh();
       // Muat ulang ketersediaan slot agar slot yang baru dipesan tampak terisi.
@@ -436,25 +434,8 @@ export function BookingClient({
           </div>
         </div>
 
-        {/* Catatan & persetujuan */}
+        {/* Persetujuan */}
         <div className="grid gap-3">
-          <div className="vf-field">
-            <label htmlFor="catatan" className="vf-field-label">
-              Catatan <span className="font-normal text-zinc-500">(opsional, maks 500 karakter)</span>
-            </label>
-            <textarea
-              id="catatan"
-              name="catatan"
-              rows={3}
-              maxLength={500}
-              value={catatan}
-              onChange={(e) => setCatatan(e.target.value)}
-              disabled={submitting}
-              placeholder="Contoh: ingin mencoba varian tertentu atau membawa anggota keluarga."
-              className={inputClass}
-            />
-          </div>
-
           <div>
             <label className="flex items-start gap-2.5 text-sm leading-6 text-zinc-700">
               <input

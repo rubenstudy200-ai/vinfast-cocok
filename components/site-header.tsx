@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { keluarAction } from "@/app/(auth)/actions";
 import type { AppRole } from "@/lib/auth/roles";
 
 /**
  * Header aplikasi.
- * - Mode overlay (halaman pembeli dengan hero video): transparan di atas hero,
- *   berubah menjadi material putih translusen saat halaman digulir.
+ * - Mode overlay (halaman pembeli dengan hero video): `absolute` di atas hero
+ *   dengan gradasi hitam, ikut tergulir bersama hero (tidak menempel saat scroll).
  * - Mode biasa (sales/admin): sticky material putih.
  */
 export function SiteHeader({
@@ -18,26 +17,16 @@ export function SiteHeader({
   role: AppRole;
   overlay?: boolean;
 }) {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    if (!overlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [overlay]);
-
-  const transparan = overlay && !scrolled;
   const homeHref =
     role === "pembeli" ? "/" : role === "sales" ? "/sales/prospek" : "/admin";
 
   return (
     <header
       className={`${
-        overlay ? "fixed" : "sticky"
-      } inset-x-0 top-0 z-40 transition-colors duration-200 ${
-        transparan
-          ? "border-b border-transparent bg-transparent text-white"
+        overlay ? "absolute" : "sticky"
+      } inset-x-0 top-0 z-40 ${
+        overlay
+          ? "bg-[linear-gradient(to_bottom,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.42)_55%,rgba(0,0,0,0)_100%)] text-white"
           : "vf-material border-b border-zinc-200/80 text-ink"
       }`}
     >
@@ -45,13 +34,13 @@ export function SiteHeader({
         <Link
           href={homeHref}
           className={`flex shrink-0 items-center gap-2 text-base font-bold tracking-tight ${
-            transparan ? "text-white" : "text-ink"
+            overlay ? "text-white" : "text-ink"
           }`}
         >
           <span
             aria-hidden="true"
             className={`inline-block h-2.5 w-2.5 rounded-sm ${
-              transparan ? "bg-white" : "bg-[#1d4ed8]"
+              overlay ? "bg-white" : "bg-[#1d4ed8]"
             }`}
           />
           VinFast Cocok
@@ -62,8 +51,8 @@ export function SiteHeader({
             <button
               type="submit"
               className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-colors ${
-                transparan
-                  ? "vf-material-dark border-white/35 text-white"
+                overlay
+                  ? "border-white/35 bg-black/25 text-white hover:bg-black/45"
                   : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
               }`}
             >

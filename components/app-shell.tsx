@@ -29,7 +29,7 @@ export async function AppShell({
     role === "sales" ? await getUnreadNotificationCount(profile.id) : 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="relative flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader role={role} overlay={overlayHeader} />
 
       <div className="flex flex-1">

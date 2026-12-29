@@ -262,7 +262,7 @@ export default async function PembeliDashboardPage({
             <RecommendationClient models={showcaseModels} />
           </section>
 
-          <Section id="booking" title="Booking test drive">
+          <section id="booking" className="scroll-mt-24 space-y-4 border-t border-zinc-200 pt-8">
             <BookingClient
               models={bookingModels}
               dealers={bookingDealers}
@@ -332,7 +332,7 @@ export default async function PembeliDashboardPage({
                 </div>
               )}
             </div>
-          </Section>
+          </section>
 
           <Section id="simulasi-biaya" title="Simulasi biaya">
             <CostSimulationClient models={simulationModels} />

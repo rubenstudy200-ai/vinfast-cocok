@@ -120,7 +120,6 @@ export function BookingClient({
     }
   }
 
-  const selectedDealer = dealers.find((d) => d.id === dealerId) ?? null;
   const hasAvailableSlot = slots.some((s) => s.tersedia);
   const daftarKota = useMemo(
     () => [...new Set(dealers.map((d) => d.kota))].sort((a, b) => a.localeCompare(b, "id")),
@@ -201,8 +200,6 @@ export function BookingClient({
     }
   }
 
-  const modelTerpilih = models.find((m) => m.id === modelId) ?? null;
-
   if (models.length === 0 || dealers.length === 0) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
@@ -214,24 +211,16 @@ export function BookingClient({
   }
 
   return (
-    <section
-      id="form-booking"
-      className="overflow-hidden rounded-2xl border border-zinc-200 bg-white"
-    >
-      <div className="border-b border-zinc-100 px-5 py-8 text-center sm:px-10 sm:py-10">
-        <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Jadwalkan Test Drive
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-zinc-600 sm:text-base">
-          Temukan model VinFast pilihanmu dan pilih jadwal kunjungan ke dealer.
-        </p>
-      </div>
+    <section id="form-booking" className="w-full">
+      <h2 className="text-center text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+        Jadwalkan Test Drive
+      </h2>
 
-      <form onSubmit={handleSubmit} className="grid gap-8 px-5 py-7 sm:px-10 sm:py-9" noValidate>
+      <form onSubmit={handleSubmit} className="mt-5 grid gap-5" noValidate>
         {/* Informasi Pelanggan */}
         <div>
-          <h3 className="text-lg font-semibold tracking-tight text-ink">Informasi Pelanggan</h3>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <h3 className="text-base font-semibold tracking-tight text-ink">Informasi Pelanggan</h3>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <div className="vf-field">
               <label htmlFor="nama" className="vf-field-label">
                 Nama lengkap <span className="text-red-600">*</span>
@@ -271,23 +260,15 @@ export function BookingClient({
           </div>
         </div>
 
-        {/* Pilihan model dengan gambar */}
+        {/* Pilihan model dengan gambar — geser ke samping */}
         <div>
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-lg font-semibold tracking-tight text-ink">
-              Pilih Model <span className="text-red-600">*</span>
-            </h3>
-            {modelTerpilih ? (
-              <p className="text-sm text-zinc-600">
-                Dipilih:{" "}
-                <span className="font-semibold text-ink">{namaLengkap(modelTerpilih)}</span>
-              </p>
-            ) : null}
-          </div>
+          <h3 className="text-base font-semibold tracking-tight text-ink">
+            Pilih Model <span className="text-red-600">*</span>
+          </h3>
           <div
             role="radiogroup"
             aria-label="Pilih model test drive"
-            className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+            className="-mx-4 mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0"
           >
             {models.map((m) => {
               const aktif = m.id === modelId;
@@ -302,13 +283,13 @@ export function BookingClient({
                     setSuccess(null);
                   }}
                   disabled={submitting}
-                  className={`group relative flex flex-col overflow-hidden rounded-xl border bg-white text-left shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+                  className={`group relative flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-xl border bg-white text-left shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 ${
                     aktif
                       ? "border-[#1d4ed8] ring-2 ring-[#1d4ed8]/25"
                       : "border-zinc-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"
                   }`}
                 >
-                  <span className="flex h-28 items-center justify-center px-3 pt-3 sm:h-32">
+                  <span className="flex h-24 items-center justify-center px-3 pt-3">
                     <ModelImage
                       src={m.gambar_url}
                       alt={namaLengkap(m)}
@@ -316,7 +297,7 @@ export function BookingClient({
                       fallbackLabel="Foto belum tersedia"
                     />
                   </span>
-                  <span className="px-3 pb-3 pt-1 text-sm font-semibold tracking-tight text-ink">
+                  <span className="truncate px-3 pb-2.5 pt-1 text-sm font-semibold tracking-tight text-ink">
                     {namaLengkap(m)}
                   </span>
                   {aktif ? (
@@ -335,8 +316,8 @@ export function BookingClient({
 
         {/* Lokasi Test Drive */}
         <div>
-          <h3 className="text-lg font-semibold tracking-tight text-ink">Lokasi Test Drive</h3>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <h3 className="text-base font-semibold tracking-tight text-ink">Lokasi Test Drive</h3>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <div className="vf-field">
               <label htmlFor="kota" className="vf-field-label">
                 Kota <span className="text-red-600">*</span>
@@ -392,17 +373,12 @@ export function BookingClient({
               </select>
             </div>
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
-            {selectedDealer
-              ? `${selectedDealer.nama} · ${selectedDealer.kota}. Daftar dealer berlabel simulasi untuk demo.`
-              : "Pilih kota lalu dealer untuk melihat jadwal dan slot yang tersedia."}
-          </p>
         </div>
 
         {/* Waktu Pilihan */}
         <div>
-          <h3 className="text-lg font-semibold tracking-tight text-ink">Waktu Pilihan</h3>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <h3 className="text-base font-semibold tracking-tight text-ink">Waktu Pilihan</h3>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <div className="vf-field">
               <label htmlFor="tanggal" className="vf-field-label">
                 Tanggal <span className="text-red-600">*</span>
@@ -458,16 +434,10 @@ export function BookingClient({
               </select>
             </div>
           </div>
-          <p id="slot-hint" className="mt-2 text-xs text-zinc-500">
-            Mulai hari ini ({formatTanggalPanjang(today)}, WIB).
-            {selectedDealer
-              ? ` Jam operasional dealer ${formatJamSlot(selectedDealer.jam_buka)}–${formatJamSlot(selectedDealer.jam_tutup)} WIB.`
-              : ""}
-          </p>
         </div>
 
         {/* Catatan & persetujuan */}
-        <div className="grid gap-4">
+        <div className="grid gap-3">
           <div className="vf-field">
             <label htmlFor="catatan" className="vf-field-label">
               Catatan <span className="font-normal text-zinc-500">(opsional, maks 500 karakter)</span>
@@ -500,10 +470,6 @@ export function BookingClient({
                 <span className="text-red-600">*</span>
               </span>
             </label>
-            <p className="mt-1 pl-6 text-xs leading-5 text-zinc-500">
-              Persetujuan ini wajib dan dicatat server sebagai bukti consent follow-up. Tanpa
-              persetujuan, booking tidak dapat dibuat.
-            </p>
           </div>
         </div>
 

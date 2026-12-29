@@ -10,6 +10,7 @@ import {
   type RagAnswer,
 } from "@/lib/rag/answer";
 import { retrieveChunks } from "@/lib/rag/retrieval";
+import { detectSmallTalk, smalltalkReply } from "@/lib/rag/smalltalk";
 import { createClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
@@ -183,8 +184,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Gagal menyimpan pesan." }, { status: 500 });
   }
 
-  // 4. Retrieval leksikal + jawaban LLM/validasi.
+  // 4. Sapaan/obrolan ringan dijawab langsung dengan gaya sales (tanpa retrieval/LLM).
   let answer: RagAnswer;
+  const smallTalk = detectSmallTalk(message);
+  if (smallTalk) {
+    answer = {
+      kategori: "terjawab",
+      jawaban: smalltalkReply(smallTalk, message),
+      sumber: [],
+      modelVersion: "template-sapaan-v1",
+      tokenUsage: null,
+      latencyMs: 0,
+      regenerated: false,
+    };
+  } else {
+  // 4b. Retrieval leksikal + jawaban LLM/validasi.
   try {
     const chunks = await retrieveChunks(supabase, message);
     const provider = getAiProvider();
@@ -209,6 +223,7 @@ export async function POST(request: Request) {
       },
       { status: 502 },
     );
+  }
   }
 
   // 5. Simpan jawaban assistant (sumber = chunk yang disitasi / kosong bila menolak).

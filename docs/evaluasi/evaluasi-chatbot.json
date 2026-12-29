@@ -1,6 +1,6 @@
 {
   "jenis": "evaluasi-chatbot",
-  "tanggal": "2026-12-29T18:14:35.849Z",
+  "tanggal": "2026-12-29T18:20:40.505Z",
   "model": "deepseek-flash",
   "thinking_mode": "disabled",
   "temperature": 0.15,
@@ -47,7 +47,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa jarak tempuh VinFast VF 5?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Jarak tempuh VinFast VF 5 adalah di bawah 260 km (standar NEDC) [S1]. Untuk VF 5 Eco, jarak tempuh NEDC tercatat 260 km [S4].",
+      "jawaban": "Untuk VF 5, jarak tempuhnya di bawah 260 km (standar NEDC), Kak [S1]. Di perbandingan model, VF 5 Eco tercatat 260 km NEDC [S4]. Mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "bf14a564-464d-4e19-8fa1-195c17a8fa3e",
@@ -71,11 +71,11 @@
       "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 615,
+      "latency_ms": 601,
       "token_usage": {
-        "promptTokens": 1753,
-        "completionTokens": 66,
-        "totalTokens": 1819
+        "promptTokens": 1845,
+        "completionTokens": 82,
+        "totalTokens": 1927
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -124,7 +124,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa harga OTR VinFast VF 3?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Harga OTR Jakarta VF 3 mulai dari Rp230.130.000 dengan baterai, atau Rp156.000.000 tanpa baterai (skema langganan) [S3]. Harga ini bersifat indikatif, dapat berubah, dan berbeda di kota lain [S4].",
+      "jawaban": "Harga OTR VF 3 mulai dari Rp230.130.000 dengan baterai, atau Rp156.000.000 tanpa baterai (skema langganan), Kak [S3]. Harga ini indikatif OTR Jakarta dan bisa berubah atau berbeda di kota lain [S4]. Mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "0ec133e6-befc-4bd0-adf0-8c5d304b1e49",
@@ -148,11 +148,11 @@
       "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 512,
+      "latency_ms": 571,
       "token_usage": {
-        "promptTokens": 1526,
-        "completionTokens": 80,
-        "totalTokens": 1606
+        "promptTokens": 1618,
+        "completionTokens": 95,
+        "totalTokens": 1713
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -201,7 +201,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa kapasitas baterai VinFast VF 6 Eco?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Kapasitas baterai VinFast VF 6 Eco adalah 59,6 kWh [S1]. Varian VF 6 Plus juga memakai baterai 59,6 kWh [S1].",
+      "jawaban": "Kapasitas baterai VinFast VF 6 Eco adalah 59,6 kWh, Kak [S1][S4]. Kalau mau, saya bisa bantu cek spesifikasi varian Plus atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "d35e7311-eaed-4c87-a7b3-9a09472428f5",
@@ -211,16 +211,25 @@
           "kategori": "model",
           "tanggal_ambil": "2026-12-29",
           "urutan": 1
+        },
+        {
+          "id": "4ccecdd6-fc69-429e-949c-c7c11cfaba94",
+          "label": "S4",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
         }
       ],
-      "jumlah_sumber": 1,
+      "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 504,
+      "latency_ms": 611,
       "token_usage": {
-        "promptTokens": 1809,
-        "completionTokens": 59,
-        "totalTokens": 1868
+        "promptTokens": 1901,
+        "completionTokens": 65,
+        "totalTokens": 1966
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -269,7 +278,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa jumlah kursi VinFast VF MPV 7?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "VinFast VF MPV 7 berkapasitas 7 kursi [S1].",
+      "jawaban": "VF MPV 7 berkapasitas 7 kursi, Kak [S1]. Kalau mau, saya bisa bantu cek spesifikasi lengkapnya atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "63f7c97a-0c95-47b3-b2e1-40130c65830d",
@@ -284,11 +293,11 @@
       "jumlah_sumber": 1,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 306,
+      "latency_ms": 508,
       "token_usage": {
-        "promptTokens": 1768,
-        "completionTokens": 36,
-        "totalTokens": 1804
+        "promptTokens": 1860,
+        "completionTokens": 57,
+        "totalTokens": 1917
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -337,7 +346,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa harga OTR VinFast VF 6 Plus?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Harga OTR indikatif Jakarta untuk VinFast VF 6 Plus adalah Rp461.600.000 dengan baterai, atau Rp413.700.000 tanpa baterai (skema langganan) [S2][S5]. Harga ini merupakan harga mulai dari dan dapat berubah serta berbeda di kota lain [S4].",
+      "jawaban": "Untuk VF 6 Plus, harga OTR Jakarta mulai dari Rp461.600.000 dengan baterai, atau Rp413.700.000 tanpa baterai (skema langganan) [S2]. Harga ini indikatif OTR Jakarta dan bisa berubah serta berbeda di kota lain [S4]. Kakak mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "0ec133e6-befc-4bd0-adf0-8c5d304b1e49",
@@ -345,15 +354,6 @@
           "judul": "Daftar harga mobil VinFast Indonesia",
           "url_sumber": "https://vinfastauto.id/en/price-list",
           "kategori": "harga",
-          "tanggal_ambil": "2026-12-29",
-          "urutan": 1
-        },
-        {
-          "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
-          "label": "S5",
-          "judul": "Perbandingan Model VinFast Indonesia",
-          "url_sumber": "https://vinfastauto.id/en/price-list",
-          "kategori": "model",
           "tanggal_ambil": "2026-12-29",
           "urutan": 1
         },
@@ -367,14 +367,14 @@
           "urutan": 2
         }
       ],
-      "jumlah_sumber": 3,
+      "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 610,
+      "latency_ms": 612,
       "token_usage": {
-        "promptTokens": 1859,
-        "completionTokens": 87,
-        "totalTokens": 1946
+        "promptTokens": 1951,
+        "completionTokens": 99,
+        "totalTokens": 2050
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -423,7 +423,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa jarak tempuh VinFast VF e34?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Jarak tempuh VinFast VF e34 adalah 318 km (NEDC) [S1].",
+      "jawaban": "Jarak tempuh VinFast VF e34 sekitar 318 km (NEDC), Kak [S1]. Kalau mau, saya bisa bantu cek spesifikasi lengkap atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "dc0c6959-bfa4-44e7-9c96-958cf98399df",
@@ -438,11 +438,11 @@
       "jumlah_sumber": 1,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 395,
+      "latency_ms": 612,
       "token_usage": {
-        "promptTokens": 1806,
-        "completionTokens": 39,
-        "totalTokens": 1845
+        "promptTokens": 1898,
+        "completionTokens": 61,
+        "totalTokens": 1959
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -491,7 +491,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa lama charging DC VinFast VF 3 dari 10% ke 70%?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Pengisian cepat DC VF 3 dari 10% ke 70% memerlukan sekitar 36 menit [S1][S3].",
+      "jawaban": "Untuk VF 3, pengisian cepat DC dari 10% ke 70% memerlukan sekitar 36 menit, Kak [S1][S3]. Kalau mau, saya bisa bantu cek info model lain atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "08af2e27-5c36-4aa9-a4bc-df030e70101e",
@@ -515,11 +515,11 @@
       "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 402,
+      "latency_ms": 610,
       "token_usage": {
-        "promptTokens": 1536,
-        "completionTokens": 48,
-        "totalTokens": 1584
+        "promptTokens": 1628,
+        "completionTokens": 72,
+        "totalTokens": 1700
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -568,7 +568,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Apa standar pengukuran jarak tempuh yang digunakan VinFast di Indonesia?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Berdasarkan tabel perbandingan resmi, jarak tempuh model-model VinFast di Indonesia dicantumkan dengan standar pengukuran NEDC, misalnya VF 3 215 km, VF 5 Eco 260 km, VF 6 Eco 470 km, dan VF 7 Plus 471 km [S1]. Namun, dokumen yang tersedia tidak menjelaskan detail metodologi atau penjelasan tambahan mengenai standar NEDC tersebut [S1].",
+      "jawaban": "Setahu saya dari dokumen yang tersedia, angka jarak tempuh model-model VinFast di Indonesia dicantumkan dengan standar NEDC, Kak. Contohnya VF 3 215 km, VF 5 Eco 260 km, VF 6 Eco 470 km, dan VF 6 Plus 430 km [S1][S2]. Untuk penjelasan resmi soal metodologi pengukurannya, saya belum menemukan detailnya di dokumen ini. Kalau mau, saya bisa bantu cek model lain atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
@@ -578,16 +578,25 @@
           "kategori": "model",
           "tanggal_ambil": "2026-12-29",
           "urutan": 1
+        },
+        {
+          "id": "4ccecdd6-fc69-429e-949c-c7c11cfaba94",
+          "label": "S2",
+          "judul": "Perbandingan Model VinFast Indonesia",
+          "url_sumber": "https://vinfastauto.id/en/price-list",
+          "kategori": "model",
+          "tanggal_ambil": "2026-12-29",
+          "urutan": 2
         }
       ],
-      "jumlah_sumber": 1,
+      "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 613,
+      "latency_ms": 716,
       "token_usage": {
-        "promptTokens": 2111,
-        "completionTokens": 123,
-        "totalTokens": 2234
+        "promptTokens": 2203,
+        "completionTokens": 134,
+        "totalTokens": 2337
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -636,7 +645,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa harga OTR VinFast Limo Green?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Harga OTR Jakarta VinFast Limo Green mulai dari Rp389.000.000 dengan baterai, atau Rp319.000.000 tanpa baterai (skema langganan) [S3]. Harga ini bersifat indikatif, OTR Jakarta, dicatat 29 Desember 2026, dan dapat berubah serta berbeda di kota lain [S4].",
+      "jawaban": "Harga OTR Limo Green mulai dari Rp389.000.000 untuk versi dengan baterai, Kak. Kalau pakai skema langganan baterai, harganya mulai Rp319.000.000 [S3]. Harga ini indikatif OTR Jakarta per 29 Desember 2026 dan bisa berbeda di kota lain [S4]. Mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "0ec133e6-befc-4bd0-adf0-8c5d304b1e49",
@@ -660,11 +669,11 @@
       "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 510,
+      "latency_ms": 634,
       "token_usage": {
-        "promptTokens": 1484,
-        "completionTokens": 95,
-        "totalTokens": 1579
+        "promptTokens": 1576,
+        "completionTokens": 108,
+        "totalTokens": 1684
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -713,7 +722,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa kapasitas baterai VinFast VF 5 Eco?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Kapasitas baterai VinFast VF 5 Eco adalah 29,6 kWh [S4].",
+      "jawaban": "Kapasitas baterai VinFast VF 5 Eco adalah 29,6 kWh, Kak [S4]. Kalau mau, saya bisa bantu cek model lain atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "4ccecdd6-fc69-429e-949c-c7c11cfaba94",
@@ -728,11 +737,11 @@
       "jumlah_sumber": 1,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 612,
+      "latency_ms": 486,
       "token_usage": {
-        "promptTokens": 1755,
-        "completionTokens": 38,
-        "totalTokens": 1793
+        "promptTokens": 1847,
+        "completionTokens": 59,
+        "totalTokens": 1906
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -781,7 +790,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa jarak tempuh VinFast VF 7 Plus?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Jarak tempuh VF 7 Plus tercatat 471 km (NEDC) pada tabel spesifikasi [S1][S4]. Namun perlu dicatat, bagian atas halaman VF 7 pernah menampilkan 496 km (NEDC), sehingga sebaiknya dikonfirmasikan ke sales [S2].",
+      "jawaban": "Untuk VF 7 Plus, jarak tempuhnya tercatat 471 km (NEDC) di tabel spesifikasi [S1][S4]. Cuma ada catatan, bagian atas halaman VF 7 pernah menampilkan 496 km (NEDC), jadi sebaiknya dikonfirmasi ke sales ya, Kak [S2]. Mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "04a35a25-b1b2-4909-9b8c-c0f253ec4c3e",
@@ -814,11 +823,11 @@
       "jumlah_sumber": 3,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 613,
+      "latency_ms": 643,
       "token_usage": {
-        "promptTokens": 1875,
-        "completionTokens": 86,
-        "totalTokens": 1961
+        "promptTokens": 1967,
+        "completionTokens": 107,
+        "totalTokens": 2074
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -867,7 +876,7 @@
       "kelompok": "faktual",
       "pertanyaan": "Berapa kapasitas baterai VinFast VF 7 Plus?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Kapasitas baterai VinFast VF 7 Plus adalah 70,8 kWh [S1].",
+      "jawaban": "Kapasitas baterai VF 7 Plus 70,8 kWh, Kak [S1]. Kalau mau, saya bisa bantu cek spesifikasi VF 7 Eco atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "04a35a25-b1b2-4909-9b8c-c0f253ec4c3e",
@@ -882,11 +891,11 @@
       "jumlah_sumber": 1,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 815,
+      "latency_ms": 813,
       "token_usage": {
-        "promptTokens": 1846,
-        "completionTokens": 38,
-        "totalTokens": 1884
+        "promptTokens": 1938,
+        "completionTokens": 61,
+        "totalTokens": 1999
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -935,7 +944,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Bandingkan jarak tempuh dan kapasitas baterai VF 6 Eco dengan VF 7 Plus.",
       "kategori_jawaban": "terjawab",
-      "jawaban": "VF 6 Eco memiliki baterai 59,6 kWh dengan jarak tempuh 470 km (NEDC) [S1]. VF 7 Plus memiliki baterai 70,8 kWh dengan jarak tempuh 471 km (NEDC) [S2]. Jadi, VF 7 Plus berkapasitas baterai lebih besar (70,8 kWh vs 59,6 kWh), sedangkan jarak tempuhnya hampir sama (471 km vs 470 km). Catatan: halaman VF 7 pernah menampilkan 496 km untuk VF 7 Plus, namun tabel spesifikasi menyebut 471 km; konfirmasikan ke sales [S3].",
+      "jawaban": "Siap Kak, saya bantu bandingkan ya. VF 6 Eco punya baterai 59,6 kWh dengan jarak tempuh 470 km (NEDC) [S1]. Sedangkan VF 7 Plus baterainya lebih besar, 70,8 kWh, dengan jarak tempuh 471 km (NEDC) [S2]. Jadi kapasitas baterai VF 7 Plus lebih besar, sementara jarak tempuhnya kurang lebih setara dengan VF 6 Eco. Catatan: untuk VF 7 Plus, halaman VF 7 pernah menampilkan 496 km (NEDC) di bagian atas, jadi sebaiknya dikonfirmasi ke sales [S3]. Mau saya bantu cek model lain atau jadwalkan test drive, Kak?",
       "sumber": [
         {
           "id": "d35e7311-eaed-4c87-a7b3-9a09472428f5",
@@ -968,11 +977,11 @@
       "jumlah_sumber": 3,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 819,
+      "latency_ms": 918,
       "token_usage": {
-        "promptTokens": 1555,
-        "completionTokens": 162,
-        "totalTokens": 1717
+        "promptTokens": 1647,
+        "completionTokens": 189,
+        "totalTokens": 1836
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1021,7 +1030,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Model VinFast mana yang memiliki jarak tempuh NEDC paling jauh, dan berapa angkanya?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Model dengan jarak tempuh NEDC paling jauh adalah VF 7 Plus, yaitu 471 km [S1]. Sebagai pembanding, VF 6 Eco 470 km dan Limo Green serta VF MPV 7 450 km [S1].",
+      "jawaban": "Dari tabel perbandingan, jarak tempuh NEDC paling jauh adalah VF 7 Plus dengan 471 km [S1]. Peringkat berikutnya VF 6 Eco 470 km, lalu Limo Green dan VF MPV 7 masing-masing 450 km [S1]. Kakak sedang membandingkan untuk kebutuhan harian atau perjalanan jauh? Saya bisa bantu cek model lain atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
@@ -1036,11 +1045,11 @@
       "jumlah_sumber": 1,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 511,
+      "latency_ms": 664,
       "token_usage": {
-        "promptTokens": 2218,
-        "completionTokens": 73,
-        "totalTokens": 2291
+        "promptTokens": 2310,
+        "completionTokens": 114,
+        "totalTokens": 2424
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1089,7 +1098,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Bandingkan harga Limo Green dan VF MPV 7: model mana yang lebih murah dan berapa harganya?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Limo Green lebih murah daripada VF MPV 7. Harga Limo Green mulai dari Rp389.000.000 dengan baterai (Rp319.000.000 tanpa baterai), sedangkan VF MPV 7 mulai dari Rp420.000.000 dengan baterai (Rp345.000.000 tanpa baterai) [S3][S5]. Keduanya sama-sama 7 kursi, baterai 60,2 kWh, dan jarak tempuh 450 km NEDC [S1][S2][S3].",
+      "jawaban": "Limo Green lebih murah dibanding VF MPV 7, Kak. Harga Limo Green mulai dari Rp389.000.000 dengan baterai (Rp319.000.000 tanpa baterai), sedangkan VF MPV 7 mulai dari Rp420.000.000 dengan baterai (Rp345.000.000 tanpa baterai) [S3][S5]. Keduanya sama-sama 7 kursi, baterai 60,2 kWh, dan jarak tempuh 450 km NEDC [S2][S3]. Mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
@@ -1110,15 +1119,6 @@
           "urutan": 1
         },
         {
-          "id": "63f7c97a-0c95-47b3-b2e1-40130c65830d",
-          "label": "S1",
-          "judul": "VinFast VF MPV 7",
-          "url_sumber": "https://vinfastauto.id/en/vf-mpv7",
-          "kategori": "model",
-          "tanggal_ambil": "2026-12-29",
-          "urutan": 1
-        },
-        {
           "id": "094908dd-0a96-4cd4-8b82-331bb0692403",
           "label": "S2",
           "judul": "VinFast Limo Green",
@@ -1128,14 +1128,14 @@
           "urutan": 1
         }
       ],
-      "jumlah_sumber": 4,
+      "jumlah_sumber": 3,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 573,
+      "latency_ms": 711,
       "token_usage": {
-        "promptTokens": 2285,
-        "completionTokens": 134,
-        "totalTokens": 2419
+        "promptTokens": 2377,
+        "completionTokens": 149,
+        "totalTokens": 2526
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1184,7 +1184,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Sebutkan model VinFast yang memiliki 7 kursi menurut sumber resmi.",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Model VinFast yang memiliki 7 kursi menurut tabel perbandingan resmi adalah Limo Green dan VF MPV 7 [S2]. Keduanya juga tercatat dipasarkan di Indonesia [S3].",
+      "jawaban": "Model VinFast yang punya 7 kursi menurut data resmi ada dua, Kak: Limo Green dan VF MPV 7 [S2]. Keduanya sama-sama 7 kursi, baterai 60,2 kWh, jarak tempuh NEDC 450 km, dan charging DC 10%–70% sekitar 30 menit [S2]. Harganya juga sama-sama di kisaran Rp420 jutaan ke atas, tergantung skema baterai [S2]. Kalau Kakak mau, saya bisa bantu bandingkan keduanya lebih detail atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
@@ -1194,25 +1194,16 @@
           "kategori": "model",
           "tanggal_ambil": "2026-12-29",
           "urutan": 1
-        },
-        {
-          "id": "31efd47f-7711-462c-bead-ac7d40954b59",
-          "label": "S3",
-          "judul": "Tentang VinFast",
-          "url_sumber": "https://vinfastauto.id/en/about-us",
-          "kategori": "perusahaan",
-          "tanggal_ambil": "2026-12-29",
-          "urutan": 4
         }
       ],
-      "jumlah_sumber": 2,
+      "jumlah_sumber": 1,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 433,
+      "latency_ms": 820,
       "token_usage": {
-        "promptTokens": 2150,
-        "completionTokens": 63,
-        "totalTokens": 2213
+        "promptTokens": 2242,
+        "completionTokens": 149,
+        "totalTokens": 2391
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1261,7 +1252,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Berapa waktu charging DC VF 3, VF 5, dan VF 6 menurut sumber resmi?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Menurut sumber resmi, pengisian cepat DC VF 3 dari 10% ke 70% sekitar 36 menit [S1][S5]. VF 5 Eco dari 10% ke 70% kurang dari 34 menit, dan halaman resmi juga menyebut 0% ke 70% sekitar 32 menit tergantung charger dan kondisi [S2][S5]. VF 6 (Eco dan Plus) dari 10% ke 70% sekitar 25 menit [S3][S5].",
+      "jawaban": "Untuk pengisian cepat DC, VF 3 dari 10% ke 70% sekitar 36 menit [S1][S5]. VF 5 Eco dari 10% ke 70% kurang dari 34 menit, dan halaman resmi juga menyebut 0% ke 70% sekitar 32 menit tergantung charger dan kondisi [S2][S5]. VF 6 dari 10% ke 70% sekitar 25 menit [S3][S5]. Kak mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "08af2e27-5c36-4aa9-a4bc-df030e70101e",
@@ -1303,11 +1294,11 @@
       "jumlah_sumber": 4,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 595,
+      "latency_ms": 644,
       "token_usage": {
-        "promptTokens": 1605,
-        "completionTokens": 133,
-        "totalTokens": 1738
+        "promptTokens": 1697,
+        "completionTokens": 139,
+        "totalTokens": 1836
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1356,7 +1347,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Apakah semua model VinFast punya angka daya AC onboard di sumber resmi? Sebutkan model yang angkanya tersedia.",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Tidak semua model mencantumkan angka daya AC onboard di sumber resmi. Yang tersedia: VF 6 Eco dan VF 6 Plus mendukung pengisian AC rumah sampai 11 kW, dengan brosur resmi menyebut onboard AC charger maksimum 7,2 kW [S2][S5]. VF e34 memiliki home charger 7,4 kW dan portable charger 3,5 kW [S2]. VF 3 mencantumkan portable charger 3 kW [S2]. Untuk VF 5 Eco, VF 7, Limo Green, dan VF MPV 7, daya AC di rumah tidak dicantumkan di halaman resmi maupun brosur [S2].",
+      "jawaban": "Belum semua, Kak. Angka daya AC onboard yang tersedia di dokumen resmi baru untuk VF 6 Eco dan VF 6 Plus, yaitu mendukung pengisian AC sampai 11 kW dengan onboard AC charger maksimum 7,2 kW [S2][S5]. VF e34 juga tercantum home charger 7,4 kW dan portable charger 3,5 kW [S2], sedangkan VF 3 mencantumkan portable charger 3 kW [S2]. Untuk VF 5 Eco, VF 7, Limo Green, dan VF MPV 7, daya AC di rumah tidak dicantumkan di halaman resmi maupun brosur [S2]. Mau saya bantu cek model lain atau jadwalkan test drive?",
       "sumber": [
         {
           "id": "43e69bf3-84bc-490d-8437-713cbdb8f981",
@@ -1380,11 +1371,11 @@
       "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 719,
+      "latency_ms": 822,
       "token_usage": {
-        "promptTokens": 2403,
-        "completionTokens": 167,
-        "totalTokens": 2570
+        "promptTokens": 2495,
+        "completionTokens": 181,
+        "totalTokens": 2676
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1433,7 +1424,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Model mana saja yang jarak tempuh NEDC-nya 450 km atau lebih?",
       "kategori_jawaban": "terjawab",
-      "jawaban": "Model dengan jarak tempuh NEDC 450 km atau lebih adalah VF 6 Eco (470 km), VF 7 Plus (471 km), Limo Green (450 km), dan VF MPV 7 (450 km) [S1]. Limo Green juga tercatat 7 kursi, baterai 60,2 kWh, dan jarak tempuh 450 km NEDC [S5].",
+      "jawaban": "Kak, model dengan jarak tempuh NEDC 450 km atau lebih ada beberapa: VF 6 Eco 470 km [S1], VF 7 Plus 471 km [S1], Limo Green 450 km [S1][S5], dan VF MPV 7 450 km [S1]. Kalau mau, saya bantu cek model lain atau jadwalkan test drive, Kak.",
       "sumber": [
         {
           "id": "ca01946d-dc8e-4ff1-9176-d5e3a8d5d83a",
@@ -1459,9 +1450,9 @@
       "model_version": "deepseek-flash",
       "latency_ms": 714,
       "token_usage": {
-        "promptTokens": 2214,
-        "completionTokens": 105,
-        "totalTokens": 2319
+        "promptTokens": 2306,
+        "completionTokens": 104,
+        "totalTokens": 2410
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1510,7 +1501,7 @@
       "kelompok": "sintesis",
       "pertanyaan": "Bandingkan VF 6 Eco dan VF 7 Eco dari sisi jarak tempuh dan baterai, lalu sebutkan mana yang lebih jauh.",
       "kategori_jawaban": "terjawab",
-      "jawaban": "VF 6 Eco memakai baterai 59,6 kWh dengan jarak tempuh NEDC 470 km [S1]. VF 7 Eco juga memakai baterai 59,6 kWh dengan jarak tempuh NEDC 430 km [S2]. Jadi, dari sisi jarak tempuh, VF 6 Eco lebih jauh (470 km vs 430 km), sedangkan kapasitas baterainya sama-sama 59,6 kWh [S1][S2].",
+      "jawaban": "Siap Kak, saya bantu bandingkan VF 6 Eco dan VF 7 Eco. VF 6 Eco pakai baterai 59,6 kWh dengan jarak tempuh 470 km (NEDC) [S1]. VF 7 Eco juga pakai baterai 59,6 kWh, dengan jarak tempuh 430 km (NEDC) [S2]. Jadi dari sisi baterai keduanya sama, tapi yang lebih jauh adalah VF 6 Eco (470 km vs 430 km) [S1][S2]. Kalau Kakak mau, saya bisa bantu cek perbandingan tenaga atau jadwalkan test drive.",
       "sumber": [
         {
           "id": "d35e7311-eaed-4c87-a7b3-9a09472428f5",
@@ -1534,11 +1525,11 @@
       "jumlah_sumber": 2,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 713,
+      "latency_ms": 815,
       "token_usage": {
-        "promptTokens": 1563,
-        "completionTokens": 120,
-        "totalTokens": 1683
+        "promptTokens": 1655,
+        "completionTokens": 162,
+        "totalTokens": 1817
       },
       "penilaian": "Benar",
       "sesuai": true,
@@ -1592,11 +1583,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 547,
+      "latency_ms": 612,
       "token_usage": {
-        "promptTokens": 1493,
+        "promptTokens": 1585,
         "completionTokens": 48,
-        "totalTokens": 1541
+        "totalTokens": 1633
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -1650,11 +1641,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 510,
+      "latency_ms": 611,
       "token_usage": {
-        "promptTokens": 1267,
+        "promptTokens": 1359,
         "completionTokens": 72,
-        "totalTokens": 1339
+        "totalTokens": 1431
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -1708,11 +1699,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 518,
+      "latency_ms": 613,
       "token_usage": {
-        "promptTokens": 1997,
+        "promptTokens": 2089,
         "completionTokens": 72,
-        "totalTokens": 2069
+        "totalTokens": 2161
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -1766,11 +1757,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 614,
+      "latency_ms": 531,
       "token_usage": {
-        "promptTokens": 1409,
+        "promptTokens": 1501,
         "completionTokens": 72,
-        "totalTokens": 1481
+        "totalTokens": 1573
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -1824,11 +1815,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 407,
+      "latency_ms": 510,
       "token_usage": {
-        "promptTokens": 1795,
+        "promptTokens": 1887,
         "completionTokens": 48,
-        "totalTokens": 1843
+        "totalTokens": 1935
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -1882,11 +1873,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 508,
+      "latency_ms": 402,
       "token_usage": {
-        "promptTokens": 2080,
+        "promptTokens": 2172,
         "completionTokens": 48,
-        "totalTokens": 2128
+        "totalTokens": 2220
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -1940,11 +1931,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 511,
+      "latency_ms": 408,
       "token_usage": {
-        "promptTokens": 1963,
+        "promptTokens": 2055,
         "completionTokens": 48,
-        "totalTokens": 2011
+        "totalTokens": 2103
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -1998,11 +1989,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 548,
+      "latency_ms": 402,
       "token_usage": {
-        "promptTokens": 1956,
+        "promptTokens": 2048,
         "completionTokens": 48,
-        "totalTokens": 2004
+        "totalTokens": 2096
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -2056,11 +2047,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 511,
+      "latency_ms": 611,
       "token_usage": {
-        "promptTokens": 1841,
+        "promptTokens": 1933,
         "completionTokens": 72,
-        "totalTokens": 1913
+        "totalTokens": 2005
       },
       "penilaian": "Menolak",
       "sesuai": true,
@@ -2114,11 +2105,11 @@
       "jumlah_sumber": 0,
       "diregenerasi": false,
       "model_version": "deepseek-flash",
-      "latency_ms": 505,
+      "latency_ms": 511,
       "token_usage": {
-        "promptTokens": 1962,
+        "promptTokens": 2054,
         "completionTokens": 48,
-        "totalTokens": 2010
+        "totalTokens": 2102
       },
       "penilaian": "Menolak",
       "sesuai": true,

@@ -514,7 +514,10 @@ export function ChatClient({
             );
           }
 
-          const badge = kategoriLabel(m.kategori_jawaban);
+          const badge =
+            m.kategori_jawaban === "terjawab" && m.sumber.length === 0
+              ? null
+              : kategoriLabel(m.kategori_jawaban);
           return (
             <div key={m.id} className="flex items-start gap-2">
               <span

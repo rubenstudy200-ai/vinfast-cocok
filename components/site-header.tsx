@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { keluarAction } from "@/app/(auth)/actions";
-import { ROLE_LABEL, type AppRole } from "@/lib/auth/roles";
-import type { Profile } from "@/lib/auth/types";
+import type { AppRole } from "@/lib/auth/roles";
 
 /**
  * Header aplikasi.
@@ -14,11 +13,9 @@ import type { Profile } from "@/lib/auth/types";
  */
 export function SiteHeader({
   role,
-  profile,
   overlay = false,
 }: {
   role: AppRole;
-  profile: Profile;
   overlay?: boolean;
 }) {
   const [scrolled, setScrolled] = useState(false);
@@ -61,22 +58,6 @@ export function SiteHeader({
         </Link>
 
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
-          <span
-            className={`hidden max-w-[180px] truncate text-sm md:inline ${
-              transparan ? "text-white/85" : "text-zinc-600"
-            }`}
-          >
-            {profile.nama}
-          </span>
-          <span
-            className={`hidden rounded-md border px-2 py-1 text-xs font-medium sm:inline ${
-              transparan
-                ? "border-white/30 bg-black/25 text-white"
-                : "border-zinc-200 bg-zinc-50 text-zinc-600"
-            }`}
-          >
-            {ROLE_LABEL[role]}
-          </span>
           <form action={keluarAction}>
             <button
               type="submit"

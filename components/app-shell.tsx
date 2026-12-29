@@ -30,7 +30,7 @@ export async function AppShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <SiteHeader role={role} profile={profile} overlay={overlayHeader} />
+      <SiteHeader role={role} overlay={overlayHeader} />
 
       <div className="flex flex-1">
         {pakaiSidebar ? (

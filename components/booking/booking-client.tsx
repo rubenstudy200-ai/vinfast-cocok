@@ -211,12 +211,12 @@ export function BookingClient({
   }
 
   return (
-    <section id="form-booking" className="w-full">
+    <section id="form-booking" className="w-full min-w-0 max-w-full">
       <h2 className="text-center text-2xl font-bold tracking-tight text-ink sm:text-3xl">
         Jadwalkan Test Drive
       </h2>
 
-      <form onSubmit={handleSubmit} className="mt-5 grid gap-5" noValidate>
+      <form onSubmit={handleSubmit} className="mt-5 flex w-full min-w-0 flex-col gap-5" noValidate>
         {/* Informasi Pelanggan */}
         <div>
           <h3 className="text-base font-semibold tracking-tight text-ink">Informasi Pelanggan</h3>
@@ -260,15 +260,15 @@ export function BookingClient({
           </div>
         </div>
 
-        {/* Pilihan model dengan gambar — geser ke samping */}
-        <div>
+        {/* Pilihan model dengan gambar — hanya strip ini yang geser ke samping */}
+        <div className="w-full min-w-0 max-w-full">
           <h3 className="text-base font-semibold tracking-tight text-ink">
             Pilih Model <span className="text-red-600">*</span>
           </h3>
           <div
             role="radiogroup"
             aria-label="Pilih model test drive"
-            className="-mx-4 mt-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0"
+            className="mt-2 flex w-full max-w-full snap-x gap-3 overflow-x-auto overscroll-x-contain pb-3"
           >
             {models.map((m) => {
               const aktif = m.id === modelId;

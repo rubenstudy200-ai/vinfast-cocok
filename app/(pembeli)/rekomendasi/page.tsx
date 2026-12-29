@@ -1,16 +1,38 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import {
+  DISCLAIMER_REKOMENDASI,
+  RecommendationClient,
+} from "@/components/recommendation/recommendation-client";
 import { requireRole } from "@/lib/auth/server";
 
-export const metadata: Metadata = { title: "Rekomendasi — VinFast Cocok" };
+export const metadata: Metadata = { title: "Rekomendasi Model — VinFast Cocok" };
 
 export default async function RekomendasiPage() {
   await requireRole(["pembeli"]);
+
   return (
-    <PlaceholderPage
-      step="Halaman calon pembeli"
-      title="Rekomendasi model"
-      description="Isi budget, jarak harian, jumlah penumpang, dan daya listrik rumah untuk mendapatkan maksimal 3 model dengan skor kecocokan berbasis aturan."
-    />
+    <section className="mx-auto max-w-5xl">
+      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+        Halaman calon pembeli
+      </p>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl">
+        Rekomendasi model VinFast
+      </h1>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+        Masukkan budget, jarak harian, jumlah penumpang, dan daya listrik rumah. Sistem
+        menghitung skor kecocokan tiap model dengan aturan berbobot, menampilkan maksimal 3
+        model terbaik, lalu meminta AI menjelaskan hasilnya dalam bahasa sederhana.
+      </p>
+      <p
+        role="note"
+        className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs leading-5 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+      >
+        {DISCLAIMER_REKOMENDASI}
+      </p>
+
+      <div className="mt-5">
+        <RecommendationClient />
+      </div>
+    </section>
   );
 }

@@ -11,14 +11,6 @@ import { useEffect, useRef } from "react";
  */
 const DURASI_LOOP_DETIK = 13;
 
-function ChevronDown() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="h-5 w-5">
-      <path d="M10 3.5v12M4.5 10.5 10 16l5.5-5.5" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  );
-}
-
 export function HeroVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -102,14 +94,6 @@ export function HeroVideo() {
         </div>
       </div>
 
-      {/* Petunjuk gulir ke bawah */}
-      <a
-        href="/rekomendasi"
-        aria-label="Mulai rekomendasi"
-        className="absolute bottom-6 left-1/2 z-20 hidden -translate-x-1/2 text-white/65 transition-colors hover:text-white sm:inline-flex"
-      >
-        <ChevronDown />
-      </a>
     </section>
   );
 }

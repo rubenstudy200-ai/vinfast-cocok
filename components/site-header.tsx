@@ -30,8 +30,8 @@ export function SiteHeader({
     role === "pembeli" ? "/" : role === "sales" ? "/sales/prospek" : "/admin";
   const menuPembeli = [
     { href: "/rekomendasi", label: "Rekomendasi" },
-    { href: "/booking", label: "Booking Test Drive" },
     { href: "/simulasi-biaya", label: "Simulasi Biaya" },
+    { href: "/booking", label: "Booking Test Drive" },
   ];
 
   const [unread, setUnread] = useState(initialUnread);

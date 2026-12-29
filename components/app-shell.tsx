@@ -27,11 +27,11 @@ export async function AppShell({
 }) {
   const pakaiSidebar = role === "sales" || role === "admin";
   const initialUnread =
-    role === "sales" ? await getUnreadNotificationCount(profile.id) : 0;
+    role === "admin" ? 0 : await getUnreadNotificationCount(profile.id);
 
   return (
     <div className="relative flex min-h-screen flex-col bg-paper text-ink">
-      <SiteHeader role={role} overlay={overlayHeader} />
+      <SiteHeader role={role} overlay={overlayHeader} initialUnread={initialUnread} />
 
       <div className="flex flex-1">
         {pakaiSidebar ? (

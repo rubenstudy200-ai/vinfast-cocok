@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Notifikasi — VinFast Cocok" };
 export default async function NotifikasiPage() {
   const current = await requireRole(["pembeli", "sales"]);
   if (current.profile.role === "pembeli") {
-    redirect("/#notifikasi");
+    redirect("/?inbox=1");
   }
 
   const supabase = await createClient();

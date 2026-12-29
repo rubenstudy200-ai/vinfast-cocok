@@ -16,7 +16,7 @@ export const NAV_ITEMS: Record<AppRole, readonly NavItem[]> = {
     { href: "/#rekomendasi", label: "Rekomendasi" },
     { href: "/#booking", label: "Booking" },
     { href: "/#simulasi-biaya", label: "Simulasi Biaya" },
-    { href: "/#notifikasi", label: "Notifikasi" },
+    { href: "/?inbox=1", label: "Inbox" },
   ],
   sales: [
     { href: "/sales/prospek", label: "Prospek" },

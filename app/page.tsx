@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { AppShell } from "@/components/app-shell";
@@ -16,10 +15,8 @@ import type {
   DealerOption,
 } from "@/components/chat/chat-client";
 import { FloatingChat } from "@/components/chat/floating-chat";
-import {
-  NotificationsClient,
-  type NotificationItem,
-} from "@/components/notifications/notifications-client";
+import { FloatingInbox, type InboxBooking } from "@/components/inbox/floating-inbox";
+import { type NotificationItem } from "@/components/notifications/notifications-client";
 import {
   RecommendationClient,
   type ShowcaseModel,
@@ -29,13 +26,8 @@ import {
   type SimulationModelOption,
 } from "@/components/simulation/cost-simulation-client";
 import { requireRole } from "@/lib/auth/server";
-import {
-  STATUS_BADGE_CLASS,
-  STATUS_LABEL,
-  isBookingStatus,
-} from "@/lib/booking/status";
+import { isBookingStatus } from "@/lib/booking/status";
 import { createClient } from "@/lib/supabase/server";
-import { formatJamSlot, formatTanggalPanjang } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "Dashboard — VinFast Cocok" };
 
@@ -81,10 +73,10 @@ function Section({
 export default async function PembeliDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ model?: string; chat?: string }>;
+  searchParams: Promise<{ model?: string; chat?: string; inbox?: string }>;
 }) {
   const current = await requireRole(["pembeli"]);
-  const { model: modelParam, chat: chatParam } = await searchParams;
+  const { model: modelParam, chat: chatParam, inbox: inboxParam } = await searchParams;
   const supabase = await createClient();
 
   const [
@@ -249,6 +241,14 @@ export default async function PembeliDashboardPage({
 
   const notifications = (notificationsRes.data ?? []) as unknown as NotificationItem[];
   const hasDocuments = (docsRes.count ?? 0) > 0;
+  const inboxBookings: InboxBooking[] = bookings.map((b) => ({
+    id: b.id,
+    model: modelMap.get(b.model_id) ?? "Model tidak tersedia",
+    dealer: dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia",
+    tanggal: b.tanggal,
+    slot: b.slot,
+    status: isBookingStatus(b.status) ? b.status : "diajukan",
+  }));
 
   if (notificationsRes.error) console.error("[dashboard] notifikasi:", notificationsRes.error.message);
   if (chatSessionsRes.error) console.error("[dashboard] chat:", chatSessionsRes.error.message);
@@ -274,120 +274,13 @@ export default async function PembeliDashboardPage({
               initialTelepon={current.profile.telepon}
             />
 
-            <div className="space-y-3 pt-2">
-              <h3 className="text-lg font-semibold text-ink">Booking saya</h3>
-              {bookings.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-6 text-center text-sm text-zinc-500">
-                  Belum ada booking test drive.
-                </p>
-              ) : (
-                <>
-                  {/* Mobile: daftar kartu agar tidak perlu geser tabel ke samping */}
-                  <ul className="space-y-2 sm:hidden">
-                    {bookings.map((b) => {
-                      const status = isBookingStatus(b.status) ? b.status : "diajukan";
-                      return (
-                        <li
-                          key={b.id}
-                          className="rounded-xl border border-zinc-200 bg-white p-4"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="font-semibold text-ink">
-                                {modelMap.get(b.model_id) ?? "Model tidak tersedia"}
-                              </p>
-                              <p className="mt-0.5 text-xs leading-5 text-zinc-500">
-                                {dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia"}
-                              </p>
-                            </div>
-                            <span
-                              className={`inline-block shrink-0 rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
-                            >
-                              {STATUS_LABEL[status]}
-                            </span>
-                          </div>
-                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-zinc-100 pt-3">
-                            <p className="text-sm text-zinc-700">
-                              {formatTanggalPanjang(b.tanggal)}{" "}
-                              <span className="text-zinc-500">· {formatJamSlot(b.slot)} WIB</span>
-                            </p>
-                            <Link
-                              href={`/booking/${b.id}`}
-                              className="shrink-0 text-sm font-medium text-blue-700 underline underline-offset-2"
-                            >
-                              Detail
-                            </Link>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  {/* Desktop: tabel */}
-                  <div className="hidden overflow-x-auto rounded-xl border border-zinc-200 bg-white sm:block">
-                    <table className="vf-table">
-                      <thead>
-                        <tr>
-                          <th>Model &amp; dealer</th>
-                          <th>Jadwal</th>
-                          <th>Status</th>
-                          <th>
-                            <span className="sr-only">Aksi</span>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {bookings.map((b) => {
-                          const status = isBookingStatus(b.status) ? b.status : "diajukan";
-                          return (
-                            <tr key={b.id}>
-                              <td>
-                                <p className="font-medium text-ink">
-                                  {modelMap.get(b.model_id) ?? "Model tidak tersedia"}
-                                </p>
-                                <p className="mt-0.5 text-xs text-zinc-500">
-                                  {dealerMap.get(b.dealer_id) ?? "Dealer tidak tersedia"}
-                                </p>
-                              </td>
-                              <td className="whitespace-nowrap">
-                                {formatTanggalPanjang(b.tanggal)}
-                                <span className="block text-xs text-zinc-500">
-                                  {formatJamSlot(b.slot)} WIB
-                                </span>
-                              </td>
-                              <td>
-                                <span
-                                  className={`inline-block rounded-md px-2 py-1 text-xs font-medium ${STATUS_BADGE_CLASS[status]}`}
-                                >
-                                  {STATUS_LABEL[status]}
-                                </span>
-                              </td>
-                              <td className="text-right">
-                                <Link
-                                  href={`/booking/${b.id}`}
-                                  className="font-medium text-blue-700 underline underline-offset-2"
-                                >
-                                  Detail
-                                </Link>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
-            </div>
           </section>
 
           <Section id="simulasi-biaya" title="Simulasi biaya">
             <CostSimulationClient models={simulationModels} />
           </Section>
 
-          <Section id="notifikasi" title="Notifikasi">
-            <NotificationsClient initialItems={notifications} />
-          </Section>
+
 
         </div>
       </AppShell>
@@ -398,6 +291,11 @@ export default async function PembeliDashboardPage({
         dealers={chatDealers}
         hasDocuments={hasDocuments}
         initialOpen={chatParam === "1"}
+      />
+      <FloatingInbox
+        initialNotifications={notifications}
+        bookings={inboxBookings}
+        initialOpen={inboxParam === "1"}
       />
     </>
   );

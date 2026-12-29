@@ -81,19 +81,65 @@ export function BookingClient({
   const [slotError, setSlotError] = useState<string | null>(null);
   const slotRequestSeq = useRef(0);
 
-  // Strip model: tanpa scrollbar, bisa di-swipe (touch) atau klik-tahan-geser (mouse).
+  // Strip model: tanpa scrollbar, swipe sentuh native, klik-tahan-geser + momentum,
+  // dan wheel mouse dihaluskan (animasi scroll mulus).
   const modelStripRef = useRef<HTMLDivElement>(null);
-  const dragStripRef = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
+  const dragStripRef = useRef({
+    active: false,
+    startX: 0,
+    scrollLeft: 0,
+    moved: false,
+    lastX: 0,
+    lastT: 0,
+    velocity: 0,
+  });
+  const stripRafRef = useRef<number | null>(null);
+  const stripTargetRef = useRef(0);
+
+  function batalkanAnimStrip() {
+    if (stripRafRef.current !== null) {
+      cancelAnimationFrame(stripRafRef.current);
+      stripRafRef.current = null;
+    }
+    stripTargetRef.current = modelStripRef.current?.scrollLeft ?? 0;
+  }
+
+  function animasiKeTarget(el: HTMLDivElement, target: number) {
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    const clamped = Math.min(max, Math.max(0, target));
+    const kurangiGerak = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (kurangiGerak) {
+      el.scrollLeft = clamped;
+      return;
+    }
+    stripTargetRef.current = clamped;
+    if (stripRafRef.current !== null) return;
+    const langkah = () => {
+      const sisa = stripTargetRef.current - el.scrollLeft;
+      if (Math.abs(sisa) < 0.6) {
+        el.scrollLeft = stripTargetRef.current;
+        stripRafRef.current = null;
+        return;
+      }
+      el.scrollLeft += sisa * 0.16;
+      stripRafRef.current = requestAnimationFrame(langkah);
+    };
+    stripRafRef.current = requestAnimationFrame(langkah);
+  }
 
   function mulaiGeser(e: ReactPointerEvent<HTMLDivElement>) {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
     const el = modelStripRef.current;
     if (!el) return;
+    batalkanAnimStrip();
     dragStripRef.current = {
       active: true,
       startX: e.clientX,
       scrollLeft: el.scrollLeft,
       moved: false,
+      lastX: e.clientX,
+      lastT: performance.now(),
+      velocity: 0,
     };
     try {
       el.setPointerCapture(e.pointerId);
@@ -111,6 +157,15 @@ export function BookingClient({
     if (drag.moved) {
       e.preventDefault();
       el.scrollLeft = drag.scrollLeft - dx;
+      // Catat kecepatan sesaat untuk momentum saat dilepas.
+      const now = performance.now();
+      const dt = now - drag.lastT;
+      if (dt > 0) {
+        const instan = ((e.clientX - drag.lastX) / dt) * 1000; // px/detik
+        drag.velocity = drag.velocity * 0.65 + instan * 0.35;
+        drag.lastX = e.clientX;
+        drag.lastT = now;
+      }
     }
   }
 
@@ -118,16 +173,66 @@ export function BookingClient({
     const drag = dragStripRef.current;
     if (!drag.active) return;
     drag.active = false;
+    const el = modelStripRef.current;
     try {
-      modelStripRef.current?.releasePointerCapture(e.pointerId);
+      el?.releasePointerCapture(e.pointerId);
     } catch {
       // abaikan
+    }
+    // Momentum: lanjutkan gerakan dengan deselerasi halus (seperti scroll fisik).
+    if (el && drag.moved && Math.abs(drag.velocity) > 40) {
+      const kurangiGerak = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (!kurangiGerak) {
+        let v = drag.velocity;
+        let prev = performance.now();
+        const max = Math.max(0, el.scrollWidth - el.clientWidth);
+        const glide = (now: number) => {
+          const dt = Math.min(0.05, (now - prev) / 1000);
+          prev = now;
+          const next = Math.min(max, Math.max(0, el.scrollLeft - v * dt));
+          const mentok = next === 0 || next === max;
+          el.scrollLeft = next;
+          v *= Math.exp(-4.2 * dt);
+          if (Math.abs(v) > 18 && !mentok) {
+            stripRafRef.current = requestAnimationFrame(glide);
+          } else {
+            stripRafRef.current = null;
+          }
+        };
+        stripRafRef.current = requestAnimationFrame(glide);
+      }
     }
     // Reset setelah event click selesai agar klik biasa tetap memilih model.
     window.setTimeout(() => {
       dragStripRef.current.moved = false;
     }, 0);
   }
+
+  // Wheel mouse di atas strip: animasikan scroll horizontal dengan mulus.
+  useEffect(() => {
+    const el = modelStripRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = Math.max(0, el.scrollWidth - el.clientWidth);
+      const delta = e.deltaY;
+      if ((delta < 0 && el.scrollLeft <= 0 && stripTargetRef.current <= 0) ||
+          (delta > 0 && el.scrollLeft >= max && stripTargetRef.current >= max)) {
+        return; // biarkan halaman menggulir vertikal di ujung strip
+      }
+      e.preventDefault();
+      const dasar = stripRafRef.current === null ? el.scrollLeft : stripTargetRef.current;
+      animasiKeTarget(el, Math.min(max, Math.max(0, dasar + delta * 1.25)));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    const onTouchStart = () => batalkanAnimStrip();
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      if (stripRafRef.current !== null) cancelAnimationFrame(stripRafRef.current);
+    };
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -336,7 +441,7 @@ export function BookingClient({
                 e.stopPropagation();
               }
             }}
-            className="vf-hide-scrollbar mt-2 flex w-full max-w-full cursor-grab select-none snap-x gap-3 overflow-x-auto overscroll-x-contain pb-1 active:cursor-grabbing"
+            className="vf-hide-scrollbar mt-2 flex w-full max-w-full cursor-grab select-none gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-1 active:cursor-grabbing"
           >
             {models.map((m) => {
               const aktif = m.id === modelId;
@@ -351,7 +456,7 @@ export function BookingClient({
                     setSuccess(null);
                   }}
                   disabled={submitting}
-                  className={`group relative flex w-36 shrink-0 snap-start flex-col overflow-hidden rounded-xl border-2 bg-white text-left shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 ${
+                  className={`group relative flex w-36 shrink-0 flex-col overflow-hidden rounded-xl border-2 bg-white text-left shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 ${
                     aktif
                       ? "border-[#1d4ed8] shadow-none"
                       : "border-zinc-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"

@@ -60,7 +60,7 @@ docs/
 PRD.md  AGENTS.md  README.md  .env.example  .gitignore
 ```
 
-**Status saat ini (akhir Langkah 1):** scaffold Next.js 16 (App Router, TypeScript, Tailwind) + `lib/supabase/` (client/server/admin); migrasi `car_models` + skema inti P1+P2 + RLS; data dummy (`data/dealers.json`, `scripts/seed.ts`, `scripts/check-supabase.ts`); halaman `/` placeholder. Fitur aplikasi (auth, rekomendasi, chat, booking, sales, admin) belum dibuat.
+**Status saat ini (akhir Langkah 4):** scaffold Next.js 16 + `lib/supabase/` + migrasi `car_models` & skema inti P1+P2 + RLS; data dummy & skrip seed; autentikasi Supabase (daftar, masuk, keluar) + guard role di `proxy.ts` dan `lib/auth/server.ts`; profil pembeli fungsional (nama, telepon); halaman placeholder tiap role (`/rekomendasi`, `/chat`, `/simulasi-biaya`, `/booking`, `/notifikasi`, `/profil`, `/sales/*`, `/admin/*`). Fitur inti (rekomendasi, chatbot RAG, simulasi biaya, booking, sales, admin) belum dibuat. Backend live Supabase belum diuji karena belum ada `.env`.
 
 ---
 

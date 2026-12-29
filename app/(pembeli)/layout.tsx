@@ -1,0 +1,16 @@
+import type { ReactNode } from "react";
+import { AppShell } from "@/components/app-shell";
+import { requireRole } from "@/lib/auth/server";
+
+// Halaman terproteksi wajib dirender per request (status login & role dari cookie).
+export const dynamic = "force-dynamic";
+
+/** Guard server: hanya role `pembeli` yang boleh mengakses halaman di grup ini. */
+export default async function PembeliLayout({ children }: { children: ReactNode }) {
+  const current = await requireRole(["pembeli"]);
+  return (
+    <AppShell role="pembeli" profile={current.profile}>
+      {children}
+    </AppShell>
+  );
+}

@@ -4,6 +4,7 @@ import { rapikanDokumenData } from "@/lib/admin/normalize";
 import { documentCreateSchema } from "@/lib/admin/schemas";
 import { reindexDocument } from "@/lib/rag/reindex";
 import { createClient } from "@/lib/supabase/server";
+import { invalidateCatalogCache } from "@/lib/data/catalog-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export async function POST(request: Request) {
       judul: data.judul,
       isi_markdown: data.isi_markdown,
     });
+    invalidateCatalogCache();
     return NextResponse.json(
       { ok: true, document: inserted, chunks: reindex.chunks },
       { status: 201 },

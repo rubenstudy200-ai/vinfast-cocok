@@ -4,41 +4,15 @@ import {
   type ShowcaseModel,
 } from "@/components/recommendation/recommendation-client";
 import { requireRole } from "@/lib/auth/server";
-import { createClient } from "@/lib/supabase/server";
+import { getCatalogModels } from "@/lib/data/catalog";
 
 export const metadata: Metadata = { title: "Rekomendasi — VinFast Cocok" };
 
 export default async function RekomendasiPage() {
   await requireRole(["pembeli"]);
-  const supabase = await createClient();
+  const modelsRaw = await getCatalogModels();
 
-  const { data, error } = await supabase
-    .from("car_models")
-    .select(
-      "id, slug, nama, varian, harga_otr, kursi, baterai_kwh, jarak_tempuh_km, standar_jarak, gambar_url, diambil_pada, sumber_url",
-    )
-    .eq("aktif", true)
-    .order("nama", { ascending: true })
-    .order("varian", { ascending: true });
-
-  if (error) console.error("[rekomendasi] model:", error.message);
-
-  const models: ShowcaseModel[] = (
-    (data ?? []) as unknown as Array<{
-      id: string;
-      slug: string;
-      nama: string;
-      varian: string | null;
-      harga_otr: number | string;
-      kursi: number | null;
-      baterai_kwh: number | string;
-      jarak_tempuh_km: number | string;
-      standar_jarak: string;
-      gambar_url: string | null;
-      diambil_pada: string | null;
-      sumber_url: string | null;
-    }>
-  ).map((m) => ({
+  const models: ShowcaseModel[] = modelsRaw.map((m) => ({
     id: m.id,
     slug: m.slug,
     nama: m.nama,

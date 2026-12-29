@@ -4,6 +4,7 @@ import { authorizeAdminApi, parseJsonBody } from "@/lib/admin/api";
 import { rapikanDealerData } from "@/lib/admin/normalize";
 import { dealerCreateSchema, dealerUpdateSchema } from "@/lib/admin/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { invalidateCatalogCache } from "@/lib/data/catalog-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -75,5 +76,6 @@ export async function PATCH(
     return NextResponse.json({ error: "Dealer tidak ditemukan." }, { status: 404 });
   }
 
+  invalidateCatalogCache();
   return NextResponse.json({ ok: true, dealer: data });
 }

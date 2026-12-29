@@ -4,7 +4,7 @@ import {
   type SimulationModelOption,
 } from "@/components/simulation/cost-simulation-client";
 import { requireRole } from "@/lib/auth/server";
-import { createClient } from "@/lib/supabase/server";
+import { getCatalogModels } from "@/lib/data/catalog";
 
 export const metadata: Metadata = { title: "Simulasi Biaya — VinFast Cocok" };
 
@@ -15,29 +15,9 @@ export default async function SimulasiBiayaPage({
 }) {
   await requireRole(["pembeli"]);
   const { model: modelParam } = await searchParams;
-  const supabase = await createClient();
+  const modelsRaw = await getCatalogModels();
 
-  const { data, error } = await supabase
-    .from("car_models")
-    .select("id, nama, varian, baterai_kwh, jarak_tempuh_km, standar_jarak, diambil_pada, sumber_url")
-    .eq("aktif", true)
-    .order("nama", { ascending: true })
-    .order("varian", { ascending: true });
-
-  if (error) console.error("[simulasi] model:", error.message);
-
-  const models: SimulationModelOption[] = (
-    (data ?? []) as unknown as Array<{
-      id: string;
-      nama: string;
-      varian: string | null;
-      baterai_kwh: number | string;
-      jarak_tempuh_km: number | string;
-      standar_jarak: string;
-      diambil_pada: string | null;
-      sumber_url: string | null;
-    }>
-  ).map((m) => ({
+  const models: SimulationModelOption[] = modelsRaw.map((m) => ({
     id: m.id,
     nama: m.nama,
     varian: m.varian ?? null,

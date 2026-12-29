@@ -138,6 +138,18 @@ export function ChatClient({
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, sending]);
 
+  // Pesan sesi terakhir dimuat di client setelah halaman tampil (tidak
+  // memblokir render server halaman pembeli).
+  const initialLoadRef = useRef(false);
+  useEffect(() => {
+    if (initialLoadRef.current) return;
+    initialLoadRef.current = true;
+    if (activeSessionId && messages.length === 0) {
+      void selectSession(activeSessionId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function selectSession(id: string) {
     if (id === activeSessionId && messages.length > 0) return;
     setLoadingSessionId(id);

@@ -5,17 +5,19 @@ import {
 import type { NotificationItem } from "@/components/notifications/notifications-client";
 import { requireRole } from "@/lib/auth/server";
 import { isBookingStatus } from "@/lib/booking/status";
+import { getCatalogDealers, getCatalogModels } from "@/lib/data/catalog";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * Server Component pemuat data Inbox (notifikasi + booking saya) untuk
- * halaman pembeli. Dipasang di layout pembeli dan halaman "/".
+ * halaman pembeli. Notifikasi & booking diambil paralel; nama model/dealer
+ * diambil dari cache katalog (tanpa query tambahan).
  */
 export async function FloatingInboxLoader({ initialOpen = false }: { initialOpen?: boolean }) {
   const current = await requireRole(["pembeli"]);
   const supabase = await createClient();
 
-  const [notificationsRes, bookingsRes] = await Promise.all([
+  const [notificationsRes, bookingsRes, models, dealers] = await Promise.all([
     supabase
       .from("notifications")
       .select("id, tipe, judul, isi, link, dibaca, created_at")
@@ -29,6 +31,8 @@ export async function FloatingInboxLoader({ initialOpen = false }: { initialOpen
       .order("tanggal", { ascending: false })
       .order("slot", { ascending: false })
       .limit(50),
+    getCatalogModels(),
+    getCatalogDealers(),
   ]);
 
   const bookings = (bookingsRes.data ?? []) as unknown as Array<{
@@ -39,32 +43,9 @@ export async function FloatingInboxLoader({ initialOpen = false }: { initialOpen
     slot: string;
     status: string;
   }>;
-  const modelIds = [...new Set(bookings.map((b) => b.model_id))];
-  const dealerIds = [...new Set(bookings.map((b) => b.dealer_id))];
 
-  const [bookingModelsRes, bookingDealersRes] = await Promise.all([
-    modelIds.length
-      ? supabase.from("car_models").select("id, nama, varian").in("id", modelIds)
-      : Promise.resolve({ data: [] }),
-    dealerIds.length
-      ? supabase.from("dealers").select("id, nama, kota").in("id", dealerIds)
-      : Promise.resolve({ data: [] }),
-  ]);
-
-  const modelMap = new Map(
-    ((bookingModelsRes.data ?? []) as unknown as Array<{
-      id: string;
-      nama: string;
-      varian: string | null;
-    }>).map((m) => [m.id, m.varian ? `${m.nama} ${m.varian}` : m.nama]),
-  );
-  const dealerMap = new Map(
-    ((bookingDealersRes.data ?? []) as unknown as Array<{
-      id: string;
-      nama: string;
-      kota: string;
-    }>).map((d) => [d.id, `${d.nama} · ${d.kota}`]),
-  );
+  const modelMap = new Map(models.map((m) => [m.id, m.varian ? `${m.nama} ${m.varian}` : m.nama]));
+  const dealerMap = new Map(dealers.map((d) => [d.id, `${d.nama} · ${d.kota}`]));
 
   const notifications = (notificationsRes.data ?? []) as unknown as NotificationItem[];
   const inboxBookings: InboxBooking[] = bookings.map((b) => ({

@@ -5,7 +5,7 @@ import {
   type BookingModelOption,
 } from "@/components/booking/booking-client";
 import { requireRole } from "@/lib/auth/server";
-import { createClient } from "@/lib/supabase/server";
+import { getCatalogDealers, getCatalogModels } from "@/lib/data/catalog";
 import { modelImageSrc } from "@/lib/utils/images";
 
 export const metadata: Metadata = { title: "Booking Test Drive — VinFast Cocok" };
@@ -17,54 +17,25 @@ export default async function BookingPage({
 }) {
   const current = await requireRole(["pembeli"]);
   const { model: modelParam } = await searchParams;
-  const supabase = await createClient();
 
-  const [modelsRes, dealersRes] = await Promise.all([
-    supabase
-      .from("car_models")
-      .select("id, slug, nama, varian, gambar_url")
-      .eq("aktif", true)
-      .order("nama", { ascending: true })
-      .order("varian", { ascending: true }),
-    supabase
-      .from("dealers")
-      .select("id, nama, kota, jam_buka, jam_tutup")
-      .eq("aktif", true)
-      .order("nama"),
+  const [modelsRaw, dealersRaw] = await Promise.all([
+    getCatalogModels(),
+    getCatalogDealers(),
   ]);
 
-  if (modelsRes.error) console.error("[booking] model:", modelsRes.error.message);
-  if (dealersRes.error) console.error("[booking] dealer:", dealersRes.error.message);
-
-  const models: BookingModelOption[] = (
-    (modelsRes.data ?? []) as unknown as Array<{
-      id: string;
-      slug: string;
-      nama: string;
-      varian: string | null;
-      gambar_url: string | null;
-    }>
-  ).map((m) => ({
+  const models: BookingModelOption[] = modelsRaw.map((m) => ({
     id: m.id,
     nama: m.nama,
     varian: m.varian ?? null,
     gambar_url: modelImageSrc({ slug: m.slug, gambar_url: m.gambar_url }),
   }));
 
-  const dealers: BookingDealerOption[] = (
-    (dealersRes.data ?? []) as unknown as Array<{
-      id: string;
-      nama: string;
-      kota: string;
-      jam_buka: string;
-      jam_tutup: string;
-    }>
-  ).map((d) => ({
+  const dealers: BookingDealerOption[] = dealersRaw.map((d) => ({
     id: d.id,
     nama: d.nama,
     kota: d.kota,
-    jam_buka: String(d.jam_buka),
-    jam_tutup: String(d.jam_tutup),
+    jam_buka: d.jam_buka,
+    jam_tutup: d.jam_tutup,
   }));
 
   return (

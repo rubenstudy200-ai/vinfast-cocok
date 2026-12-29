@@ -5,6 +5,7 @@ import { rapikanDokumenData } from "@/lib/admin/normalize";
 import { documentCreateSchema, documentUpdateSchema } from "@/lib/admin/schemas";
 import { reindexDocument } from "@/lib/rag/reindex";
 import { createClient } from "@/lib/supabase/server";
+import { invalidateCatalogCache } from "@/lib/data/catalog-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +80,7 @@ export async function PATCH(
       judul: data.judul,
       isi_markdown: data.isi_markdown,
     });
+    invalidateCatalogCache();
     return NextResponse.json({ ok: true, document: updated, chunks: reindex.chunks });
   } catch (err) {
     console.error(
@@ -134,5 +136,6 @@ export async function DELETE(
     return NextResponse.json({ error: "Dokumen tidak ditemukan." }, { status: 404 });
   }
 
+  invalidateCatalogCache();
   return NextResponse.json({ ok: true, id });
 }

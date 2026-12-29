@@ -4,6 +4,7 @@ import { authorizeAdminApi, parseJsonBody } from "@/lib/admin/api";
 import { rapikanModelData } from "@/lib/admin/normalize";
 import { modelCreateSchema, modelUpdateSchema } from "@/lib/admin/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { invalidateCatalogCache } from "@/lib/data/catalog-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -78,5 +79,6 @@ export async function PATCH(
     return NextResponse.json({ error: "Model tidak ditemukan." }, { status: 404 });
   }
 
+  invalidateCatalogCache();
   return NextResponse.json({ ok: true, model: data });
 }

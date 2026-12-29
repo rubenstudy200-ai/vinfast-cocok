@@ -3,6 +3,7 @@ import { authorizeAdminApi, parseJsonBody } from "@/lib/admin/api";
 import { rapikanModelData } from "@/lib/admin/normalize";
 import { modelCreateSchema } from "@/lib/admin/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { invalidateCatalogCache } from "@/lib/data/catalog-tags";
 
 export const dynamic = "force-dynamic";
 
@@ -43,5 +44,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Gagal menyimpan model." }, { status: 500 });
   }
 
+  invalidateCatalogCache();
   return NextResponse.json({ ok: true, model: data }, { status: 201 });
 }

@@ -8,7 +8,6 @@ import { keluarAction } from "@/app/(auth)/actions";
 import type { AppRole } from "@/lib/auth/roles";
 import { INBOX_OPEN_EVENT } from "@/lib/inbox-event";
 import { LOGIN_OPEN_EVENT } from "@/lib/login-event";
-import { NavIcon } from "./nav-icons";
 import { NOTIFICATIONS_CHANGED_EVENT } from "@/lib/notifications-event";
 
 /**
@@ -143,7 +142,6 @@ export function SiteHeader({
                         : "text-zinc-600 hover:bg-ink/[0.04] hover:text-ink"
                   }`}
                 >
-                  <NavIcon href={item.href} className="h-4 w-4 shrink-0" />
                   {item.label}
                 </Link>
               );
@@ -248,7 +246,6 @@ export function SiteHeader({
                       : "text-zinc-600 hover:bg-ink/[0.04] hover:text-ink"
                 }`}
               >
-                <NavIcon href={item.href} className="h-4 w-4 shrink-0" />
                 {item.label}
               </Link>
             );

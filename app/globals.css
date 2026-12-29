@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 /*
+ * Aplikasi selalu light mode. Varian `dark:` hanya aktif bila ada kelas `.dark`
+ * pada elemen/leluhur — kelas itu tidak pernah dipasang, sehingga preferensi
+ * mode gelap sistem operasi tidak mengubah tampilan.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
  * VinFast Cocok — Electric Showroom / Automotive Editorial
  * Token tema menimpa skala emerald & zinc bawaan Tailwind agar seluruh
  * halaman lama ikut memakai palet ink–paper–signal green dan sudut tegas.
@@ -55,13 +62,7 @@
 :root {
   --background: #f5f5f0;
   --foreground: #0a0d0c;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #080b09;
-    --foreground: #f2f4f0;
-  }
+  color-scheme: light;
 }
 
 html {
@@ -196,16 +197,6 @@ body {
     border-color: #98a19b;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .vf-btn-outline {
-      border-color: #2f3631;
-      color: #f2f4f0;
-    }
-    .vf-btn-outline:hover {
-      background: #1e2420;
-    }
-  }
-
   .vf-input {
     width: 100%;
     min-height: 2.75rem;
@@ -236,25 +227,10 @@ body {
     opacity: 0.6;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .vf-input {
-      border-color: #2f3631;
-      background: #080b09;
-      color: #f2f4f0;
-    }
-  }
-
   .vf-card {
     border: 1px solid #d8dbd5;
     border-radius: 3px;
     background: #ffffff;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .vf-card {
-      border-color: #1e2420;
-      background: #111513;
-    }
   }
 
   .vf-image-zoom img {

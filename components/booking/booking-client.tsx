@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { ModelImage } from "@/components/media/model-image";
 import type { SlotAvailability } from "@/lib/booking/time";
 import { todayWib } from "@/lib/booking/time";
@@ -74,6 +81,54 @@ export function BookingClient({
   const [slotError, setSlotError] = useState<string | null>(null);
   const slotRequestSeq = useRef(0);
 
+  // Strip model: tanpa scrollbar, bisa di-swipe (touch) atau klik-tahan-geser (mouse).
+  const modelStripRef = useRef<HTMLDivElement>(null);
+  const dragStripRef = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
+
+  function mulaiGeser(e: ReactPointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const el = modelStripRef.current;
+    if (!el) return;
+    dragStripRef.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    };
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      // abaikan bila pointer capture tidak didukung
+    }
+  }
+
+  function lanjutGeser(e: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragStripRef.current;
+    const el = modelStripRef.current;
+    if (!drag.active || !el) return;
+    const dx = e.clientX - drag.startX;
+    if (Math.abs(dx) > 5) drag.moved = true;
+    if (drag.moved) {
+      e.preventDefault();
+      el.scrollLeft = drag.scrollLeft - dx;
+    }
+  }
+
+  function selesaiGeser(e: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragStripRef.current;
+    if (!drag.active) return;
+    drag.active = false;
+    try {
+      modelStripRef.current?.releasePointerCapture(e.pointerId);
+    } catch {
+      // abaikan
+    }
+    // Reset setelah event click selesai agar klik biasa tetap memilih model.
+    window.setTimeout(() => {
+      dragStripRef.current.moved = false;
+    }, 0);
+  }
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{ id: string; tanggal: string; slot: string } | null>(
@@ -137,8 +192,14 @@ export function BookingClient({
       setError("Nama lengkap minimal 2 karakter.");
       return;
     }
-    if (telepon.trim() && !/^[0-9+\-\s()]{1,20}$/.test(telepon.trim())) {
-      setError("Nomor telepon hanya boleh berisi angka, spasi, +, -, tanda kurung (maks 20 karakter).");
+    if (!telepon.trim()) {
+      setError("Nomor telepon wajib diisi.");
+      return;
+    }
+    if (!/^[0-9+\-\s()]{8,20}$/.test(telepon.trim())) {
+      setError(
+        "Nomor telepon 8–20 karakter, hanya angka, spasi, +, -, tanda kurung.",
+      );
       return;
     }
     if (!modelId) {
@@ -173,7 +234,7 @@ export function BookingClient({
           tanggal,
           slot,
           nama: nama.trim(),
-          telepon: telepon.trim() ? telepon.trim() : null,
+          telepon: telepon.trim(),
           catatan: null,
           consent: true,
         }),
@@ -236,13 +297,15 @@ export function BookingClient({
             </div>
             <div className="vf-field">
               <label htmlFor="telepon" className="vf-field-label">
-                Nomor telepon <span className="font-normal text-zinc-500">(opsional)</span>
+                Nomor telepon <span className="text-red-600">*</span>
               </label>
               <input
                 id="telepon"
                 name="telepon"
                 type="tel"
                 autoComplete="tel"
+                required
+                minLength={8}
                 maxLength={20}
                 value={telepon}
                 onChange={(e) => setTelepon(e.target.value)}
@@ -260,9 +323,20 @@ export function BookingClient({
             Pilih Model <span className="text-red-600">*</span>
           </h3>
           <div
+            ref={modelStripRef}
             role="radiogroup"
             aria-label="Pilih model test drive"
-            className="mt-2 flex w-full max-w-full snap-x gap-3 overflow-x-auto overscroll-x-contain pb-3"
+            onPointerDown={mulaiGeser}
+            onPointerMove={lanjutGeser}
+            onPointerUp={selesaiGeser}
+            onPointerCancel={selesaiGeser}
+            onClickCapture={(e) => {
+              if (dragStripRef.current.moved) {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            }}
+            className="vf-hide-scrollbar mt-2 flex w-full max-w-full cursor-grab select-none snap-x gap-3 overflow-x-auto overscroll-x-contain pb-1 active:cursor-grabbing"
           >
             {models.map((m) => {
               const aktif = m.id === modelId;

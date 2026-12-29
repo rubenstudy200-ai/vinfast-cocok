@@ -22,19 +22,14 @@ export const createBookingSchema = z.object({
     .min(2, "Nama minimal 2 karakter.")
     .max(80, "Nama maksimal 80 karakter."),
   telepon: z
-    .union([
-      z
-        .string()
-        .trim()
-        .max(20, "Nomor telepon maksimal 20 karakter.")
-        .regex(
-          /^[0-9+\-\s()]*$/,
-          "Nomor telepon hanya boleh berisi angka, spasi, +, -, tanda kurung.",
-        ),
-      z.null(),
-    ])
-    .optional()
-    .transform((v) => (v && v.trim() ? v.trim() : null)),
+    .string()
+    .trim()
+    .min(1, "Nomor telepon wajib diisi.")
+    .max(20, "Nomor telepon maksimal 20 karakter.")
+    .regex(
+      /^[0-9+\-\s()]{8,20}$/,
+      "Nomor telepon 8–20 karakter, hanya angka, spasi, +, -, tanda kurung.",
+    ),
   catatan: z
     .union([
       z.string().trim().max(500, "Catatan maksimal 500 karakter."),

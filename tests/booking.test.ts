@@ -387,6 +387,12 @@ describe("validasi input booking (Zod)", () => {
     expect(createBookingSchema.safeParse({ ...valid, dealer_id: "abc" }).success).toBe(false);
     expect(createBookingSchema.safeParse({ ...valid, tanggal: "2026-02-30" }).success).toBe(false);
     expect(createBookingSchema.safeParse({ ...valid, slot: "25:00" }).success).toBe(false);
+    // Nomor telepon wajib diisi (bukan opsional).
+    expect(createBookingSchema.safeParse({ ...valid, telepon: "" }).success).toBe(false);
+    expect(createBookingSchema.safeParse({ ...valid, telepon: "   " }).success).toBe(false);
+    expect(createBookingSchema.safeParse({ ...valid, telepon: null }).success).toBe(false);
+    expect(createBookingSchema.safeParse({ ...valid, telepon: "123" }).success).toBe(false);
+    expect(createBookingSchema.safeParse({ ...valid, telepon: "081234567890" }).success).toBe(true);
     expect(createBookingSchema.safeParse({ ...valid, catatan: "x".repeat(501) }).success).toBe(
       false,
     );

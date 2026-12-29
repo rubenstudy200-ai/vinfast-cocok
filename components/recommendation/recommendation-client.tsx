@@ -243,7 +243,7 @@ function RecommendationCard({
           Booking test drive
         </Link>
         <Link
-          href="/simulasi-biaya"
+          href={`/simulasi-biaya?model=${encodeURIComponent(model.id)}`}
           className="vf-btn vf-btn-outline !px-2.5 !text-[13px]"
         >
           Simulasi biaya

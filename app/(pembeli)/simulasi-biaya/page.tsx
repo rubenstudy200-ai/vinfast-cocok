@@ -8,8 +8,13 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Simulasi Biaya — VinFast Cocok" };
 
-export default async function SimulasiBiayaPage() {
+export default async function SimulasiBiayaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ model?: string }>;
+}) {
   await requireRole(["pembeli"]);
+  const { model: modelParam } = await searchParams;
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -53,7 +58,7 @@ export default async function SimulasiBiayaPage() {
           Perkirakan biaya kepemilikan mobil listrik VinFast pilihan Anda per bulan dan per tahun.
         </p>
       </header>
-      <CostSimulationClient models={models} />
+      <CostSimulationClient models={models} initialModelId={modelParam} />
     </div>
   );
 }

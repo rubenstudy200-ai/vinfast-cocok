@@ -26,8 +26,18 @@ function namaLengkap(m: { nama: string; varian: string | null }): string {
   return m.varian ? `${m.nama} ${m.varian}` : m.nama;
 }
 
-export function CostSimulationClient({ models }: { models: SimulationModelOption[] }) {
-  const [modelId, setModelId] = useState(models[0]?.id ?? "");
+export function CostSimulationClient({
+  models,
+  initialModelId,
+}: {
+  models: SimulationModelOption[];
+  initialModelId?: string;
+}) {
+  const [modelId, setModelId] = useState(
+    initialModelId && models.some((m) => m.id === initialModelId)
+      ? initialModelId
+      : (models[0]?.id ?? ""),
+  );
   const [kmPerHari, setKmPerHari] = useState("40");
   const [tarifListrik, setTarifListrik] = useState(String(BIAYA_DEFAULTS.tarifListrikPerKwh));
   const [hargaBensin, setHargaBensin] = useState(String(BIAYA_DEFAULTS.hargaBensinPerLiter));

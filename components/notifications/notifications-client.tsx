@@ -36,7 +36,6 @@ export function NotificationsClient({ initialItems }: { initialItems: Notificati
   const [busyId, setBusyId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastSynced, setLastSynced] = useState<Date | null>(null);
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -45,7 +44,6 @@ export function NotificationsClient({ initialItems }: { initialItems: Notificati
       const data = (await res.json().catch(() => ({}))) as { items?: NotificationItem[] };
       if (Array.isArray(data.items)) {
         setItems(data.items);
-        setLastSynced(new Date());
         announceChange();
       }
     } catch {
@@ -105,15 +103,7 @@ export function NotificationsClient({ initialItems }: { initialItems: Notificati
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400" role="status">
-          {unread > 0 ? `${unread} notifikasi belum dibaca` : "Semua notifikasi sudah dibaca"}
-          <span className="text-xs text-zinc-500">
-            {" "}
-            · diperbarui otomatis tiap 30 detik
-            {lastSynced ? ` · sinkron ${formatTanggalWaktu(lastSynced.toISOString())}` : ""}
-          </span>
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-3">
         <button
           type="button"
           onClick={markAllRead}

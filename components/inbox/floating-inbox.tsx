@@ -115,8 +115,7 @@ export function FloatingInbox({
           >
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3">
               <div className="min-w-0">
-                <p className="text-base font-semibold tracking-tight text-ink">Inbox</p>
-                <p className="text-xs text-zinc-500">Notifikasi dan booking test drive Anda.</p>
+                <p className="text-2xl font-bold leading-tight tracking-tight text-ink">Inbox</p>
               </div>
               <button
                 type="button"

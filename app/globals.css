@@ -1,25 +1,304 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * VinFast Cocok — Electric Showroom / Automotive Editorial
+ * Token tema menimpa skala emerald & zinc bawaan Tailwind agar seluruh
+ * halaman lama ikut memakai palet ink–paper–signal green dan sudut tegas.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Arial, sans-serif;
+  --font-display: var(--font-barlow), "Arial Narrow", Arial, sans-serif;
+
+  --color-paper: #f5f5f0;
+  --color-ink: #0a0d0c;
+  --color-ink-soft: #111513;
+  --color-volt: #8ce3ab;
+
+  /* Signal green (VinFast-inspired) menggantikan emerald */
+  --color-emerald-50: #eaf5ee;
+  --color-emerald-100: #d3eadb;
+  --color-emerald-200: #a9d6b9;
+  --color-emerald-300: #7cc79a;
+  --color-emerald-400: #46b276;
+  --color-emerald-500: #17a65b;
+  --color-emerald-600: #0f8a4b;
+  --color-emerald-700: #0b7a43;
+  --color-emerald-800: #085f36;
+  --color-emerald-900: #074a2b;
+  --color-emerald-950: #05281a;
+
+  /* Warm neutral menggantikan zinc */
+  --color-zinc-50: #f5f5f0;
+  --color-zinc-100: #e9ebe6;
+  --color-zinc-200: #d8dbd5;
+  --color-zinc-300: #c4cac4;
+  --color-zinc-400: #98a19b;
+  --color-zinc-500: #6b756f;
+  --color-zinc-600: #4a544e;
+  --color-zinc-700: #2f3631;
+  --color-zinc-800: #1e2420;
+  --color-zinc-900: #111513;
+  --color-zinc-950: #080b09;
+
+  /* Geometri otomotif: sudut tegas, bukan kartu bulat generik */
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
+  --radius-3xl: 4px;
+
+  --ease-vf: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+:root {
+  --background: #f5f5f0;
+  --foreground: #0a0d0c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #080b09;
+    --foreground: #f2f4f0;
   }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: #17a65b;
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid #17a65b;
+  outline-offset: 3px;
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .vf-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .vf-eyebrow::before {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  .vf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-vf),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .vf-btn:active {
+    transform: scale(0.98);
+  }
+
+  .vf-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .vf-btn-primary {
+    background: #0b7a43;
+    border-color: #0b7a43;
+    color: #ffffff;
+  }
+
+  .vf-btn-primary:hover {
+    background: #085f36;
+    border-color: #085f36;
+  }
+
+  .vf-btn-dark {
+    background: #0a0d0c;
+    border-color: #0a0d0c;
+    color: #ffffff;
+  }
+
+  .vf-btn-dark:hover {
+    background: #1e2420;
+    border-color: #1e2420;
+  }
+
+  .vf-btn-light {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #0a0d0c;
+  }
+
+  .vf-btn-light:hover {
+    background: #e9ebe6;
+    border-color: #e9ebe6;
+  }
+
+  .vf-btn-ghost-light {
+    background: rgba(10, 13, 12, 0.18);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #ffffff;
+    backdrop-filter: blur(6px);
+  }
+
+  .vf-btn-ghost-light:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #ffffff;
+  }
+
+  .vf-btn-outline {
+    background: transparent;
+    border-color: #c4cac4;
+    color: #111513;
+  }
+
+  .vf-btn-outline:hover {
+    background: #e9ebe6;
+    border-color: #98a19b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .vf-btn-outline {
+      border-color: #2f3631;
+      color: #f2f4f0;
+    }
+    .vf-btn-outline:hover {
+      background: #1e2420;
+    }
+  }
+
+  .vf-input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #c4cac4;
+    border-radius: 2px;
+    background: #ffffff;
+    color: #0a0d0c;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    outline: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .vf-input::placeholder {
+    color: #8d9691;
+  }
+
+  .vf-input:focus {
+    border-color: #0f8a4b;
+    box-shadow: 0 0 0 3px rgba(23, 166, 91, 0.18);
+  }
+
+  .vf-input:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .vf-input {
+      border-color: #2f3631;
+      background: #080b09;
+      color: #f2f4f0;
+    }
+  }
+
+  .vf-card {
+    border: 1px solid #d8dbd5;
+    border-radius: 3px;
+    background: #ffffff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .vf-card {
+      border-color: #1e2420;
+      background: #111513;
+    }
+  }
+
+  .vf-image-zoom img {
+    transition: transform 500ms var(--ease-vf);
+  }
+
+  .vf-image-zoom:hover img {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes vf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vf-rise {
+  animation: vf-rise 700ms var(--ease-vf) both;
+}
+
+.vf-rise-delay-1 {
+  animation-delay: 90ms;
+}
+
+.vf-rise-delay-2 {
+  animation-delay: 170ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

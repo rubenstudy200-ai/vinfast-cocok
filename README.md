@@ -16,6 +16,14 @@ biaya kepemilikan, serta mengelola booking test drive dan prospek untuk sales.
 - **Vercel:** https://vinfast-cocok.vercel.app
 - **Repositori GitHub:** https://github.com/rubenstudy200-ai/vinfast-cocok
 
+## Aset gambar
+
+Foto kendaraan dan fasilitas di `public/images/vinfast/` diunduh dari halaman
+resmi VinFast Indonesia (About Us dan halaman model) untuk keperluan proyek
+akademik ini; VinFast tetap merek milik VinFast Auto dan proyek ini bukan situs
+resmi VinFast. Materi yang belum tersedia ditampilkan sebagai placeholder
+berlabel jelas, bukan gambar atau data karangan.
+
 ## Fitur utama
 
 - **Rekomendasi model** (`/rekomendasi`): skor aturan 4 faktor berbobot (budget

@@ -79,7 +79,7 @@ export default async function MasukPage({
         </p>
       ) : null}
       <DemoLoginButtons availability={demoAvailability} next={next} />
-      <div className="mb-5 flex items-center gap-3 text-xs text-zinc-500">
+      <div className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
         <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
         atau masuk manual
         <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />

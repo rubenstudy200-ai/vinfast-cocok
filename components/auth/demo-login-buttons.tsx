@@ -7,25 +7,10 @@ import {
   type DemoAccount,
   type DemoAccountId,
 } from "@/lib/auth/demo-accounts";
-import { ROLE_LABEL, type AppRole } from "@/lib/auth/roles";
+import { ROLE_LABEL } from "@/lib/auth/roles";
 import type { AuthActionState } from "@/lib/auth/types";
 
 const initialState: AuthActionState = {};
-
-const ROLE_STYLE: Record<AppRole, string> = {
-  admin:
-    "border-violet-200 bg-violet-50 hover:bg-violet-100 dark:border-violet-900 dark:bg-violet-950/50 dark:hover:bg-violet-950",
-  sales:
-    "border-sky-200 bg-sky-50 hover:bg-sky-100 dark:border-sky-900 dark:bg-sky-950/50 dark:hover:bg-sky-950",
-  pembeli:
-    "border-emerald-200 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/50 dark:hover:bg-emerald-950",
-};
-
-const ROLE_BADGE: Record<AppRole, string> = {
-  admin: "bg-violet-200 text-violet-900 dark:bg-violet-900 dark:text-violet-100",
-  sales: "bg-sky-200 text-sky-900 dark:bg-sky-900 dark:text-sky-100",
-  pembeli: "bg-emerald-200 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100",
-};
 
 function DemoAccountButton({
   account,
@@ -51,27 +36,25 @@ function DemoAccountButton({
               ? `Masuk sebagai ${account.label} (${account.email})`
               : `Password akun demo belum diatur (${account.envKey})`
           }
-          className={`w-full rounded-xl border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${ROLE_STYLE[account.role]}`}
+          className="group flex h-full w-full flex-col border border-zinc-200 bg-white p-3.5 text-left transition-colors duration-150 hover:border-emerald-600 hover:bg-paper disabled:cursor-not-allowed disabled:opacity-55 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-500 dark:hover:bg-zinc-950"
         >
-          <span className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <span className="flex w-full items-center justify-between gap-2">
+            <span className="font-display text-base font-semibold uppercase tracking-[0.03em] text-ink group-hover:text-emerald-800 dark:text-zinc-100 dark:group-hover:text-emerald-300">
               {pending ? "Memproses…" : account.label}
             </span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${ROLE_BADGE[account.role]}`}
-            >
+            <span className="rounded-sm border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
               {ROLE_LABEL[account.role]}
             </span>
           </span>
-          <span className="mt-0.5 block truncate text-xs text-zinc-600 dark:text-zinc-400">
+          <span className="mt-1 block truncate text-xs text-zinc-500 dark:text-zinc-400">
             {account.email}
           </span>
-          <span className="mt-1 block text-[11px] leading-4 text-zinc-500">
+          <span className="mt-1.5 block text-[11px] leading-4 text-zinc-500 dark:text-zinc-400">
             {account.description}
           </span>
           {!available ? (
-            <span className="mt-1 block text-[11px] font-medium text-amber-700 dark:text-amber-400">
-              Belum tersedia (env {account.envKey} belum diisi di server)
+            <span className="mt-1.5 block text-[10px] font-medium uppercase tracking-[0.1em] text-amber-700 dark:text-amber-400">
+              Belum tersedia — env {account.envKey} kosong
             </span>
           ) : null}
         </button>
@@ -79,7 +62,7 @@ function DemoAccountButton({
       {state.error ? (
         <p
           role="alert"
-          className="mt-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="mt-1.5 rounded-sm border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
         >
           {state.error}
         </p>
@@ -100,15 +83,20 @@ export function DemoLoginButtons({
   next?: string;
 }) {
   return (
-    <section aria-labelledby="demo-login-heading" className="mb-5">
-      <h2
-        id="demo-login-heading"
-        className="text-sm font-semibold text-zinc-900 dark:text-zinc-100"
-      >
-        Masuk cepat dengan akun demo
-      </h2>
+    <section aria-labelledby="demo-login-heading" className="mb-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          id="demo-login-heading"
+          className="font-display text-lg font-semibold uppercase tracking-[0.04em] text-ink dark:text-zinc-100"
+        >
+          Masuk cepat dengan akun demo
+        </h2>
+        <span className="rounded-sm border border-zinc-200 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:border-zinc-700">
+          Data dummy
+        </span>
+      </div>
       <p className="mt-1 text-xs leading-5 text-zinc-500">
-        Data dummy untuk uji coba. Password tidak ditampilkan; tombol memakai kredensial
+        Pilih role untuk uji coba. Password tidak ditampilkan; tombol membaca kredensial
         dari environment server.
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">

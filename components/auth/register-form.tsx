@@ -7,9 +7,9 @@ import type { AuthActionState } from "@/lib/auth/types";
 
 const initialState: AuthActionState = {};
 
-const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
-const labelClass = "mb-1 block text-sm font-medium text-zinc-800 dark:text-zinc-200";
+const inputClass = "vf-input";
+const labelClass =
+  "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-600 dark:text-zinc-400";
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(daftarAction, initialState);
@@ -87,7 +87,7 @@ export function RegisterForm() {
       {state.error ? (
         <p
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
         >
           {state.error}
         </p>
@@ -96,7 +96,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="vf-btn vf-btn-primary w-full"
       >
         {pending ? "Memproses…" : "Daftar"}
       </button>

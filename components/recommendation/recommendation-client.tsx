@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { ModelImage } from "@/components/media/model-image";
 import { DAYA_RUMAH_VA_OPTIONS, SCORE_WEIGHTS } from "@/lib/scoring/constants";
+import { modelImageSrc } from "@/lib/utils/images";
 import type {
   RecommendationResponse,
   RecommendationResultItem,
@@ -62,7 +64,18 @@ function RecommendationCard({ item }: { item: RecommendationResultItem }) {
       : "data belum tersedia";
 
   return (
-    <article className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="relative aspect-[16/7] w-full bg-[#e9ebe6]">
+        <ModelImage
+          src={modelImageSrc(model)}
+          alt={`${namaLengkap(item)} — foto resmi VinFast`}
+          className="h-full w-full object-contain p-4 sm:p-6"
+        />
+        <span className="absolute left-4 top-4 rounded-sm bg-ink/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white">
+          {item.model.standar_jarak ?? "NEDC"}
+        </span>
+      </div>
+      <div className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
@@ -200,6 +213,7 @@ function RecommendationCard({ item }: { item: RecommendationResultItem }) {
         >
           Tanya chatbot
         </Link>
+      </div>
       </div>
     </article>
   );

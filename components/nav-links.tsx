@@ -89,7 +89,7 @@ export function NavLinks({
   }, [hasNotifications]);
 
   return (
-    <nav aria-label="Navigasi utama" className="flex gap-1 overflow-x-auto">
+    <nav aria-label="Navigasi utama" className="flex gap-0.5 overflow-x-auto">
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         const showBadge = item.href === "/notifikasi" && unread > 0;
@@ -98,18 +98,16 @@ export function NavLinks({
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            aria-label={
-              showBadge ? `${item.label} (${unread} belum dibaca)` : undefined
-            }
+            aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
             className={
               active
-                ? "inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                : "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                ? "relative inline-flex shrink-0 items-center gap-1.5 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-emerald-400"
+                : "relative inline-flex shrink-0 items-center gap-1.5 px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400 transition-colors duration-150 hover:bg-white/5 hover:text-white"
             }
           >
             {item.label}
             {showBadge ? (
-              <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+              <span className="rounded-sm bg-emerald-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-ink">
                 {unread > 99 ? "99+" : unread}
               </span>
             ) : null}

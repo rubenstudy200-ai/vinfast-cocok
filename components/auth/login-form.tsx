@@ -70,7 +70,7 @@ export function LoginForm({ next }: { next?: string }) {
         Belum punya akun?{" "}
         <Link
           href="/daftar"
-          className="font-medium text-emerald-700 underline underline-offset-2 hover:text-emerald-800 dark:text-emerald-400"
+          className="font-medium text-[#1d4ed8] underline underline-offset-2 hover:text-blue-800"
         >
           Daftar sebagai calon pembeli
         </Link>

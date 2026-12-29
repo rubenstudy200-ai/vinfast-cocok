@@ -67,7 +67,7 @@ export default async function proxy(request: NextRequest) {
       const next = request.nextUrl.search
         ? `${pathname}${request.nextUrl.search}`
         : pathname;
-      return redirectWithCookies(`/masuk?next=${encodeURIComponent(next)}`);
+      return redirectWithCookies(`/?login=1&next=${encodeURIComponent(next)}`);
     }
     return response;
   }

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { keluarAction } from "@/app/(auth)/actions";
 import type { AppRole } from "@/lib/auth/roles";
 import { INBOX_OPEN_EVENT } from "@/lib/inbox-event";
+import { LOGIN_OPEN_EVENT } from "@/lib/login-event";
 import { NOTIFICATIONS_CHANGED_EVENT } from "@/lib/notifications-event";
 
 /**
@@ -89,7 +90,7 @@ export function SiteHeader({
         overlay ? "absolute" : "sticky"
       } inset-x-0 top-0 z-40 ${
         overlay
-          ? "bg-[linear-gradient(to_bottom,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.42)_55%,rgba(0,0,0,0)_100%)] text-white"
+          ? "bg-[linear-gradient(to_bottom,rgba(0,0,0,0.82)_0%,rgba(0,0,0,0.66)_18%,rgba(0,0,0,0.46)_38%,rgba(0,0,0,0.26)_58%,rgba(0,0,0,0.1)_78%,rgba(0,0,0,0.02)_92%,rgba(0,0,0,0)_100%)] text-white"
           : "vf-material border-b border-zinc-200/80 text-ink"
       }`}
     >
@@ -190,16 +191,20 @@ export function SiteHeader({
             </button>
           ) : null}
           {role === null ? (
-            <Link
-              href="/masuk"
+            <button
+              type="button"
+              onClick={() => {
+                const ev = new CustomEvent(LOGIN_OPEN_EVENT, { cancelable: true });
+                if (window.dispatchEvent(ev)) router.push("/masuk");
+              }}
               className={
                 overlay
-                  ? "inline-flex min-h-[44px] items-center rounded-lg border border-white/40 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
+                  ? "inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border border-white/40 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
                   : "vf-btn vf-btn-primary !min-h-[44px] !px-4 !text-sm"
               }
             >
               Masuk
-            </Link>
+            </button>
           ) : (
             <form action={keluarAction}>
               <button

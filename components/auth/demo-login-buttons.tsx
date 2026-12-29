@@ -71,6 +71,43 @@ function DemoAccountButton({
   );
 }
 
+function CompactDemoButton({
+  account,
+  available,
+  next,
+}: {
+  account: DemoAccount;
+  available: boolean;
+  next?: string;
+}) {
+  const [state, formAction, pending] = useActionState(masukDemoAction, initialState);
+  return (
+    <div>
+      <form action={formAction}>
+        <input type="hidden" name="accountId" value={account.id} />
+        {next ? <input type="hidden" name="next" value={next} /> : null}
+        <button
+          type="submit"
+          disabled={pending || !available}
+          title={
+            available
+              ? `Masuk sebagai ${account.label} (${account.email})`
+              : `Password akun demo belum diatur (${account.envKey})`
+          }
+          className="inline-flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-2 text-sm font-semibold text-ink transition-colors hover:border-[#1d4ed8] hover:bg-blue-50 hover:text-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {pending ? "Memproses…" : account.label}
+        </button>
+      </form>
+      {state.error ? (
+        <p role="alert" className="mt-1.5 text-[11px] leading-4 text-red-700">
+          {state.error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * Pilihan akun demo untuk masuk cepat. Hanya mengirim `accountId` ke server
  * action; password demo dibaca server dari env DEMO_*_PASSWORD.
@@ -78,10 +115,31 @@ function DemoAccountButton({
 export function DemoLoginButtons({
   availability,
   next,
+  compact = false,
 }: {
   availability: Partial<Record<DemoAccountId, boolean>>;
   next?: string;
+  /** Versi ringkas untuk pop-up login: hanya nama role, tanpa deskripsi. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <section aria-label="Masuk cepat dengan akun demo">
+        <p className="mb-2 text-xs font-medium text-zinc-500">Masuk cepat akun demo</p>
+        <div className="grid grid-cols-3 gap-2">
+          {DEMO_ACCOUNTS.map((account) => (
+            <CompactDemoButton
+              key={account.id}
+              account={account}
+              available={availability[account.id] === true}
+              next={next}
+            />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section aria-labelledby="demo-login-heading" className="mb-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

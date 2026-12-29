@@ -65,8 +65,8 @@ export async function requireRole(
 
   const current = await getCurrentUser();
   if (!current) {
-    const next = currentPath ? `?next=${encodeURIComponent(currentPath)}` : "";
-    redirect(`/masuk${next}`);
+    const next = currentPath ? `&next=${encodeURIComponent(currentPath)}` : "";
+    redirect(`/?login=1${next}`);
   }
 
   if (!allowed.includes(current.profile.role)) {

@@ -20,14 +20,14 @@ export const metadata: Metadata = { title: "Beranda — VinFast Cocok" };
 export default async function PembeliHomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ chat?: string; inbox?: string }>;
+  searchParams: Promise<{ chat?: string; inbox?: string; login?: string; next?: string }>;
 }) {
   const current = await getCurrentUser();
   if (current && current.profile.role !== "pembeli") {
     redirect(homeForRole(current.profile.role));
   }
   const pembeli = current?.profile.role === "pembeli" ? current : null;
-  const { chat, inbox } = await searchParams;
+  const { chat, inbox, login, next } = await searchParams;
 
   return (
     <>
@@ -36,6 +36,8 @@ export default async function PembeliHomePage({
         role={pembeli ? "pembeli" : null}
         profile={pembeli?.profile ?? null}
         overlayHeader
+        loginOpen={login === "1"}
+        loginNext={next}
       >
         <HeroVideo />
       </AppShell>

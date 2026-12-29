@@ -599,3 +599,48 @@ body {
     animation: none;
   }
 }
+
+/* ===== Penyelarasan global: select arrow, tombol no-wrap, focus ring, no horizontal scroll ===== */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Ikon dropdown (chevron) di kanan select sejajar vertikal & tidak menimpa teks */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5 10 12.5 15 7.5' stroke='%236b7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 16px 16px;
+  padding-right: 2.5rem !important;
+}
+
+select:disabled {
+  opacity: 0.6;
+}
+
+/* Teks tombol tidak pernah wrap */
+.vf-btn,
+button[type="submit"] {
+  white-space: nowrap;
+}
+
+/* Focus ring tidak pernah dihilangkan (keyboard & aksesibilitas) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #1d4ed8 !important;
+  outline-offset: 2px !important;
+}
+
+img,
+video {
+  max-width: 100%;
+}

@@ -1,4 +1,10 @@
 import type { ReactNode } from "react";
+import { LoginModal } from "@/components/auth/login-modal";
+import {
+  DEMO_ACCOUNTS,
+  getDemoPassword,
+  type DemoAccountId,
+} from "@/lib/auth/demo-accounts";
 import { type AppRole } from "@/lib/auth/roles";
 import type { Profile } from "@/lib/auth/types";
 import { NavLinks } from "./nav-links";
@@ -16,13 +22,24 @@ export async function AppShell({
   role,
   children,
   overlayHeader = false,
+  loginOpen = false,
+  loginNext,
 }: {
   /** null = tamu (belum login) di halaman publik pembeli. */
   role: AppRole | null;
   profile?: Profile | null;
   children: ReactNode;
   overlayHeader?: boolean;
+  /** Pop-up login awal (dipakai saat redirect dari halaman terproteksi: /?login=1&next=...). */
+  loginOpen?: boolean;
+  loginNext?: string;
 }) {
+  const demoAvailability: Partial<Record<DemoAccountId, boolean>> = {};
+  if (role === null) {
+    for (const account of DEMO_ACCOUNTS) {
+      demoAvailability[account.id] = Boolean(getDemoPassword(account));
+    }
+  }
   const pakaiSidebar = role === "sales" || role === "admin";
   // Badge notifikasi diisi di client (SiteHeader/NavLinks) agar shell tidak
   // menunggu query tambahan sebelum halaman dirender.
@@ -31,6 +48,13 @@ export async function AppShell({
   return (
     <div className="relative flex min-h-screen flex-col bg-paper text-ink">
       <SiteHeader role={role} overlay={overlayHeader} initialUnread={initialUnread} />
+      {role === null ? (
+        <LoginModal
+          availability={demoAvailability}
+          next={loginNext}
+          initialOpen={loginOpen}
+        />
+      ) : null}
 
       <div className="flex flex-1">
         {pakaiSidebar && role ? (

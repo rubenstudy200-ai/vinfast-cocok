@@ -74,7 +74,7 @@ export function HeroVideo() {
       <video
         ref={videoRef}
         src="/videos/hero-vinfast.mp4"
-        poster="/images/vinfast/hero-vf5.webp"
+        poster="/images/vinfast/hero-vf5-1920.webp"
         autoPlay
         muted
         playsInline

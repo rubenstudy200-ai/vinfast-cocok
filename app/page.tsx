@@ -134,16 +134,38 @@ export default async function PembeliDashboardPage({
 
   const sessions = (chatSessionsRes.data ?? []) as unknown as ChatSessionSummary[];
   const initialSessionId = sessions[0]?.id ?? null;
-  let initialMessages: ChatMessageItem[] = [];
-  if (initialSessionId) {
-    const { data } = await supabase
-      .from("chat_messages")
-      .select("id, role, isi, sumber, kategori_jawaban, latency_ms, created_at")
-      .eq("session_id", initialSessionId)
-      .order("created_at", { ascending: true })
-      .order("id", { ascending: true });
-    initialMessages = normalizeMessages(data as RawChatMessage[] | null);
-  }
+  const bookings = (bookingsRes.data ?? []) as unknown as Array<{
+    id: string;
+    model_id: string;
+    dealer_id: string;
+    tanggal: string;
+    slot: string;
+    status: string;
+    created_at: string;
+  }>;
+  const modelIds = [...new Set(bookings.map((b) => b.model_id))];
+  const dealerIds = [...new Set(bookings.map((b) => b.dealer_id))];
+
+  // Tahap kedua dijalankan paralel: pesan session terakhir + nama model/dealer booking.
+  const [initialMessagesRes, bookingModelsRes, bookingDealersRes] = await Promise.all([
+    initialSessionId
+      ? supabase
+          .from("chat_messages")
+          .select("id, role, isi, sumber, kategori_jawaban, latency_ms, created_at")
+          .eq("session_id", initialSessionId)
+          .order("created_at", { ascending: true })
+          .order("id", { ascending: true })
+      : Promise.resolve({ data: [] }),
+    modelIds.length
+      ? supabase.from("car_models").select("id, nama, varian").in("id", modelIds)
+      : Promise.resolve({ data: [] }),
+    dealerIds.length
+      ? supabase.from("dealers").select("id, nama, kota").in("id", dealerIds)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const initialMessages: ChatMessageItem[] = normalizeMessages(
+    initialMessagesRes.data as RawChatMessage[] | null,
+  );
 
   const dealersRaw = (dealersRes.data ?? []) as unknown as Array<{
     id: string;
@@ -210,25 +232,6 @@ export default async function PembeliDashboardPage({
     sumber_url: m.sumber_url ?? null,
   }));
 
-  const bookings = (bookingsRes.data ?? []) as unknown as Array<{
-    id: string;
-    model_id: string;
-    dealer_id: string;
-    tanggal: string;
-    slot: string;
-    status: string;
-    created_at: string;
-  }>;
-  const modelIds = [...new Set(bookings.map((b) => b.model_id))];
-  const dealerIds = [...new Set(bookings.map((b) => b.dealer_id))];
-  const [bookingModelsRes, bookingDealersRes] = await Promise.all([
-    modelIds.length
-      ? supabase.from("car_models").select("id, nama, varian").in("id", modelIds)
-      : Promise.resolve({ data: [] }),
-    dealerIds.length
-      ? supabase.from("dealers").select("id, nama, kota").in("id", dealerIds)
-      : Promise.resolve({ data: [] }),
-  ]);
   const modelMap = new Map(
     ((bookingModelsRes.data ?? []) as unknown as Array<{
       id: string;

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "./types";
 import { isAppRole, isSupabaseConfigured } from "./types";
@@ -14,30 +15,30 @@ export type CurrentUser = {
  * Ambil user login + profil (role) dari server. Mengembalikan null bila belum
  * login, env belum diisi, atau profil belum ada.
  */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   // Selalu akses cookies agar halaman tidak di-prerender statis saat build tanpa
   // env (status login hanya diketahui per request).
   await cookies();
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) return null;
+  // getClaims memverifikasi JWT secara lokal (tanpa round-trip ke Auth server)
+  // bila proyek memakai signing key asimetris; jika tidak, otomatis jatuh ke
+  // verifikasi jaringan seperti getUser().
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub;
+  if (claimsError || !userId) return null;
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("id, nama, email, telepon, role, dealer_id")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
 
   if (profileError || !profile || !isAppRole(profile.role)) return null;
 
   return {
-    userId: user.id,
+    userId: userId,
     profile: {
       id: profile.id as string,
       nama: profile.nama as string,
@@ -47,7 +48,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       dealer_id: (profile.dealer_id as string | null) ?? null,
     },
   };
-}
+});
 
 /**
  * Guard server untuk layout/halaman: wajib login dan role termasuk `allowed`.

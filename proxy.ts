@@ -57,11 +57,10 @@ export default async function proxy(request: NextRequest) {
     return res;
   };
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub;
 
-  if (!user) {
+  if (claimsError || !userId) {
     if (isProtectedPath(pathname)) {
       return redirectWithCookies(`/masuk?next=${encodeURIComponent(pathname)}`);
     }
@@ -72,7 +71,7 @@ export default async function proxy(request: NextRequest) {
   const { data: profile } = await supabase
     .from("profiles")
     .select("role")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
 
   const role: AppRole | null =
@@ -101,6 +100,6 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|mp4|webm|woff|woff2|ttf|txt|xml)$).*)",
   ],
 };

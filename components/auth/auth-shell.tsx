@@ -53,7 +53,7 @@ export function AuthShell({
       {/* Panel visual resmi VinFast (desktop) */}
       <aside className="relative isolate hidden flex-col justify-between overflow-hidden bg-ink p-10 text-white lg:flex xl:p-14">
         <img
-          src="/images/vinfast/hero-vf5.webp"
+          src="/images/vinfast/hero-vf5-1920.webp"
           alt="VinFast VF 5 — foto resmi VinFast Indonesia"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
         />

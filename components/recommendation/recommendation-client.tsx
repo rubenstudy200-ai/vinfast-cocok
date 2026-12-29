@@ -235,12 +235,6 @@ function RecommendationCard({
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs leading-5 text-zinc-500">
-        {item.sumber_alasan === "llm"
-          ? "Penjelasan disusun AI dari data perhitungan; dapat salah, konfirmasi ke sales."
-          : "Alasan disusun dari data perhitungan aturan."}
-      </p>
-
       <div className="mt-auto grid grid-cols-2 gap-2 border-t border-zinc-200 pt-4">
         <Link
           href={`/booking?model=${encodeURIComponent(model.id)}`}
@@ -672,13 +666,6 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
               </div>
             ) : (
               <>
-                <p className="text-sm text-zinc-600">
-                  Budget {formatRupiah(result.input.budget)} · {result.input.jarak_harian_km} km/hari ·{" "}
-                  {result.input.penumpang} penumpang ·{" "}
-                  {result.input.daya_rumah_va.toLocaleString("id-ID")} VA ·{" "}
-                  {result.saved ? "hasil tersimpan" : "hasil belum tersimpan"}
-                </p>
-
                 <div
                   className={
                     result.items.length === 1
@@ -693,9 +680,6 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                   ))}
                 </div>
 
-                <p className="text-xs leading-5 text-zinc-500">
-                  {DISCLAIMER_REKOMENDASI} Harga OTR indikatif Jakarta dapat berubah.
-                </p>
               </>
             )}
           </div>

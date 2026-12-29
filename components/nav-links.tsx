@@ -90,7 +90,10 @@ export function NavLinks({
 
   if (variant === "mobile") {
     return (
-      <nav aria-label="Navigasi utama" className="flex gap-1 overflow-x-auto px-3 py-2">
+      <nav
+        aria-label="Navigasi utama"
+        className="flex items-center gap-0.5 overflow-x-auto px-2 py-1.5"
+      >
         {items.map((item) => {
           const active = isActive(pathname, item.href);
           const showBadge = item.href === "/notifikasi" && unread > 0;
@@ -102,8 +105,8 @@ export function NavLinks({
               aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
               className={
                 active
-                  ? "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-blue-50 px-3 text-sm font-semibold text-blue-700"
-                  : "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
+                  ? "inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-blue-50 px-2.5 text-[13px] font-semibold text-blue-700"
+                  : "inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
               }
             >
               {item.label}

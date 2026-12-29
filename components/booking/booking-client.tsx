@@ -89,9 +89,6 @@ export function BookingClient({
     startX: 0,
     scrollLeft: 0,
     moved: false,
-    lastX: 0,
-    lastT: 0,
-    velocity: 0,
   });
   const stripRafRef = useRef<number | null>(null);
   const stripTargetRef = useRef(0);
@@ -137,9 +134,6 @@ export function BookingClient({
       startX: e.clientX,
       scrollLeft: el.scrollLeft,
       moved: false,
-      lastX: e.clientX,
-      lastT: performance.now(),
-      velocity: 0,
     };
     try {
       el.setPointerCapture(e.pointerId);
@@ -156,16 +150,8 @@ export function BookingClient({
     if (Math.abs(dx) > 5) drag.moved = true;
     if (drag.moved) {
       e.preventDefault();
+      // Ikuti gerakan pointer 1:1; saat dilepas strip berhenti di posisi itu.
       el.scrollLeft = drag.scrollLeft - dx;
-      // Catat kecepatan sesaat untuk momentum saat dilepas.
-      const now = performance.now();
-      const dt = now - drag.lastT;
-      if (dt > 0) {
-        const instan = ((e.clientX - drag.lastX) / dt) * 1000; // px/detik
-        drag.velocity = drag.velocity * 0.65 + instan * 0.35;
-        drag.lastX = e.clientX;
-        drag.lastT = now;
-      }
     }
   }
 
@@ -173,35 +159,12 @@ export function BookingClient({
     const drag = dragStripRef.current;
     if (!drag.active) return;
     drag.active = false;
-    const el = modelStripRef.current;
     try {
-      el?.releasePointerCapture(e.pointerId);
+      modelStripRef.current?.releasePointerCapture(e.pointerId);
     } catch {
       // abaikan
     }
-    // Momentum: lanjutkan gerakan dengan deselerasi halus (seperti scroll fisik).
-    if (el && drag.moved && Math.abs(drag.velocity) > 40) {
-      const kurangiGerak = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      if (!kurangiGerak) {
-        let v = drag.velocity;
-        let prev = performance.now();
-        const max = Math.max(0, el.scrollWidth - el.clientWidth);
-        const glide = (now: number) => {
-          const dt = Math.min(0.05, (now - prev) / 1000);
-          prev = now;
-          const next = Math.min(max, Math.max(0, el.scrollLeft - v * dt));
-          const mentok = next === 0 || next === max;
-          el.scrollLeft = next;
-          v *= Math.exp(-4.2 * dt);
-          if (Math.abs(v) > 18 && !mentok) {
-            stripRafRef.current = requestAnimationFrame(glide);
-          } else {
-            stripRafRef.current = null;
-          }
-        };
-        stripRafRef.current = requestAnimationFrame(glide);
-      }
-    }
+    // Tidak ada momentum lanjutan setelah dilepas.
     // Reset setelah event click selesai agar klik biasa tetap memilih model.
     window.setTimeout(() => {
       dragStripRef.current.moved = false;
@@ -441,7 +404,7 @@ export function BookingClient({
                 e.stopPropagation();
               }
             }}
-            className="vf-hide-scrollbar mt-2 flex w-full max-w-full cursor-grab select-none gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-1 active:cursor-grabbing"
+            className="vf-hide-scrollbar mt-2 flex w-full max-w-full cursor-grab select-none gap-3 overflow-x-auto overscroll-x-contain pb-1 active:cursor-grabbing"
           >
             {models.map((m) => {
               const aktif = m.id === modelId;

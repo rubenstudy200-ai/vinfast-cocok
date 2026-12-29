@@ -11,8 +11,6 @@ import {
   isChatRateLimited,
   rateLimitSince,
 } from "@/lib/chat/limits";
-import { klasifikasiProspek } from "@/lib/ai/classification";
-
 describe("query retrieval leksikal (OR, tanpa stopword)", () => {
   it("mempertahankan kata tanya & kata umum (tanpa daftar stopword)", () => {
     const keywords = extractKeywords("Kalau mau beli VF 5 harganya berapa ya?");
@@ -139,11 +137,5 @@ describe("rate limit chat", () => {
   it("rateLimitSince = 1 jam sebelum waktu sekarang", () => {
     const now = Date.UTC(2026, 11, 29, 12, 0, 0);
     expect(rateLimitSince(now)).toBe("2026-12-29T11:00:00.000Z");
-  });
-});
-
-describe("stub klasifikasi (Langkah 6)", () => {
-  it("klasifikasiProspek mengembalikan null", async () => {
-    await expect(klasifikasiProspek("user-id")).resolves.toBeNull();
   });
 });

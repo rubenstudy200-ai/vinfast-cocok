@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { klasifikasiProspek, recomputeTingkatMinat } from "@/lib/ai/classification";
 import { getCurrentUser } from "@/lib/auth/server";
@@ -142,16 +142,19 @@ export async function POST(request: Request) {
     );
   }
 
-  // Stub Langkah 6/7: klasifikasi prospek & aturan minat penuh dikerjakan di Langkah 8.
-  try {
-    await recomputeTingkatMinat(current.userId);
-    await klasifikasiProspek(current.userId);
-  } catch (err) {
-    console.error(
-      "[sales-request] klasifikasi prospek gagal:",
-      err instanceof Error ? err.message : err,
-    );
-  }
+  // PRD 5.4: permintaan sales dibuat → klasifikasi prospek + hitung ulang
+  // tingkat_minat dijalankan async setelah respons.
+  after(async () => {
+    try {
+      await klasifikasiProspek(current.userId);
+      await recomputeTingkatMinat(current.userId);
+    } catch (err) {
+      console.error(
+        "[sales-request] klasifikasi prospek gagal:",
+        err instanceof Error ? err.message : err,
+      );
+    }
+  });
 
   return NextResponse.json({
     ok: true,

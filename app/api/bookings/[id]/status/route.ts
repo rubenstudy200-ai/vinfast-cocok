@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { recomputeTingkatMinat } from "@/lib/ai/classification";
 import { getCurrentUser } from "@/lib/auth/server";
@@ -172,15 +172,18 @@ export async function POST(
     );
   }
 
-  // Stub Langkah 7: aturan penuh tingkat_minat dikerjakan di Langkah 8.
-  try {
-    await recomputeTingkatMinat(String(bookingRow.user_id));
-  } catch (err) {
-    console.error(
-      "[booking-status] recomputeTingkatMinat gagal:",
-      err instanceof Error ? err.message : err,
-    );
-  }
+  // PRD 5.4: setiap status booking berubah → hitung ulang tingkat_minat
+  // (async setelah respons, tidak memblokir UI).
+  after(async () => {
+    try {
+      await recomputeTingkatMinat(String(bookingRow.user_id));
+    } catch (err) {
+      console.error(
+        "[booking-status] recomputeTingkatMinat gagal:",
+        err instanceof Error ? err.message : err,
+      );
+    }
+  });
 
   return NextResponse.json({
     ok: true,

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { klasifikasiProspek, recomputeTingkatMinat } from "@/lib/ai/classification";
 import {
   buildBookingCreatedNotifications,
   buildStatusChangeMessage,
@@ -465,15 +464,5 @@ describe("notifikasi booking", () => {
     expect(buildStatusChangeMessage(ctx, "batal")).toContain("telah dibatalkan");
     expect(buildStatusChangeMessage(ctx, "batal")).toContain("30 Desember 2026 pukul 10:00 WIB");
     expect(buildStatusChangedNotification(ctx, "batal").judul).toBe("Booking batal");
-  });
-});
-
-describe("stub klasifikasi & recompute tingkat minat (Langkah 7)", () => {
-  it("recomputeTingkatMinat mengembalikan null tanpa efek samping", async () => {
-    await expect(recomputeTingkatMinat("user-1")).resolves.toBeNull();
-  });
-
-  it("klasifikasiProspek tetap stub kosong sampai Langkah 8", async () => {
-    await expect(klasifikasiProspek("user-1")).resolves.toBeNull();
   });
 });

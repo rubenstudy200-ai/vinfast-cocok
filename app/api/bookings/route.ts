@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { recomputeTingkatMinat } from "@/lib/ai/classification";
+import { NextResponse, after } from "next/server";
+import { klasifikasiProspek, recomputeTingkatMinat } from "@/lib/ai/classification";
 import { getCurrentUser } from "@/lib/auth/server";
 import { isSupabaseConfigured } from "@/lib/auth/types";
 import { buildBookingCreatedNotifications } from "@/lib/booking/notifications";
@@ -246,12 +246,19 @@ export async function POST(request: Request) {
     console.error("[booking] notifikasi gagal:", err instanceof Error ? err.message : err);
   }
 
-  // Stub Langkah 7: aturan penuh tingkat_minat dikerjakan di Langkah 8.
-  try {
-    await recomputeTingkatMinat(current.userId);
-  } catch (err) {
-    console.error("[booking] recomputeTingkatMinat gagal:", err instanceof Error ? err.message : err);
-  }
+  // PRD 5.4: klasifikasi prospek + hitung ulang tingkat_minat dijalankan async
+  // setelah respons (tidak memblokir UI).
+  after(async () => {
+    try {
+      await klasifikasiProspek(current.userId);
+      await recomputeTingkatMinat(current.userId);
+    } catch (err) {
+      console.error(
+        "[booking] klasifikasi/recompute prospek gagal:",
+        err instanceof Error ? err.message : err,
+      );
+    }
+  });
 
   return NextResponse.json(
     {

@@ -62,8 +62,9 @@ export default async function proxy(request: NextRequest) {
   const userId = claimsData?.claims?.sub;
 
   if (claimsError || !userId) {
-    // Halaman publik pembeli (rekomendasi, simulasi biaya) boleh diakses tamu.
-    if (isProtectedPath(pathname) && !isPublicCustomerPath(pathname)) {
+    // Halaman booking (form) tetap dirender untuk tamu: halaman itu sendiri
+    // menampilkan pop-up login di atas halaman booking (bukan di atas hero).
+    if (isProtectedPath(pathname) && !isPublicCustomerPath(pathname) && pathname !== "/booking") {
       const next = request.nextUrl.search
         ? `${pathname}${request.nextUrl.search}`
         : pathname;

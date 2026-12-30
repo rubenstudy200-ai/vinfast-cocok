@@ -197,11 +197,11 @@ export function SiteHeader({
                 const ev = new CustomEvent(LOGIN_OPEN_EVENT, { cancelable: true });
                 if (window.dispatchEvent(ev)) router.push("/masuk");
               }}
-              className={
+              className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition-colors ${
                 overlay
-                  ? "inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border border-white/40 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-white/90"
-                  : "vf-btn vf-btn-primary !min-h-[44px] !px-4 !text-sm"
-              }
+                  ? "border-white/35 bg-black/25 text-white hover:bg-black/45"
+                  : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
+              }`}
             >
               Masuk
             </button>
@@ -209,7 +209,7 @@ export function SiteHeader({
             <form action={keluarAction}>
               <button
                 type="submit"
-                className={`inline-flex min-h-[44px] items-center rounded-lg border px-3.5 text-sm font-medium transition-colors ${
+                className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition-colors ${
                   overlay
                     ? "border-white/35 bg-black/25 text-white hover:bg-black/45"
                     : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"

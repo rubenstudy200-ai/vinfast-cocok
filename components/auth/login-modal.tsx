@@ -47,6 +47,17 @@ export function LoginModal({
 
   if (!open) return null;
 
+  // Bila `next` tidak diberikan (mis. pop-up dibuka dari header di /booking),
+  // arahkan kembali ke halaman saat ini setelah login.
+  const nextTujuan =
+    next ??
+    (typeof window !== "undefined" &&
+    window.location.pathname !== "/" &&
+    !window.location.pathname.startsWith("/masuk") &&
+    !window.location.pathname.startsWith("/daftar")
+      ? `${window.location.pathname}${window.location.search}`
+      : undefined);
+
   return (
     <div
       className="fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto bg-zinc-950/45 p-4 backdrop-blur-md"
@@ -85,7 +96,7 @@ export function LoginModal({
         </h1>
 
         <div className="mt-5">
-          <DemoLoginButtons availability={availability} next={next} compact />
+          <DemoLoginButtons availability={availability} next={nextTujuan} compact />
         </div>
 
         <div className="my-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
@@ -94,7 +105,7 @@ export function LoginModal({
           <span className="h-px flex-1 bg-zinc-200" />
         </div>
 
-        <LoginForm next={next} />
+        <LoginForm next={nextTujuan} />
       </div>
     </div>
   );

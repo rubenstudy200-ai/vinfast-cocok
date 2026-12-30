@@ -4,8 +4,9 @@ import {
   type BookingDealerOption,
   type BookingModelOption,
 } from "@/components/booking/booking-client";
+import { GuestLoginGate } from "@/components/auth/guest-login-gate";
 import { Reveal } from "@/components/ui/reveal";
-import { requireRole } from "@/lib/auth/server";
+import { getCurrentUser } from "@/lib/auth/server";
 import { getCatalogDealers, getCatalogModels } from "@/lib/data/catalog";
 import { modelImageSrc } from "@/lib/utils/images";
 
@@ -16,7 +17,10 @@ export default async function BookingPage({
 }: {
   searchParams: Promise<{ model?: string }>;
 }) {
-  const current = await requireRole(["pembeli"]);
+  // Tamu tetap melihat halaman booking sebagai latar; pop-up login muncul di
+  // atasnya. Role selain pembeli sudah diarahkan oleh layout.
+  const current = await getCurrentUser();
+  const guest = !current;
   const { model: modelParam } = await searchParams;
 
   const [modelsRaw, dealersRaw] = await Promise.all([
@@ -55,10 +59,11 @@ export default async function BookingPage({
         models={models}
         dealers={dealers}
         initialModelId={modelParam}
-        initialNama={current.profile.nama}
-        initialTelepon={current.profile.telepon}
+        initialNama={current?.profile.nama ?? ""}
+        initialTelepon={current?.profile.telepon ?? ""}
       />
       </Reveal>
+      {guest ? <GuestLoginGate /> : null}
     </div>
   );
 }

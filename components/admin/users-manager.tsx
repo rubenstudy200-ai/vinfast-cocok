@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   ADMIN_ROW,
   AdminBadge,
@@ -76,6 +77,11 @@ export function UsersManager({
   const jumlahAdmin = users.filter((u) => u.role === "admin").length;
   const jumlahSales = users.filter((u) => u.role === "sales").length;
   const jumlahPembeli = users.filter((u) => u.role === "pembeli").length;
+  const [cari, setCari] = useState("");
+  const query = cari.trim().toLowerCase();
+  const penggunaTersaring = query
+    ? users.filter((u) => u.nama.toLowerCase().includes(query))
+    : users;
 
   return (
     <div className="space-y-5">
@@ -108,13 +114,31 @@ export function UsersManager({
 
       <AdminPanel
         title="Daftar pengguna & role"
-        description={`${users.length} pengguna terdaftar. Sales wajib terhubung ke dealer; role lain tidak memiliki dealer. Admin terakhir tidak dapat diturunkan.`}
+        description={`${users.length} pengguna terdaftar. Sales terhubung ke dealer; role lain tidak memiliki dealer.`}
       >
-        <ul className="mt-4 space-y-2.5">
-          {users.map((u) => (
-            <UserRow key={u.id} user={u} dealers={dealers} />
-          ))}
-        </ul>
+        <div className="mt-4">
+          <input
+            type="search"
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+            placeholder="Cari nama pengguna…"
+            aria-label="Cari nama pengguna"
+            className={ADMIN_INPUT}
+          />
+        </div>
+        {penggunaTersaring.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-zinc-50/80 px-4 py-6 text-center text-sm text-zinc-500">
+            {users.length === 0
+              ? "Belum ada pengguna terdaftar."
+              : "Tidak ada pengguna yang cocok dengan pencarian."}
+          </p>
+        ) : (
+          <ul className="mt-3 space-y-2.5">
+            {penggunaTersaring.map((u) => (
+              <UserRow key={u.id} user={u} dealers={dealers} />
+            ))}
+          </ul>
+        )}
       </AdminPanel>
     </div>
   );

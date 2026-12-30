@@ -76,7 +76,12 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [cari, setCari] = useState("");
   const formRef = useRef<HTMLDivElement>(null);
+  const query = cari.trim().toLowerCase();
+  const dealerTersaring = query
+    ? dealers.filter((d) => d.nama.toLowerCase().includes(query))
+    : dealers;
 
   useEffect(() => {
     if (formOpen) {
@@ -328,8 +333,25 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
           </button>
         }
       >
-        <ul className="mt-4 space-y-2.5">
-          {dealers.map((d) => (
+        <div className="mt-4">
+          <input
+            type="search"
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+            placeholder="Cari nama dealer…"
+            aria-label="Cari nama dealer"
+            className={ADMIN_INPUT}
+          />
+        </div>
+        {dealerTersaring.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-zinc-50/80 px-4 py-6 text-center text-sm text-zinc-500">
+            {dealers.length === 0
+              ? "Belum ada dealer terdaftar."
+              : "Tidak ada dealer yang cocok dengan pencarian."}
+          </p>
+        ) : (
+        <ul className="mt-3 space-y-2.5">
+          {dealerTersaring.map((d) => (
             <li key={d.id} className={ADMIN_ROW}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -366,6 +388,7 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
             </li>
           ))}
         </ul>
+        )}
       </AdminPanel>
     </div>
   );

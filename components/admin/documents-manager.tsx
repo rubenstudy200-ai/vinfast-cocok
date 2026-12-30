@@ -69,7 +69,12 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [cari, setCari] = useState("");
   const formRef = useRef<HTMLDivElement>(null);
+  const query = cari.trim().toLowerCase();
+  const dokumenTersaring = query
+    ? documents.filter((d) => d.judul.toLowerCase().includes(query))
+    : documents;
 
   useEffect(() => {
     if (formOpen) {
@@ -328,8 +333,25 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
           </button>
         }
       >
-        <ul className="mt-4 space-y-2.5">
-          {documents.map((doc) => (
+        <div className="mt-4">
+          <input
+            type="search"
+            value={cari}
+            onChange={(e) => setCari(e.target.value)}
+            placeholder="Cari judul dokumen…"
+            aria-label="Cari judul dokumen"
+            className={ADMIN_INPUT}
+          />
+        </div>
+        {dokumenTersaring.length === 0 ? (
+          <p className="mt-4 rounded-xl bg-zinc-50/80 px-4 py-6 text-center text-sm text-zinc-500">
+            {documents.length === 0
+              ? "Belum ada dokumen."
+              : "Tidak ada dokumen yang cocok dengan pencarian."}
+          </p>
+        ) : (
+        <ul className="mt-3 space-y-2.5">
+          {dokumenTersaring.map((doc) => (
             <li key={doc.id} className={ADMIN_ROW}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -360,6 +382,7 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
             </li>
           ))}
         </ul>
+        )}
       </AdminPanel>
     </div>
   );

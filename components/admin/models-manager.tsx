@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   ADMIN_ALERT_ERROR,
   ADMIN_ALERT_SUCCESS,
@@ -18,7 +18,7 @@ import {
   IkonMobil,
 } from "@/components/admin/admin-ui";
 import { todayWib } from "@/lib/booking/time";
-import { formatRupiah, formatTanggalPanjang } from "@/lib/utils/format";
+import { formatRupiah } from "@/lib/utils/format";
 
 export type AdminModelRow = {
   id: string;
@@ -156,6 +156,13 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (formOpen) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [formOpen, editing]);
 
   const jumlahAktif = models.filter((m) => m.aktif).length;
   const jumlahNonaktif = models.length - jumlahAktif;
@@ -319,6 +326,7 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
       ) : null}
 
       {formOpen ? (
+        <div ref={formRef} className="scroll-mt-4">
         <AdminPanel
           title={editing ? `Ubah model: ${editing.nama}` : "Tambah model baru"}
           description="Isi hanya dari sumber resmi. Field opsional yang dikosongkan disimpan sebagai null dan ditampilkan sebagai “data belum tersedia”."
@@ -532,6 +540,7 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
             </div>
           </form>
         </AdminPanel>
+        </div>
       ) : null}
 
       <AdminPanel
@@ -556,28 +565,12 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
                       {m.aktif ? "Aktif" : "Nonaktif"}
                     </AdminBadge>
                   </div>
-                  <p className="mt-0.5 text-xs text-zinc-500">
-                    slug: {m.slug} · diambil {formatTanggalPanjang(m.diambil_pada)} · harga dapat
-                    berubah
-                  </p>
                   <p className="mt-1 text-sm text-zinc-700">
                     <span className="font-semibold text-zinc-900">
                       {formatRupiah(Number(m.harga_otr))}
                     </span>{" "}
                     · {m.jarak_tempuh_km} km {m.standar_jarak} · {str(m.baterai_kwh)} kWh ·{" "}
                     {m.kursi !== null ? `${m.kursi} kursi` : "kursi belum tersedia"}
-                  </p>
-                  <p className="mt-0.5 text-xs text-zinc-500">
-                    Daya AC: {m.daya_ac_kw !== null ? `${m.daya_ac_kw} kW` : "data belum tersedia"} ·
-                    sumber:{" "}
-                    <a
-                      href={m.sumber_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-blue-700 underline underline-offset-2"
-                    >
-                      tautan resmi
-                    </a>
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

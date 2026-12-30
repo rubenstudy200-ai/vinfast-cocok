@@ -54,18 +54,6 @@ const SARAN_PERTANYAAN = [
   "Apa saja syarat garansinya?",
 ];
 
-function formatTanggal(dateStr: string | null | undefined): string {
-  if (!dateStr) return "tanggal belum tersedia";
-  const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return dateStr;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Asia/Jakarta",
-  }).format(date);
-}
-
 function formatJam(dateStr: string): string {
   const date = new Date(dateStr);
   if (Number.isNaN(date.getTime())) return "";
@@ -111,12 +99,6 @@ function kategoriLabel(kategori: string | null): { text: string; className: stri
     return {
       text: "Di luar topik",
       className: "bg-zinc-200 text-zinc-700",
-    };
-  }
-  if (kategori === "terjawab") {
-    return {
-      text: "Berdasarkan dokumen",
-      className: "bg-emerald-100 text-emerald-800",
     };
   }
   return null;
@@ -873,32 +855,6 @@ export function ChatClient({
                     </span>
                   ) : null}
                   <p className="whitespace-pre-wrap break-words">{m.isi}</p>
-
-                  {m.sumber.length > 0 ? (
-                    <details className="mt-2 rounded-xl bg-white/70 px-2.5 py-1.5 shadow-[0_1px_4px_rgba(16,24,40,0.04)]">
-                      <summary className="cursor-pointer text-xs font-medium text-zinc-600 select-none">
-                        Sumber ({m.sumber.length})
-                      </summary>
-                      <ul className="mt-1.5 space-y-1.5">
-                        {m.sumber.map((s) => (
-                          <li key={`${m.id}-${s.label}-${s.id}`} className="text-xs leading-5">
-                            <span className="font-semibold text-[#1d4ed8]">[{s.label}]</span>{" "}
-                            <a
-                              href={s.url_sumber}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-medium text-zinc-800 underline underline-offset-2 hover:text-[#1d4ed8]"
-                            >
-                              {s.judul}
-                            </a>
-                            <span className="block text-[11px] text-zinc-500">
-                              Diambil {formatTanggal(s.tanggal_ambil)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  ) : null}
 
                   {m.kategori_jawaban === "tidak_tahu" ? (
                     <div className="mt-2.5 flex flex-wrap gap-2">

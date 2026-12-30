@@ -673,6 +673,13 @@ video {
 }
 
 /* Sembunyikan scrollbar visual, tetap bisa digeser (swipe / klik-tahan-geser) */
+/* Kolom input chat: tanpa focus ring (hanya kursor & ketikan). */
+.vf-no-focus-ring:focus,
+.vf-no-focus-ring:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 .vf-hide-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;

@@ -208,6 +208,9 @@ export function ChatClient({
   const [banner, setBanner] = useState<string | null>(null);
   const [view, setView] = useState<ChatView>("home");
   const [chatBack, setChatBack] = useState<"home" | "conversations">("home");
+  const [clearMenuOpen, setClearMenuOpen] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -278,6 +281,30 @@ export function ChatClient({
     startNewConversation();
     setChatBack("home");
     setView("chat");
+  }
+
+  async function clearHistory() {
+    if (clearing) return;
+    setClearing(true);
+    setClearError(null);
+    try {
+      const res = await fetch("/api/chat/sessions", { method: "DELETE" });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error ?? "Gagal menghapus riwayat chat.");
+      }
+      setSessions([]);
+      setActiveSessionId(null);
+      setMessages([]);
+      setBanner(null);
+      setError(null);
+      setNewConsent(false);
+      setClearMenuOpen(false);
+    } catch (err) {
+      setClearError(err instanceof Error ? err.message : "Gagal menghapus riwayat chat.");
+    } finally {
+      setClearing(false);
+    }
   }
 
   async function sendMessage(e: FormEvent<HTMLFormElement>) {
@@ -449,16 +476,16 @@ export function ChatClient({
 
     return (
       <div className="flex h-full min-h-0 flex-col bg-[#f7f8fa] text-ink">
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5 pt-10 sm:pt-14">
-          <h2 className="text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[28px]">
+        <div className="min-h-0 flex-1 overflow-hidden px-5 pb-4 pt-7">
+          <h2 className="text-[24px] font-bold leading-tight tracking-tight text-ink">
             Welcome to VinFast Cocok
           </h2>
-          <p className="mt-4 text-[15px] leading-6 text-zinc-600">
+          <p className="mt-2 text-sm leading-6 text-zinc-600">
             Silakan chat dengan kami jika butuh bantuan. Kami siap membantu perjalanan
             mobil listrik VinFast Anda.
           </p>
 
-          <div className="mt-10 rounded-2xl border border-zinc-200 bg-white p-4 text-ink shadow-[0_12px_30px_-16px_rgba(0,0,0,0.18)]">
+          <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-3.5 text-ink shadow-[0_12px_30px_-16px_rgba(0,0,0,0.18)]">
             {latest ? (
               <>
                 <button
@@ -479,12 +506,12 @@ export function ChatClient({
                           : formatWaktuList(latest.updated_at)}
                       </span>
                     </span>
-                    <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-zinc-700">
+                    <span className="mt-0.5 block truncate text-sm leading-5 text-zinc-700">
                       {preview}
                     </span>
                   </span>
                 </button>
-                <div className="mt-3 border-t border-zinc-100 pt-3">
+                <div className="mt-2.5 border-t border-zinc-100 pt-2.5">
                   <button
                     type="button"
                     onClick={() => setView("conversations")}
@@ -512,7 +539,7 @@ export function ChatClient({
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-zinc-100 bg-white px-5 pb-5 pt-3">
+        <div className="shrink-0 border-t border-zinc-100 bg-white px-5 pb-4 pt-3">
           <button
             type="button"
             onClick={mulaiPercakapanBaru}
@@ -529,7 +556,7 @@ export function ChatClient({
   // -------------------------------------------------------- CONVERSATIONS ---
   if (view === "conversations") {
     return (
-      <div className="flex h-full min-h-0 flex-col bg-white text-ink">
+      <div className="relative flex h-full min-h-0 flex-col bg-white text-ink">
         <header className="flex shrink-0 items-center gap-1 px-3 py-3">
           <button
             type="button"
@@ -544,11 +571,15 @@ export function ChatClient({
           </h2>
           <button
             type="button"
-            onClick={openSalesDialog}
-            disabled={!latest}
-            aria-label="Minta dihubungi sales"
-            title="Minta dihubungi sales"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => {
+              setClearError(null);
+              setClearMenuOpen((v) => !v);
+            }}
+            aria-label="Opsi riwayat chat"
+            aria-expanded={clearMenuOpen}
+            aria-haspopup="menu"
+            title="Opsi riwayat chat"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5">
               <circle cx="5" cy="12" r="1.8" />
@@ -566,6 +597,46 @@ export function ChatClient({
             <ChevronDownIcon />
           </button>
         </header>
+
+        {clearMenuOpen ? (
+          <>
+            <button
+              type="button"
+              aria-label="Tutup menu"
+              onClick={() => setClearMenuOpen(false)}
+              className="absolute inset-0 z-10 cursor-default"
+            />
+            <div
+              role="menu"
+              aria-label="Opsi riwayat chat"
+              className="absolute right-10 top-12 z-20 w-52 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={clearHistory}
+                disabled={clearing || sessions.length === 0}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4 shrink-0">
+                  <path
+                    d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2A1.5 1.5 0 0 0 8.8 20.5h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 11v5.5M14 11v5.5"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                {clearing ? "Menghapus…" : "Hapus riwayat chat"}
+              </button>
+              {clearError ? (
+                <p role="alert" className="px-3 pb-1.5 text-xs leading-4 text-red-600">
+                  {clearError}
+                </p>
+              ) : null}
+            </div>
+          </>
+        ) : null}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-3 pt-2">
           {sessions.length === 0 ? (
@@ -627,7 +698,7 @@ export function ChatClient({
   // ---------------------------------------------------------------- CHAT ---
   return (
     <div className="flex h-full min-h-0 flex-col bg-white text-ink">
-      <header className="shrink-0 bg-[#575757] px-3 py-3 text-white">
+      <header className="shrink-0 bg-[#1d4ed8] px-3 py-3 text-white">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -751,7 +822,7 @@ export function ChatClient({
           if (m.role === "user") {
             return (
               <div key={m.id} className="vf-bubble-in flex flex-col items-end">
-                <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#6b6b6b] px-3.5 py-2.5 text-sm leading-6 text-white">
+                <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#1d4ed8] px-3.5 py-2.5 text-sm leading-6 text-white">
                   {m.isi}
                 </div>
                 {sentId === m.id ? (
@@ -858,7 +929,7 @@ export function ChatClient({
 
         {pendingText ? (
           <div className="vf-bubble-in flex flex-col items-end" aria-live="polite">
-            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#6b6b6b] px-3.5 py-2.5 text-sm leading-6 text-white opacity-80">
+            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#1d4ed8] px-3.5 py-2.5 text-sm leading-6 text-white opacity-80">
               {pendingText}
             </div>
             <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500">
@@ -934,7 +1005,7 @@ export function ChatClient({
               />
             </svg>
           </button>
-          <div className="flex min-h-[46px] min-w-0 flex-1 items-center rounded-full border border-zinc-200 bg-white pl-4 pr-1.5 focus-within:border-zinc-400 focus-within:ring-2 focus-within:ring-zinc-400/20">
+          <div className="flex min-h-[46px] min-w-0 flex-1 items-center rounded-full border border-zinc-200 bg-white pl-4 pr-1.5">
             <label htmlFor="chat-message" className="sr-only">
               Tulis pertanyaan
             </label>
@@ -949,16 +1020,16 @@ export function ChatClient({
               required
               disabled={sending}
               placeholder="Tulis pesan…"
-              className="max-h-28 min-h-[42px] min-w-0 flex-1 resize-none border-0 bg-transparent py-2.5 text-sm leading-5 text-ink outline-none placeholder:text-zinc-400 disabled:opacity-60"
+              className="vf-no-focus-ring max-h-28 min-h-[42px] min-w-0 flex-1 resize-none border-0 bg-transparent py-2.5 text-sm leading-5 text-ink outline-none placeholder:text-zinc-400 disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={sending || input.trim() === ""}
               aria-label="Kirim pesan"
               title="Kirim pesan (Enter)"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5b5b5b] text-white transition-colors hover:bg-[#4a4a4a] disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1d4ed8] p-0 text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
             >
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px]">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="block h-[17px] w-[17px] translate-x-px">
                 <path
                   d="M4.5 12 19.5 5l-4 14-3.5-5.5L4.5 12Z"
                   stroke="currentColor"

@@ -30,7 +30,7 @@ export default async function AdminUsersPage() {
     <section className="mx-auto max-w-6xl space-y-5">
       <AdminPageHeader
         title="Kelola pengguna & role"
-        description="Ubah role pengguna antara calon pembeli, sales dealer, dan admin. Sales wajib terhubung ke dealer. Server menolak penurunan admin terakhir. Data pengguna adalah data dummy."
+        description="Daftar pengguna beserta role dan dealer terkait (untuk sales). Data pengguna adalah data dummy."
       />
       {error ? (
         <p

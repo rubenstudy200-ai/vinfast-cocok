@@ -7,6 +7,7 @@ import {
   buildRagMessages,
   formatContext,
   generateRagAnswer,
+  validateGeneralAnswer,
   validateRagAnswer,
   type RagGenerationResult,
   type RagGenerator,
@@ -212,19 +213,106 @@ describe("generateRagAnswer — jawaban berdasar dokumen", () => {
   });
 });
 
-describe("generateRagAnswer — penolakan saat tidak ada dasar", () => {
-  it("tanpa chunk (retrieval kosong) → langsung template tidak_tahu, LLM TIDAK dipanggil", async () => {
-    const { generate, calls } = makeGenerator([]);
+describe("generateRagAnswer — tanpa chunk dokumen (pengetahuan umum & di luar topik)", () => {
+  it("dalam cakupan tanpa chunk → LLM dipanggil dan boleh menjawab pengetahuan umum", async () => {
+    const { generate, calls } = makeGenerator([
+      reply({
+        dasar: "umum",
+        jawaban:
+          "Secara umum, mengecas mobil listrik di rumah membutuhkan waktu beberapa jam tergantung daya charger. Untuk angka resmi VinFast, sebaiknya konfirmasi ke sales ya, Kak.",
+      }),
+    ]);
+    const answer = await generateRagAnswer({
+      question: "Apakah mobil listrik bisa dicas di rumah?",
+      chunks: [],
+      generate,
+    });
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1].content).toContain("tidak ada potongan dokumen resmi");
+    expect(answer.kategori).toBe("terjawab");
+    expect(answer.jawaban).toContain("Secara umum");
+    expect(answer.sumber).toEqual([]);
+    expect(answer.modelVersion).toBe("deepseek-flash");
+  });
+
+  it("di luar topik tanpa chunk → tetap ditolak sopan", async () => {
+    const { generate, calls } = makeGenerator([
+      reply({ kategori: "ditolak", jawaban: "Di luar topik." }),
+    ]);
+    const answer = await generateRagAnswer({
+      question: "Bagaimana resep rendang padang yang enak?",
+      chunks: [],
+      generate,
+    });
+    expect(calls).toHaveLength(1);
+    expect(answer.kategori).toBe("ditolak");
+    expect(answer.jawaban).toBe(TEMPLATE_DITOLAK);
+    expect(answer.sumber).toEqual([]);
+  });
+
+  it("tanpa chunk dan LLM menjawab tidak_tahu → template resmi", async () => {
+    const { generate } = makeGenerator([
+      reply({ kategori: "tidak_tahu", jawaban: "Saya tidak tahu." }),
+    ]);
     const answer = await generateRagAnswer({
       question: "Berapa harga VF 9?",
       chunks: [],
       generate,
     });
-    expect(calls).toHaveLength(0);
     expect(answer.kategori).toBe("tidak_tahu");
     expect(answer.jawaban).toBe(TEMPLATE_TIDAK_TAHU);
     expect(answer.sumber).toEqual([]);
-    expect(answer.modelVersion).toBeNull();
+  });
+
+  it("pengetahuan umum yang menyitasi dokumen atau memuat rupiah → regenerate 1x → fallback", async () => {
+    const { generate, calls } = makeGenerator([
+      reply({ dasar: "umum", jawaban: "Secara umum harganya Rp 100.000.000 [S1]." }),
+      reply({ dasar: "umum", jawaban: "Secara umum harganya Rp 100.000.000 [S1]." }),
+    ]);
+    const answer = await generateRagAnswer({
+      question: "Apakah mobil listrik bisa dicas di rumah?",
+      chunks: [],
+      generate,
+    });
+    expect(calls).toHaveLength(2);
+    expect(answer.kategori).toBe("tidak_tahu");
+    expect(answer.jawaban).toBe(TEMPLATE_TIDAK_TAHU);
+  });
+
+  it("pengetahuan umum dengan sitasi lalu diperbaiki → terjawab tanpa sumber", async () => {
+    const { generate, calls } = makeGenerator([
+      reply({ dasar: "umum", jawaban: "Secara umum bisa dicas di rumah [S1]." }),
+      reply({ dasar: "umum", jawaban: "Secara umum mobil listrik bisa dicas di rumah, Kak." }),
+    ]);
+    const answer = await generateRagAnswer({
+      question: "Apakah mobil listrik bisa dicas di rumah?",
+      chunks: [],
+      generate,
+    });
+    expect(calls).toHaveLength(2);
+    expect(answer.kategori).toBe("terjawab");
+    expect(answer.jawaban).not.toContain("[S1]");
+    expect(answer.sumber).toEqual([]);
+    expect(answer.regenerated).toBe(true);
+  });
+});
+
+describe("validateGeneralAnswer", () => {
+  it("lolos tanpa sitasi dan tanpa nominal rupiah", () => {
+    const res = validateGeneralAnswer(
+      "Secara umum, baterai EV sebaiknya dijaga di kisaran 20–80% untuk kesehatan jangka panjang.",
+    );
+    expect(res.ok).toBe(true);
+  });
+
+  it("gagal bila mencantumkan sitasi dokumen", () => {
+    const res = validateGeneralAnswer("Secara umum bisa [S1].");
+    expect(res.ok).toBe(false);
+  });
+
+  it("gagal bila memuat nominal rupiah", () => {
+    const res = validateGeneralAnswer("Secara umum harganya Rp 200.000.000.");
+    expect(res.ok).toBe(false);
   });
 });
 

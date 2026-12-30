@@ -222,9 +222,9 @@ flowchart LR
 
 **Chatbot**
 - Wajib login (role `pembeli`). Satu sesi chat = `chat_sessions`; dapat dibuat sesi baru ("Percakapan baru").
-- Jawaban dari LLM hanya berdasarkan potongan dokumen yang diambil. Jika tidak ada dasar → template penolakan + tombol "Booking test drive" / "Minta dihubungi sales".
-- Setiap jawaban menyimpan `sumber` (daftar chunk: id, judul dokumen, url, tanggal ambil) dan `kategori_jawaban`: `terjawab` | `tidak_tahu` | `ditolak`.
-- Pertanyaan di luar topik VinFast/otomotif EV → `ditolak` dengan sopan dan diarahkan kembali.
+- Jawaban dari LLM mengutamakan potongan dokumen yang diambil (wajib sitasi `[S1]`–`[S5]` dan validasi angka untuk jawaban berdasar dokumen). Untuk pertanyaan dalam cakupan VinFast/mobil listrik/EV yang tidak tersedia di dokumen, LLM boleh menyusun jawaban dengan pengetahuan umum yang akurat (ditandai `dasar: "umum"`, tanpa sitasi, tanpa nominal rupiah, dan tanpa mengarang harga/promo/garansi resmi VinFast) serta menyarankan konfirmasi ke sales. Jika benar-benar tidak bisa dijawab tanpa mengarang → template `tidak_tahu` + tombol "Booking test drive" / "Minta dihubungi sales".
+- Setiap jawaban menyimpan `sumber` (daftar chunk: id, judul dokumen, url, tanggal ambil; kosong untuk jawaban pengetahuan umum) dan `kategori_jawaban`: `terjawab` | `tidak_tahu` | `ditolak`.
+- Pertanyaan di luar topik VinFast/otomotif EV (termasuk merek lain, politik, hiburan, resep, kesehatan, teknologi non-EV) → selalu `ditolak` dengan sopan dan diarahkan kembali, meskipun retrieval menemukan potongan dokumen.
 - Tombol **"Minta dihubungi sales"** membuka dialog yang **wajib memilih dealer** (daftar dealer aktif) dan mencentang consent. Server memvalidasi `dealer_id` wajib & ada, menyimpan `sales_requests (user_id, dealer_id, session_id, consent_followup = true, status = 'baru')`, membuat notifikasi `permintaan_sales` untuk sales dealer tersebut, dan memicu klasifikasi prospek. Tanpa dealer dipilih, permintaan ditolak.
 
 **Booking**

@@ -96,8 +96,9 @@ PRD.md  AGENTS.md  README.md  .env.example  .gitignore
 - Chunking per heading, maks ±500 kata, overlap 60 kata, baris tabel tetap dalam satu chunk.
 - Query = kata kunci pertanyaan **tanpa daftar stopword**, digabung **OR** (`kata1 | kata2 | ...`, konfigurasi `simple`).
 - Ranking `ts_rank` + `pg_trgm` similarity, ambil top 5 chunk dari dokumen aktif; ambang relevansi dikalibrasi saat uji dan disimpan sebagai konstanta terdokumentasi.
-- Wajib sitasi `[S1]`…`[S5]` untuk jawaban `terjawab`; validasi sitasi dan validasi angka (Rp/persen/km) terhadap chunk yang disitasi; gagal → regenerate 1× → template `tidak_tahu`.
-- Pertanyaan di luar topik → `ditolak` dengan sopan. Jangan mengarang harga/promo/garansi.
+- Wajib sitasi `[S1]`…`[S5]` untuk jawaban `terjawab` berbasis dokumen (`dasar: "dokumen"`); validasi sitasi dan validasi angka (Rp/persen/km) terhadap chunk yang disitasi; gagal → regenerate 1× → template `tidak_tahu`.
+- Pertanyaan dalam cakupan VinFast/mobil listrik/EV yang tidak ada di dokumen boleh dijawab dengan pengetahuan umum (`dasar: "umum"`, tanpa sitasi, tanpa nominal rupiah, tanpa mengarang harga/promo/garansi resmi). LLM tetap dipanggil saat retrieval kosong agar bisa membedakan pertanyaan umum dalam topik vs di luar topik.
+- Pertanyaan di luar topik → selalu `ditolak` dengan sopan. Jangan mengarang harga/promo/garansi.
 
 ### 3.5 Keamanan, role, dan consent
 - **Selalu validasi role & input di server** (Zod + cek sesi/profil); jangan hanya mengandalkan UI.

@@ -52,8 +52,9 @@ function serializeMessage(row: MessageRow) {
  * Body: { sessionId?: uuid, message: string, consent?: boolean }
  *
  * Alur: rate limit 20 pesan/jam → sesi → simpan pesan user → retrieval
- * leksikal dari documents/document_chunks → LLM (atau template tidak_tahu
- * bila tak ada dasar) → validasi sitasi & angka → simpan pesan assistant.
+ * leksikal dari documents/document_chunks → LLM (jawaban berbasis dokumen
+ * bersitasi, pengetahuan umum dalam topik tanpa sitasi, atau tolak di luar
+ * topik) → validasi sitasi & angka → simpan pesan assistant.
  */
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) {

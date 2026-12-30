@@ -42,6 +42,8 @@ type MessageResponse = {
   error?: string;
 };
 
+type ChatView = "home" | "conversations" | "chat";
+
 const AI_DISCLAIMER =
   "Jawaban AI dapat salah; konfirmasi ke sales sebelum keputusan pembelian.";
 
@@ -74,28 +76,103 @@ function formatJam(dateStr: string): string {
   }).format(date);
 }
 
+/** Waktu ringkas untuk daftar percakapan: jam hari ini, "kemarin", atau tanggal. */
+function formatWaktuList(dateStr: string | null | undefined): string {
+  if (!dateStr) return "";
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return "";
+  const now = new Date();
+  const fmtTanggal = (d: Date) =>
+    new Intl.DateTimeFormat("id-ID", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Jakarta",
+    }).format(d);
+  const hariIni = fmtTanggal(now);
+  if (fmtTanggal(date) === hariIni) return formatJam(dateStr);
+  const kemarin = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  if (fmtTanggal(date) === fmtTanggal(kemarin)) return "kemarin";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+}
+
 function kategoriLabel(kategori: string | null): { text: string; className: string } | null {
   if (kategori === "tidak_tahu") {
     return {
       text: "Tidak ada dasar di dokumen",
-      className:
-        "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+      className: "bg-amber-100 text-amber-800",
     };
   }
   if (kategori === "ditolak") {
     return {
       text: "Di luar topik",
-      className: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+      className: "bg-zinc-200 text-zinc-700",
     };
   }
   if (kategori === "terjawab") {
     return {
       text: "Berdasarkan dokumen",
-      className:
-        "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+      className: "bg-emerald-100 text-emerald-800",
     };
   }
   return null;
+}
+
+function LogoAvatar({ className = "h-10 w-10" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-[#1d4ed8] text-sm font-bold text-white ring-2 ring-white/30 ${className}`}
+    >
+      V
+    </span>
+  );
+}
+
+function ChevronDownIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
+      <path
+        d="M6 9l6 6 6-6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ArrowLeftIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
+      <path
+        d="M14.5 5.5 8 12l6.5 6.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ExpandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px]">
+      <path
+        d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 export function ChatClient({
@@ -103,11 +180,19 @@ export function ChatClient({
   initialSessionId,
   initialMessages,
   dealers,
+  hasDocuments = true,
+  expanded = false,
+  onToggleExpand,
+  onClose,
 }: {
   initialSessions: ChatSessionSummary[];
   initialSessionId: string | null;
   initialMessages: ChatMessageItem[];
   dealers: DealerOption[];
+  hasDocuments?: boolean;
+  expanded?: boolean;
+  onToggleExpand?: () => void;
+  onClose: () => void;
 }) {
   const [sessions, setSessions] = useState<ChatSessionSummary[]>(initialSessions);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(initialSessionId);
@@ -121,7 +206,9 @@ export function ChatClient({
   const [error, setError] = useState<string | null>(null);
   const [newConsent, setNewConsent] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
-  const [showHistory, setShowHistory] = useState(false);
+  const [view, setView] = useState<ChatView>("home");
+  const [chatBack, setChatBack] = useState<"home" | "conversations">("home");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -134,12 +221,13 @@ export function ChatClient({
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null;
   const activeConsent = activeSession ? activeSession.consent_followup : newConsent;
   const busy = sending || loadingSessionId !== null;
+  const latest = sessions[0] ?? null;
 
   // Gulir otomatis ke pesan terbaru seperti aplikasi chat pada umumnya.
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, sending]);
+  }, [messages, sending, view]);
 
   // Pesan sesi terakhir dimuat di client setelah halaman tampil (tidak
   // memblokir render server halaman pembeli).
@@ -172,12 +260,25 @@ export function ChatClient({
     }
   }
 
+  function bukaPercakapan(id: string, dari: "home" | "conversations") {
+    setChatBack(dari);
+    setView("chat");
+    void selectSession(id);
+  }
+
   function startNewConversation() {
     setActiveSessionId(null);
     setMessages([]);
     setError(null);
     setBanner(null);
     setNewConsent(false);
+    setInput("");
+  }
+
+  function mulaiPercakapanBaru() {
+    startNewConversation();
+    setChatBack("home");
+    setView("chat");
   }
 
   async function sendMessage(e: FormEvent<HTMLFormElement>) {
@@ -336,70 +437,270 @@ export function ChatClient({
       setSalesSubmitting(false);
     }
   }
-  return (
-    <div className="flex h-full min-h-0 flex-col bg-white">
-      {/* Toolbar percakapan */}
-      <div className="flex shrink-0 items-center gap-1 border-b border-zinc-200 px-2 py-1.5">
-        <div className="min-w-0 flex-1 px-1">
-          <p
-            className="truncate text-sm font-semibold text-ink"
-            title={activeSession?.judul?.trim() || "Percakapan baru"}
+
+  // ---------------------------------------------------------------- HOME ---
+  if (view === "home") {
+    const previewSumber =
+      latest && activeSessionId === latest.id && messages.length > 0
+        ? messages[messages.length - 1]
+        : null;
+    const preview = latest
+      ? (previewSumber?.isi ?? latest.judul?.trim() ?? "Percakapan tanpa judul")
+      : "";
+
+    return (
+      <div className="flex h-full min-h-0 flex-col bg-[linear-gradient(180deg,#686868_0%,#575757_52%,#4b4b4b_100%)] text-white">
+        <div className="flex shrink-0 items-center justify-end px-4 pt-4">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup chatbot"
+            title="Tutup"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
           >
-            {activeSession?.judul?.trim() || "Percakapan baru"}
+            <ChevronDownIcon />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5 pt-8 sm:pt-12">
+          <h2 className="text-[26px] font-bold leading-tight tracking-tight text-white sm:text-[28px]">
+            Welcome to VinFast Cocok
+          </h2>
+          <p className="mt-4 text-[15px] leading-6 text-white/90">
+            Silakan chat dengan kami jika butuh bantuan. Kami siap membantu perjalanan
+            mobil listrik VinFast Anda.
           </p>
-          {activeSession && activeConsent ? (
-            <p className="text-[11px] leading-4 text-emerald-700">
-              Diizinkan untuk ditindaklanjuti sales
+          <button
+            type="button"
+            onClick={() => setPrivacyOpen((v) => !v)}
+            aria-expanded={privacyOpen}
+            className="mt-5 rounded-lg bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+          >
+            Kebijakan Privasi
+          </button>
+          {privacyOpen ? (
+            <p className="mt-2.5 text-xs leading-5 text-white/80">
+              Percakapan disimpan di akun Anda sebagai riwayat. Data sesi hanya ditindaklanjuti
+              sales dealer jika Anda memberi izin.
             </p>
           ) : null}
+
+          <div className="mt-10 rounded-2xl bg-white p-4 text-ink shadow-[0_12px_30px_-12px_rgba(0,0,0,0.45)]">
+            {latest ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => bukaPercakapan(latest.id, "home")}
+                  disabled={busy}
+                  className="flex w-full items-start gap-3 text-left disabled:opacity-60"
+                >
+                  <LogoAvatar className="h-10 w-10" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="truncate text-sm font-semibold text-ink">
+                        VinFast Cocok
+                      </span>
+                      <span className="shrink-0 text-[11px] font-medium text-zinc-500">
+                        {loadingSessionId === latest.id
+                          ? "Memuat…"
+                          : formatWaktuList(latest.updated_at)}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-zinc-700">
+                      {preview}
+                    </span>
+                  </span>
+                </button>
+                <div className="mt-3 border-t border-zinc-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setView("conversations")}
+                    className="flex w-full items-center justify-center gap-1.5 text-sm font-semibold text-zinc-600 transition-colors hover:text-ink"
+                  >
+                    Percakapan ({sessions.length})
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4">
+                      <path
+                        d="m9.5 6 6 6-6 6"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <p className="py-1 text-center text-sm leading-6 text-zinc-500">
+                Belum ada percakapan tersimpan. Mulai percakapan baru untuk bertanya seputar
+                mobil listrik VinFast.
+              </p>
+            )}
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowHistory((v) => !v)}
-          aria-label="Riwayat percakapan"
-          aria-expanded={showHistory}
-          title="Riwayat percakapan"
-          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-            showHistory
-              ? "border-[#1d4ed8] bg-blue-50 text-[#1d4ed8]"
-              : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
-          }`}
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px]">
-            <path
-              d="M12 8v4l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4.5V9H8"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            startNewConversation();
-            setShowHistory(false);
-          }}
-          disabled={busy}
-          aria-label="Percakapan baru"
-          title="Percakapan baru"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px]">
-            <path
-              d="M12 5v14M5 12h14"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
+
+        <div className="shrink-0 bg-white px-5 pb-5 pt-3">
+          <button
+            type="button"
+            onClick={mulaiPercakapanBaru}
+            disabled={sending}
+            className="w-full rounded-xl bg-[#5b5b5b] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#4a4a4a] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Mulai percakapan baru
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------- CONVERSATIONS ---
+  if (view === "conversations") {
+    return (
+      <div className="flex h-full min-h-0 flex-col bg-white text-ink">
+        <header className="flex shrink-0 items-center gap-1 px-3 py-3">
+          <button
+            type="button"
+            onClick={() => setView("home")}
+            aria-label="Kembali"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100"
+          >
+            <ArrowLeftIcon />
+          </button>
+          <h2 className="min-w-0 flex-1 truncate px-1 text-base font-semibold text-ink">
+            Percakapan
+          </h2>
+          <button
+            type="button"
+            onClick={openSalesDialog}
+            disabled={!latest}
+            aria-label="Minta dihubungi sales"
+            title="Minta dihubungi sales"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5">
+              <circle cx="5" cy="12" r="1.8" />
+              <circle cx="12" cy="12" r="1.8" />
+              <circle cx="19" cy="12" r="1.8" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup chatbot"
+            title="Tutup"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-zinc-100"
+          >
+            <ChevronDownIcon />
+          </button>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-3 pt-2">
+          {sessions.length === 0 ? (
+            <p className="px-2 py-10 text-center text-sm text-zinc-500">
+              Belum ada percakapan tersimpan.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {sessions.map((s) => (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => bukaPercakapan(s.id, "conversations")}
+                    disabled={busy}
+                    aria-current={s.id === activeSessionId ? "true" : undefined}
+                    className={`flex w-full items-start gap-3 rounded-xl border bg-white p-4 text-left transition-colors disabled:opacity-60 ${
+                      s.id === activeSessionId
+                        ? "border-zinc-400"
+                        : "border-zinc-200 hover:border-zinc-400"
+                    }`}
+                  >
+                    <LogoAvatar className="h-10 w-10" />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="truncate text-sm font-semibold text-ink">
+                          VinFast Cocok
+                        </span>
+                        <span className="shrink-0 text-[11px] font-medium text-zinc-500">
+                          {loadingSessionId === s.id ? "Memuat…" : formatWaktuList(s.updated_at)}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-zinc-700">
+                        {s.judul?.trim() || "Percakapan tanpa judul"}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="shrink-0 border-t border-zinc-100 px-5 pb-5 pt-4">
+          <button
+            type="button"
+            onClick={mulaiPercakapanBaru}
+            disabled={sending}
+            className="w-full rounded-xl bg-[#5b5b5b] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#4a4a4a] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Mulai percakapan baru
+          </button>
+        </div>
+
+        {renderSalesDialog()}
+      </div>
+    );
+  }
+
+  // ---------------------------------------------------------------- CHAT ---
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-white text-ink">
+      <header className="shrink-0 bg-[#575757] px-3 py-3 text-white">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setView(chatBack)}
+            aria-label="Kembali"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+          >
+            <ArrowLeftIcon />
+          </button>
+          <LogoAvatar className="h-10 w-10 ring-white/40" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold leading-5 text-white">VinFast Cocok</p>
+            <p className="truncate text-[11px] leading-4 text-white/80">
+              Kami akan membalas secepat mungkin.
+            </p>
+          </div>
+          {onToggleExpand ? (
+            <button
+              type="button"
+              onClick={onToggleExpand}
+              aria-label={expanded ? "Perkecil chatbot" : "Perbesar chatbot"}
+              aria-pressed={expanded}
+              title={expanded ? "Perkecil" : "Perbesar"}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+            >
+              <ExpandIcon />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup chatbot"
+            title="Tutup"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+          >
+            <ChevronDownIcon />
+          </button>
+        </div>
+      </header>
+
+      {/* Baris aksi cepat */}
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 px-4 py-2.5">
         <button
           type="button"
           onClick={openSalesDialog}
           disabled={!activeSessionId}
-          aria-label="Minta dihubungi sales"
           title={
             activeSessionId
               ? activeConsent
@@ -407,67 +708,31 @@ export function ChatClient({
                 : "Minta dihubungi sales (sesi ini belum mengizinkan follow-up)"
               : "Kirim minimal satu pesan terlebih dahulu"
           }
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 px-2.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="text-xs font-semibold text-ink underline decoration-zinc-400 underline-offset-4 transition-colors hover:decoration-ink disabled:cursor-not-allowed disabled:text-zinc-400 disabled:no-underline"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4">
-            <path
-              d="M4.5 7.5A2.5 2.5 0 0 1 7 5h10a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 16H9l-4.5 3.5V7.5Z"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinejoin="round"
-            />
-            <path d="M8 9h8M8 12h5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-          </svg>
-          Sales
+          Minta dihubungi sales
         </button>
+        {activeSession && activeConsent ? (
+          <span className="truncate text-[10px] font-medium text-emerald-700">
+            Diizinkan ditindaklanjuti sales
+          </span>
+        ) : null}
       </div>
 
-      {/* Riwayat percakapan (dropdown) */}
-      {showHistory ? (
-        <div className="max-h-48 shrink-0 overflow-y-auto border-b border-zinc-200 bg-zinc-50 p-2">
-          {sessions.length === 0 ? (
-            <p className="px-2 py-3 text-center text-xs text-zinc-500">
-              Belum ada percakapan tersimpan.
-            </p>
-          ) : (
-            <ul className="space-y-1">
-              {sessions.map((s) => {
-                const active = s.id === activeSessionId;
-                return (
-                  <li key={s.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowHistory(false);
-                        void selectSession(s.id);
-                      }}
-                      disabled={busy}
-                      aria-current={active ? "true" : undefined}
-                      className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors disabled:opacity-60 ${
-                        active
-                          ? "bg-blue-50 font-medium text-[#1d4ed8]"
-                          : "text-zinc-700 hover:bg-zinc-200/60"
-                      }`}
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {s.judul?.trim() || "Percakapan tanpa judul"}
-                      </span>
-                      <span className="shrink-0 text-[11px] font-normal text-zinc-500">
-                        {loadingSessionId === s.id ? "Memuat…" : formatTanggal(s.updated_at)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+      {!hasDocuments ? (
+        <p
+          role="status"
+          className="shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs leading-5 text-amber-800"
+        >
+          Dokumen resmi belum tersedia. Chatbot akan menjawab belum menemukan informasi sampai
+          dokumen ditambahkan dan diindeks.
+        </p>
       ) : null}
 
       {/* Area pesan */}
       <div
         ref={listRef}
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-zinc-50/70 px-3 py-3"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-4 py-4"
         aria-live="polite"
       >
         {banner ? (
@@ -482,21 +747,15 @@ export function ChatClient({
         {loadingSessionId ? (
           <p className="py-6 text-center text-sm text-zinc-500">Memuat percakapan…</p>
         ) : messages.length === 0 && !sending ? (
-          <div className="flex h-full flex-col items-center justify-center px-1 py-3 text-center">
-            <span
-              aria-hidden="true"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1d4ed8] text-base font-bold text-white"
-            >
-              V
-            </span>
-            <p className="mt-3 text-base font-semibold tracking-tight text-ink">
-              Ada yang bisa dibantu?
-            </p>
-            <p className="mt-1 max-w-xs text-xs leading-5 text-zinc-500">
-              Tanya harga, spesifikasi, garansi, atau promo VinFast. Jawaban diambil dari
-              dokumen resmi.
-            </p>
-            <div className="mt-4 grid w-full gap-2">
+          <>
+            <div className="flex items-end gap-2">
+              <LogoAvatar className="h-7 w-7" />
+              <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-[#e4e9f1] px-3.5 py-3 text-sm leading-6 text-zinc-800">
+                Halo! Saya asisten VinFast Cocok. Tanyakan harga, spesifikasi, garansi, atau promo
+                mobil listrik VinFast — jawaban diambil dari dokumen resmi.
+              </div>
+            </div>
+            <div className="space-y-2 pt-1">
               {SARAN_PERTANYAAN.map((saran) => (
                 <button
                   key={saran}
@@ -506,20 +765,20 @@ export function ChatClient({
                     inputRef.current?.focus();
                   }}
                   disabled={sending}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-left text-sm text-zinc-700 shadow-sm transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-[#1d4ed8] disabled:opacity-60"
+                  className="block w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-left text-sm text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-50 disabled:opacity-60"
                 >
                   {saran}
                 </button>
               ))}
             </div>
-          </div>
+          </>
         ) : null}
 
         {messages.map((m) => {
           if (m.role === "user") {
             return (
               <div key={m.id} className="vf-bubble-in flex flex-col items-end">
-                <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#1d4ed8] px-3.5 py-2.5 text-sm leading-6 text-white">
+                <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#6b6b6b] px-3.5 py-2.5 text-sm leading-6 text-white">
                   {m.isi}
                 </div>
                 {sentId === m.id ? (
@@ -535,7 +794,20 @@ export function ChatClient({
                     </svg>
                     Terkirim
                   </span>
-                ) : null}
+                ) : (
+                  <span className="mt-1 inline-flex items-center gap-1 text-[11px] text-zinc-500">
+                    {formatJam(m.created_at)}
+                    <svg viewBox="0 0 18 12" fill="none" aria-hidden="true" className="h-2.5 w-3.5">
+                      <path
+                        d="M1.5 6.5 4 9l4.5-5.5M7 6.5 9.5 9 14 3.5"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
               </div>
             );
           }
@@ -545,69 +817,65 @@ export function ChatClient({
               ? null
               : kategoriLabel(m.kategori_jawaban);
           return (
-            <div key={m.id} className="flex items-start gap-2">
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-[#1d4ed8]"
-              >
-                V
-              </span>
-              <div className="min-w-0 max-w-[88%] rounded-2xl rounded-tl-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm leading-6 text-zinc-800 shadow-sm">
-                {badge ? (
-                  <span
-                    className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.className}`}
-                  >
-                    {badge.text}
-                  </span>
-                ) : null}
-                <p className="whitespace-pre-wrap break-words">{m.isi}</p>
-
-                {m.sumber.length > 0 ? (
-                  <details className="mt-2 rounded-lg border border-zinc-100 bg-zinc-50 px-2.5 py-1.5">
-                    <summary className="cursor-pointer text-xs font-medium text-zinc-600 select-none">
-                      Sumber ({m.sumber.length})
-                    </summary>
-                    <ul className="mt-1.5 space-y-1.5">
-                      {m.sumber.map((s) => (
-                        <li key={`${m.id}-${s.label}-${s.id}`} className="text-xs leading-5">
-                          <span className="font-semibold text-[#1d4ed8]">[{s.label}]</span>{" "}
-                          <a
-                            href={s.url_sumber}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-medium text-zinc-800 underline underline-offset-2 hover:text-[#1d4ed8]"
-                          >
-                            {s.judul}
-                          </a>
-                          <span className="block text-[11px] text-zinc-500">
-                            Diambil {formatTanggal(s.tanggal_ambil)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : null}
-
-                {m.kategori_jawaban === "tidak_tahu" ? (
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    <Link
-                      href="/booking"
-                      className="vf-btn vf-btn-primary !min-h-8 !px-2.5 !py-1 !text-xs"
+            <div key={m.id} className="flex items-end gap-2">
+              <LogoAvatar className="h-7 w-7" />
+              <div className="min-w-0 max-w-[85%]">
+                <div className="rounded-2xl rounded-bl-md bg-[#e4e9f1] px-3.5 py-3 text-sm leading-6 text-zinc-800">
+                  {badge ? (
+                    <span
+                      className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.className}`}
                     >
-                      Booking test drive
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={openSalesDialog}
-                      disabled={!activeSessionId}
-                      className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Minta dihubungi sales
-                    </button>
-                  </div>
-                ) : null}
+                      {badge.text}
+                    </span>
+                  ) : null}
+                  <p className="whitespace-pre-wrap break-words">{m.isi}</p>
 
-                <p className="mt-1.5 text-[11px] leading-4 text-zinc-500">
+                  {m.sumber.length > 0 ? (
+                    <details className="mt-2 rounded-lg border border-zinc-300/70 bg-white/60 px-2.5 py-1.5">
+                      <summary className="cursor-pointer text-xs font-medium text-zinc-600 select-none">
+                        Sumber ({m.sumber.length})
+                      </summary>
+                      <ul className="mt-1.5 space-y-1.5">
+                        {m.sumber.map((s) => (
+                          <li key={`${m.id}-${s.label}-${s.id}`} className="text-xs leading-5">
+                            <span className="font-semibold text-[#1d4ed8]">[{s.label}]</span>{" "}
+                            <a
+                              href={s.url_sumber}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium text-zinc-800 underline underline-offset-2 hover:text-[#1d4ed8]"
+                            >
+                              {s.judul}
+                            </a>
+                            <span className="block text-[11px] text-zinc-500">
+                              Diambil {formatTanggal(s.tanggal_ambil)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : null}
+
+                  {m.kategori_jawaban === "tidak_tahu" ? (
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      <Link
+                        href="/booking"
+                        className="rounded-lg bg-[#5b5b5b] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#4a4a4a]"
+                      >
+                        Booking test drive
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={openSalesDialog}
+                        disabled={!activeSessionId}
+                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Minta dihubungi sales
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-[11px] leading-4 text-zinc-500">
                   {formatJam(m.created_at)}
                 </p>
               </div>
@@ -617,7 +885,7 @@ export function ChatClient({
 
         {pendingText ? (
           <div className="vf-bubble-in flex flex-col items-end" aria-live="polite">
-            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#1d4ed8] px-3.5 py-2.5 text-sm leading-6 text-white opacity-80">
+            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-[#6b6b6b] px-3.5 py-2.5 text-sm leading-6 text-white opacity-80">
               {pendingText}
             </div>
             <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500">
@@ -635,20 +903,15 @@ export function ChatClient({
         ) : null}
 
         {sending ? (
-          <div className="flex items-start gap-2">
-            <span
-              aria-hidden="true"
-              className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-[#1d4ed8]"
-            >
-              V
-            </span>
-            <div className="rounded-2xl rounded-tl-md border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-500 shadow-sm">
+          <div className="flex items-end gap-2">
+            <LogoAvatar className="h-7 w-7" />
+            <div className="rounded-2xl rounded-bl-md bg-[#e4e9f1] px-3.5 py-3 text-sm text-zinc-500">
               <span className="inline-flex items-center gap-1.5">
                 Mencari jawaban
                 <span className="inline-flex gap-0.5" aria-hidden="true">
-                  <span className="h-1 w-1 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.2s]" />
-                  <span className="h-1 w-1 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.1s]" />
-                  <span className="h-1 w-1 animate-bounce rounded-full bg-zinc-400" />
+                  <span className="h-1 w-1 animate-bounce rounded-full bg-zinc-500 [animation-delay:-0.2s]" />
+                  <span className="h-1 w-1 animate-bounce rounded-full bg-zinc-500 [animation-delay:-0.1s]" />
+                  <span className="h-1 w-1 animate-bounce rounded-full bg-zinc-500" />
                 </span>
               </span>
             </div>
@@ -657,7 +920,7 @@ export function ChatClient({
       </div>
 
       {/* Input pesan */}
-      <form onSubmit={sendMessage} className="shrink-0 border-t border-zinc-200 bg-white px-2.5 pb-2 pt-2">
+      <form onSubmit={sendMessage} className="shrink-0 bg-white px-3 pb-3 pt-1">
         {activeSessionId === null && messages.length === 0 ? (
           <label className="mb-2 flex items-start gap-2 px-1 text-[11px] leading-4 text-zinc-600">
             <input
@@ -680,143 +943,166 @@ export function ChatClient({
           </p>
         ) : null}
 
-        <div className="flex items-end gap-2">
-          <label htmlFor="chat-message" className="sr-only">
-            Tulis pertanyaan
-          </label>
-          <textarea
-            ref={inputRef}
-            id="chat-message"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleTextareaKeyDown}
-            rows={1}
-            maxLength={1000}
-            required
-            disabled={sending}
-            placeholder="Tulis pertanyaan tentang VinFast…"
-            className="max-h-28 min-h-[44px] flex-1 resize-none rounded-2xl border border-zinc-300 bg-white px-3.5 py-2.5 text-sm leading-5 text-ink outline-none transition-colors placeholder:text-zinc-400 focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/15 disabled:opacity-60"
-          />
+        <div className="flex items-center gap-2">
           <button
-            type="submit"
-            disabled={sending || input.trim() === ""}
-            aria-label="Kirim pesan"
-            title="Kirim pesan (Enter)"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1d4ed8] text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+            type="button"
+            onClick={mulaiPercakapanBaru}
+            disabled={busy}
+            aria-label="Percakapan baru"
+            title="Percakapan baru"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 transition-colors hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
               <path
-                d="M4.5 12 19.5 5l-4 14-3.5-5.5L4.5 12Z"
+                d="M12 5v14M5 12h14"
                 stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
+                strokeWidth="1.9"
+                strokeLinecap="round"
               />
             </svg>
           </button>
+          <div className="flex min-h-[46px] min-w-0 flex-1 items-center rounded-full border border-zinc-200 bg-white pl-4 pr-1.5 focus-within:border-zinc-400 focus-within:ring-2 focus-within:ring-zinc-400/20">
+            <label htmlFor="chat-message" className="sr-only">
+              Tulis pertanyaan
+            </label>
+            <textarea
+              ref={inputRef}
+              id="chat-message"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleTextareaKeyDown}
+              rows={1}
+              maxLength={1000}
+              required
+              disabled={sending}
+              placeholder="Tulis pesan…"
+              className="max-h-28 min-h-[42px] min-w-0 flex-1 resize-none border-0 bg-transparent py-2.5 text-sm leading-5 text-ink outline-none placeholder:text-zinc-400 disabled:opacity-60"
+            />
+            <button
+              type="submit"
+              disabled={sending || input.trim() === ""}
+              aria-label="Kirim pesan"
+              title="Kirim pesan (Enter)"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5b5b5b] text-white transition-colors hover:bg-[#4a4a4a] disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-[18px] w-[18px]">
+                <path
+                  d="M4.5 12 19.5 5l-4 14-3.5-5.5L4.5 12Z"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
-        <p className="mt-1.5 text-center text-[11px] leading-4 text-zinc-500">
+        <p className="mt-1.5 text-center text-[10px] leading-4 text-zinc-500">
           {AI_DISCLAIMER} Maks. 20 pesan/jam.
         </p>
       </form>
 
-      {/* Dialog Minta dihubungi sales */}
-      {salesOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center"
-          role="presentation"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeSalesDialog();
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sales-dialog-title"
-            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
-          >
-            <h2 id="sales-dialog-title" className="text-lg font-semibold tracking-tight text-ink">
-              Minta dihubungi sales
-            </h2>
-            <p className="mt-1 text-sm leading-6 text-zinc-600">
-              Pilih dealer yang ingin Anda hubungi. Sales dari dealer tersebut akan menerima
-              permintaan dan data sesi chat ini.
-            </p>
-
-            <form onSubmit={submitSalesRequest} className="mt-4 space-y-4" noValidate>
-              <div>
-                <label htmlFor="sales-dealer" className="mb-1 block text-sm font-medium text-zinc-800">
-                  Dealer <span className="text-red-600">*</span>
-                </label>
-                {dealers.length === 0 ? (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                    Belum ada dealer aktif yang tersedia.
-                  </p>
-                ) : (
-                  <select
-                    id="sales-dealer"
-                    value={salesDealerId}
-                    onChange={(e) => setSalesDealerId(e.target.value)}
-                    required
-                    disabled={salesSubmitting}
-                    className="vf-input"
-                  >
-                    <option value="">— Pilih dealer —</option>
-                    {dealers.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.nama} ({d.kota})
-                      </option>
-                    ))}
-                  </select>
-                )}
-                <p className="mt-1 text-xs text-zinc-500">
-                  Daftar dealer sampel resmi VinFast di Indonesia.
-                </p>
-              </div>
-
-              <label className="flex items-start gap-2 text-sm leading-6 text-zinc-700">
-                <input
-                  type="checkbox"
-                  checked={salesConsent}
-                  onChange={(e) => setSalesConsent(e.target.checked)}
-                  disabled={salesSubmitting}
-                  className="mt-1 h-4 w-4 shrink-0 rounded border-zinc-300 accent-[#1d4ed8]"
-                />
-                <span>
-                  Saya setuju dihubungi sales dan data sesi chat ini boleh digunakan untuk
-                  menindaklanjuti permintaan saya. <span className="text-red-600">*</span>
-                </span>
-              </label>
-
-              {salesError ? (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-                >
-                  {salesError}
-                </p>
-              ) : null}
-
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={closeSalesDialog}
-                  disabled={salesSubmitting}
-                  className="vf-btn vf-btn-outline disabled:opacity-60"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={salesSubmitting || dealers.length === 0}
-                  className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
-                >
-                  {salesSubmitting ? "Mengirim…" : "Kirim permintaan"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      ) : null}
+      {renderSalesDialog()}
     </div>
   );
+
+  function renderSalesDialog() {
+    if (!salesOpen) return null;
+    return (
+      <div
+        className="fixed inset-0 z-[160] flex items-end justify-center bg-black/40 p-4 sm:items-center"
+        role="presentation"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeSalesDialog();
+        }}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sales-dialog-title"
+          className="w-full max-w-md rounded-2xl bg-white p-5 text-ink shadow-xl"
+        >
+          <h2 id="sales-dialog-title" className="text-lg font-semibold tracking-tight text-ink">
+            Minta dihubungi sales
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-zinc-600">
+            Pilih dealer yang ingin Anda hubungi. Sales dari dealer tersebut akan menerima
+            permintaan dan data sesi chat ini.
+          </p>
+
+          <form onSubmit={submitSalesRequest} className="mt-4 space-y-4" noValidate>
+            <div>
+              <label htmlFor="sales-dealer" className="mb-1 block text-sm font-medium text-zinc-800">
+                Dealer <span className="text-red-600">*</span>
+              </label>
+              {dealers.length === 0 ? (
+                <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  Belum ada dealer aktif yang tersedia.
+                </p>
+              ) : (
+                <select
+                  id="sales-dealer"
+                  value={salesDealerId}
+                  onChange={(e) => setSalesDealerId(e.target.value)}
+                  required
+                  disabled={salesSubmitting}
+                  className="vf-input"
+                >
+                  <option value="">— Pilih dealer —</option>
+                  {dealers.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.nama} ({d.kota})
+                    </option>
+                  ))}
+                </select>
+              )}
+              <p className="mt-1 text-xs text-zinc-500">
+                Daftar dealer sampel resmi VinFast di Indonesia.
+              </p>
+            </div>
+
+            <label className="flex items-start gap-2 text-sm leading-6 text-zinc-700">
+              <input
+                type="checkbox"
+                checked={salesConsent}
+                onChange={(e) => setSalesConsent(e.target.checked)}
+                disabled={salesSubmitting}
+                className="mt-1 h-4 w-4 shrink-0 rounded border-zinc-300 accent-[#1d4ed8]"
+              />
+              <span>
+                Saya setuju dihubungi sales dan data sesi chat ini boleh digunakan untuk
+                menindaklanjuti permintaan saya. <span className="text-red-600">*</span>
+              </span>
+            </label>
+
+            {salesError ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+              >
+                {salesError}
+              </p>
+            ) : null}
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={closeSalesDialog}
+                disabled={salesSubmitting}
+                className="vf-btn vf-btn-outline disabled:opacity-60"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={salesSubmitting || dealers.length === 0}
+                className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
+              >
+                {salesSubmitting ? "Mengirim…" : "Kirim permintaan"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
 }

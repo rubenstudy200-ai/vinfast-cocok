@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 
 /**
- * Tombol chatbot untuk tamu (belum login): membuka panel singkat yang
- * mengarahkan ke halaman masuk karena sesi chat terikat akun pengguna.
+ * Tombol chatbot untuk tamu (belum login): membuka panel singkat bergaya
+ * welcome yang mengarahkan ke pop-up login karena sesi chat terikat akun.
  */
 export function GuestChatPrompt() {
   const [open, setOpen] = useState(false);
@@ -17,37 +17,50 @@ export function GuestChatPrompt() {
           id="guest-chat-panel"
           role="dialog"
           aria-label="Tanya chatbot"
-          className="fixed bottom-20 left-3 right-3 z-[70] rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl sm:left-auto sm:right-4 sm:w-[360px]"
+          className="fixed bottom-20 left-3 right-3 z-[70] flex h-[min(480px,calc(100dvh-6.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-[linear-gradient(180deg,#686868_0%,#575757_52%,#4b4b4b_100%)] text-white shadow-2xl sm:left-auto sm:right-4 sm:w-[400px]"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-base font-semibold tracking-tight text-ink">Tanya chatbot</p>
-              <p className="mt-1 text-sm leading-6 text-zinc-600">
-                Masuk dulu yuk, Kak — biar saya bisa bantu jawab soal model VinFast, harga,
-                garansi, sampai menyimpan riwayat chat Anda.
-              </p>
-            </div>
+          <div className="flex shrink-0 items-center justify-end px-4 pt-4">
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Tutup"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
             >
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path
+                  d="M6 9l6 6 6-6"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/masuk?next=/" className="vf-btn vf-btn-primary !min-h-11 !px-4 !text-sm">
-              Masuk untuk chat
-            </Link>
-            <Link
-              href="/masuk?next=/&daftar=1"
-              className="vf-btn vf-btn-outline !min-h-11 !px-4 !text-sm"
-            >
-              Daftar akun
-            </Link>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5 pt-6">
+            <h2 className="text-[26px] font-bold leading-tight tracking-tight text-white">
+              Welcome to VinFast Cocok
+            </h2>
+            <p className="mt-4 text-[15px] leading-6 text-white/90">
+              Masuk dulu yuk, Kak — biar saya bisa bantu jawab soal model VinFast, harga, garansi,
+              sampai menyimpan riwayat chat Anda.
+            </p>
+          </div>
+          <div className="shrink-0 bg-white px-5 pb-5 pt-4">
+            <div className="grid gap-2">
+              <Link
+                href="/masuk?next=/"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#5b5b5b] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#4a4a4a]"
+              >
+                Masuk untuk chat
+              </Link>
+              <Link
+                href="/masuk?next=/&daftar=1"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-zinc-50"
+              >
+                Daftar akun
+              </Link>
+            </div>
           </div>
         </div>
       ) : null}

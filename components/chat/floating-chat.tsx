@@ -50,6 +50,7 @@ export function FloatingChat({
   initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const buka = () => setOpen(true);
@@ -80,41 +81,22 @@ export function FloatingChat({
           id="floating-chat-panel"
           role="dialog"
           aria-label="Chatbot VinFast"
-          className="fixed bottom-20 left-3 right-3 z-[70] flex h-[min(660px,calc(100dvh-6.5rem))] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl sm:left-auto sm:right-4 sm:w-[420px]"
+          className={`fixed bottom-20 left-3 right-3 z-[70] flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-[width,height] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] sm:left-auto sm:right-4 ${
+            expanded
+              ? "h-[min(760px,calc(100dvh-5.5rem))] sm:w-[min(760px,calc(100vw-2rem))]"
+              : "h-[min(640px,calc(100dvh-6.5rem))] sm:w-[400px]"
+          }`}
         >
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 py-2.5">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">Tanya chatbot</p>
-              <p className="text-xs text-zinc-500">Jawaban dari dokumen resmi dengan sitasi.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup chatbot"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50"
-            >
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-5 w-5">
-                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </button>
-          </div>
-
-          {!hasDocuments ? (
-            <p
-              role="status"
-              className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs leading-5 text-amber-800"
-            >
-              Dokumen resmi belum tersedia. Chatbot akan menjawab belum menemukan informasi sampai
-              dokumen ditambahkan dan diindeks.
-            </p>
-          ) : null}
-
-          <div className="min-h-0 flex-1 overflow-hidden p-2.5 sm:p-3">
+          <div className="min-h-0 flex-1 overflow-hidden">
             <ChatClient
               initialSessions={initialSessions}
               initialSessionId={initialSessionId}
               initialMessages={initialMessages}
               dealers={dealers}
+              hasDocuments={hasDocuments}
+              expanded={expanded}
+              onToggleExpand={() => setExpanded((v) => !v)}
+              onClose={() => setOpen(false)}
             />
           </div>
         </div>

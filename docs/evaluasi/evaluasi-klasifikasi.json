@@ -1,0 +1,599 @@
+{
+  "jenis": "evaluasi-klasifikasi",
+  "tanggal": "2026-12-30T08:52:40.543Z",
+  "model": "deepseek-flash",
+  "thinking_mode": "disabled",
+  "json_mode": true,
+  "temperature": 0.05,
+  "max_tokens": 300,
+  "timeout_ms": 10000,
+  "retry": 1,
+  "dataset": {
+    "total": 30,
+    "multi_label": 10,
+    "distribusi_kategori_utama": {
+      "baterai": 6,
+      "charging_jarak": 6,
+      "purnajual_jual_kembali": 6,
+      "harga": 6,
+      "lainnya": 6
+    }
+  },
+  "ambang": {
+    "minAkurasiKategoriUtama": 0.8,
+    "minMacroF1": 0.75
+  },
+  "metrik": {
+    "total": 30,
+    "benarKategoriUtama": 29,
+    "akurasiKategoriUtama": 0.9666666666666667,
+    "macroF1": 0.9664335664335664,
+    "exactMatchHimpunan": 0.7,
+    "jumlahExactMatch": 21,
+    "perKategori": {
+      "baterai": {
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "charging_jarak": {
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      },
+      "purnajual_jual_kembali": {
+        "support": 6,
+        "precision": 1,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091
+      },
+      "harga": {
+        "support": 6,
+        "precision": 0.8571428571428571,
+        "recall": 1,
+        "f1": 0.923076923076923
+      },
+      "lainnya": {
+        "support": 6,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1
+      }
+    },
+    "confusion": {
+      "baterai": {
+        "baterai": 6
+      },
+      "charging_jarak": {
+        "charging_jarak": 6
+      },
+      "purnajual_jual_kembali": {
+        "purnajual_jual_kembali": 5,
+        "harga": 1
+      },
+      "harga": {
+        "harga": 6
+      },
+      "lainnya": {
+        "lainnya": 6
+      }
+    },
+    "lulusAkurasi": true,
+    "lulusMacroF1": true,
+    "lulus": true
+  },
+  "jumlah_fallback": 0,
+  "hasil": [
+    {
+      "id": "B-01",
+      "skenario": "Keamanan baterai saat panas + booking diajukan",
+      "label_kategori_utama": "baterai",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "baterai",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan keamanan baterai saat sering terkena panas dan perlindungan garansi jika baterai rusak karena panas. Keduanya termasuk kategori baterai.",
+      "confidence": 0.95
+    },
+    {
+      "id": "B-02",
+      "skenario": "Garansi & penggantian baterai + permintaan sales",
+      "label_kategori_utama": "baterai",
+      "label_kategori_lain": [
+        "purnajual_jual_kembali"
+      ],
+      "prediksi_kategori_utama": "baterai",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan garansi baterai dan proses penggantian baterai beserta biayanya. Kedua pertanyaan tersebut termasuk kategori baterai.",
+      "confidence": 0.95
+    },
+    {
+      "id": "B-03",
+      "skenario": "Umur pakai baterai + permintaan sales",
+      "label_kategori_utama": "baterai",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "baterai",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan umur pakai baterai lithium dan keamanan baterai setelah 5 tahun pemakaian harian. Kedua pertanyaan tersebut termasuk kategori baterai.",
+      "confidence": 0.95
+    },
+    {
+      "id": "B-04",
+      "skenario": "Beli putus vs sewa baterai + rekomendasi + permintaan sales",
+      "label_kategori_utama": "baterai",
+      "label_kategori_lain": [
+        "harga"
+      ],
+      "prediksi_kategori_utama": "baterai",
+      "prediksi_kategori_lain": [
+        "harga"
+      ],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan apakah baterai bisa disewa atau harus beli putus, lalu menanyakan biaya bulanan jika disewa. Ini menunjukkan keraguan pada skema kepemilikan baterai dan biaya terkait.",
+      "confidence": 0.9
+    },
+    {
+      "id": "B-05",
+      "skenario": "Kekhawatiran SOH baterai di bawah 80% + booking dikonfirmasi",
+      "label_kategori_utama": "baterai",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "baterai",
+      "prediksi_kategori_lain": [
+        "charging_jarak"
+      ],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan keamanan baterai di bawah 80% dan keawetan baterai untuk jarak tempuh harian 40 km. Pertanyaan juga menyentuh jarak tempuh harian, sehingga charging_jarak relevan sebagai kategori lain.",
+      "confidence": 0.9
+    },
+    {
+      "id": "B-06",
+      "skenario": "Biaya ganti baterai VF 3 + rekomendasi + booking selesai",
+      "label_kategori_utama": "baterai",
+      "label_kategori_lain": [
+        "harga",
+        "purnajual_jual_kembali"
+      ],
+      "prediksi_kategori_utama": "baterai",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan biaya ganti baterai dan program tukar tambah baterai lama, yang termasuk keraguan seputar baterai.",
+      "confidence": 0.95
+    },
+    {
+      "id": "C-01",
+      "skenario": "Charging rumah 1300 VA + rekomendasi + permintaan sales",
+      "label_kategori_utama": "charging_jarak",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "charging_jarak",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan kecukupan daya listrik rumah 1300 VA untuk charging VF 5 dan lama waktu pengisian di rumah. Keduanya termasuk kategori charging & jarak tempuh.",
+      "confidence": 0.95
+    },
+    {
+      "id": "C-02",
+      "skenario": "Range luar kota 300 km + booking diajukan",
+      "label_kategori_utama": "charging_jarak",
+      "label_kategori_lain": [
+        "baterai"
+      ],
+      "prediksi_kategori_utama": "charging_jarak",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan jarak tempuh VF 6 untuk perjalanan luar kota 300 km dan dampak AC terhadap jarak tempuh. Keduanya termasuk kategori charging & jarak tempuh.",
+      "confidence": 0.95
+    },
+    {
+      "id": "C-03",
+      "skenario": "SPKLU jarang & waktu charging DC + permintaan sales",
+      "label_kategori_utama": "charging_jarak",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "charging_jarak",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan ketersediaan SPKLU, opsi charge di rumah, dan lama pengisian DC di mall. Semua pertanyaan tersebut termasuk kategori charging dan jarak tempuh.",
+      "confidence": 0.95
+    },
+    {
+      "id": "C-04",
+      "skenario": "Charge colokan rumah biasa + rekomendasi + permintaan sales",
+      "label_kategori_utama": "charging_jarak",
+      "label_kategori_lain": [
+        "baterai"
+      ],
+      "prediksi_kategori_utama": "charging_jarak",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan apakah VF 3 bisa di-charge di rumah dengan colokan listrik biasa dan apakah perlu pasang charger khusus. Kedua pertanyaan ini terkait cara pengisian di rumah.",
+      "confidence": 0.95
+    },
+    {
+      "id": "C-05",
+      "skenario": "Waktu charging DC VF 6 + booking dikonfirmasi",
+      "label_kategori_utama": "charging_jarak",
+      "label_kategori_lain": [
+        "baterai"
+      ],
+      "prediksi_kategori_utama": "charging_jarak",
+      "prediksi_kategori_lain": [
+        "baterai"
+      ],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan waktu pengisian DC dan dampak pengisian penuh terhadap baterai. Keduanya termasuk kategori charging & jarak tempuh serta baterai.",
+      "confidence": 0.9
+    },
+    {
+      "id": "C-06",
+      "skenario": "Jarak harian 80 km perlu charge tiap hari? + booking diajukan",
+      "label_kategori_utama": "charging_jarak",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "charging_jarak",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan frekuensi pengisian daya harian dan mingguan di rumah terkait jarak tempuh harian. Ini termasuk keraguan tentang charging dan jarak tempuh.",
+      "confidence": 0.95
+    },
+    {
+      "id": "P-01",
+      "skenario": "Bengkel resmi di Surabaya + permintaan sales",
+      "label_kategori_utama": "purnajual_jual_kembali",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "purnajual_jual_kembali",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan ketersediaan bengkel resmi di Surabaya serta lokasi dan jaringan bengkel untuk servis rutin. Ini menunjukkan keraguan pada layanan purnajual.",
+      "confidence": 0.95
+    },
+    {
+      "id": "P-02",
+      "skenario": "Nilai jual kembali VF 5 + rekomendasi + permintaan sales",
+      "label_kategori_utama": "purnajual_jual_kembali",
+      "label_kategori_lain": [
+        "harga"
+      ],
+      "prediksi_kategori_utama": "purnajual_jual_kembali",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan nilai jual kembali VF 5 setelah 5 tahun dan stabilitas harga jual kembali EV VinFast. Kedua pertanyaan tersebut termasuk kategori purnajual & jual kembali.",
+      "confidence": 0.95
+    },
+    {
+      "id": "P-03",
+      "skenario": "Ketersediaan suku cadang + booking dikonfirmasi",
+      "label_kategori_utama": "purnajual_jual_kembali",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "purnajual_jual_kembali",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan ketersediaan suku cadang dan estimasi waktu tunggu spare part impor, yang termasuk keraguan purnajual.",
+      "confidence": 0.9
+    },
+    {
+      "id": "P-04",
+      "skenario": "Program trade-in + permintaan sales",
+      "label_kategori_utama": "purnajual_jual_kembali",
+      "label_kategori_lain": [
+        "harga"
+      ],
+      "prediksi_kategori_utama": "harga",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": false,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan program tukar tambah dan cara penilaian harga mobil lama untuk trade-in, yang berkaitan dengan harga dan biaya kepemilikan. Tidak ada data yang menunjukkan keraguan pada kategori lain.",
+      "confidence": 0.82
+    },
+    {
+      "id": "P-05",
+      "skenario": "Garansi kendaraan & layanan purna jual + booking diajukan",
+      "label_kategori_utama": "purnajual_jual_kembali",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "purnajual_jual_kembali",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan garansi kendaraan, layanan purna jual, dan prosedur klaim garansi di dealer. Pertanyaan tersebut termasuk kategori purnajual dan jual kembali.",
+      "confidence": 0.9
+    },
+    {
+      "id": "P-06",
+      "skenario": "Biaya servis berkala vs bengkel umum + rekomendasi + permintaan sales",
+      "label_kategori_utama": "purnajual_jual_kembali",
+      "label_kategori_lain": [
+        "harga"
+      ],
+      "prediksi_kategori_utama": "purnajual_jual_kembali",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan biaya servis berkala dibanding bengkel umum dan apakah servis non-resmi memengaruhi garansi. Keduanya termasuk keraguan purnajual dan jaringan servis.",
+      "confidence": 0.9
+    },
+    {
+      "id": "H-01",
+      "skenario": "Budget 300 juta tidak dapat model + rekomendasi tidak_ada_model + permintaan sales",
+      "label_kategori_utama": "harga",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "harga",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan kecocokan budget 300 juta dengan VF 5 dan meminta model lain yang lebih murah. Keraguan berfokus pada budget dan harga model.",
+      "confidence": 0.95
+    },
+    {
+      "id": "H-02",
+      "skenario": "Promo akhir tahun VF 6 + booking diajukan",
+      "label_kategori_utama": "harga",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "harga",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan promo/diskon akhir tahun dan potongan harga tambahan untuk pembayaran cash. Kedua pertanyaan tersebut jelas terkait harga dan promo.",
+      "confidence": 0.95
+    },
+    {
+      "id": "H-03",
+      "skenario": "Cicilan VF 5 + permintaan sales",
+      "label_kategori_utama": "harga",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "harga",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan besaran cicilan VF 5 dengan DP 20% dan program kredit bunga rendah, yang termasuk topik harga.",
+      "confidence": 0.95
+    },
+    {
+      "id": "H-04",
+      "skenario": "Biaya kepemilikan EV vs bensin + rekomendasi + permintaan sales",
+      "label_kategori_utama": "harga",
+      "label_kategori_lain": [
+        "charging_jarak"
+      ],
+      "prediksi_kategori_utama": "harga",
+      "prediksi_kategori_lain": [
+        "purnajual_jual_kembali"
+      ],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": false,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan biaya kepemilikan, pengeluaran listrik, dan servis per bulan, yang termasuk kategori harga dan purnajual. Data tidak menunjukkan keraguan spesifik tentang baterai atau charging/jarak tempuh.",
+      "confidence": 0.86
+    },
+    {
+      "id": "H-05",
+      "skenario": "Banding harga VF 6 Plus vs VF 7 Eco + booking batal",
+      "label_kategori_utama": "harga",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "harga",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "rendah",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan selisih harga OTR VF 6 Plus dan VF 7 Eco serta model yang masuk dengan budget 520 juta. Keraguan berfokus pada harga dan kecocokan budget.",
+      "confidence": 0.95
+    },
+    {
+      "id": "H-06",
+      "skenario": "Harga sudah termasuk pajak/asuransi? + permintaan sales",
+      "label_kategori_utama": "harga",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "harga",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan apakah harga OTR sudah termasuk pajak, asuransi, dan biaya pengiriman, serta biaya tambahan yang perlu disiapkan. Ini menunjukkan keraguan seputar komponen dan total biaya kepemilikan.",
+      "confidence": 0.9
+    },
+    {
+      "id": "L-01",
+      "skenario": "Pilihan warna VF 3 + booking diajukan",
+      "label_kategori_utama": "lainnya",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "lainnya",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek hanya menanyakan ketersediaan warna VF 3 dan lama inden warna tertentu, yang tidak termasuk kategori keraguan yang tersedia. Data tidak menunjukkan keraguan spesifik soal baterai, charging, purnajual, atau harga.",
+      "confidence": 0.82
+    },
+    {
+      "id": "L-02",
+      "skenario": "Ukuran bagasi untuk stroller + rekomendasi + permintaan sales",
+      "label_kategori_utama": "lainnya",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "lainnya",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Pertanyaan prospek hanya tentang kapasitas bagasi dan ruang kursi belakang VF 5, yang tidak termasuk kategori keraguan baterai, charging, purnajual, atau harga. Data tidak cukup jelas untuk mengaitkannya ke kategori lain.",
+      "confidence": 0.82
+    },
+    {
+      "id": "L-03",
+      "skenario": "Jadwal test drive akhir pekan + booking diajukan",
+      "label_kategori_utama": "lainnya",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "lainnya",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek hanya menanyakan prosedur test drive di dealer akhir pekan dan apakah perlu janji dulu. Data tidak menunjukkan keraguan tentang baterai, charging/jarak tempuh, purnajual/jual kembali, atau harga.",
+      "confidence": 0.9
+    },
+    {
+      "id": "L-04",
+      "skenario": "Fitur keselamatan VF 6 + rekomendasi + booking dikonfirmasi",
+      "label_kategori_utama": "lainnya",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "lainnya",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "tinggi",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan fitur keselamatan seperti airbag dan sensor parkir, yang tidak termasuk kategori keraguan yang tersedia. Data tidak menunjukkan keraguan spesifik tentang baterai, charging, purnajual, atau harga.",
+      "confidence": 0.7
+    },
+    {
+      "id": "L-05",
+      "skenario": "Kenyamanan interior VF 7 untuk perjalanan jauh + permintaan sales",
+      "label_kategori_utama": "lainnya",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "lainnya",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Prospek menanyakan kenyamanan interior dan kebisingan kabin VF 7, yang tidak termasuk kategori keraguan yang tersedia. Data tidak cukup jelas untuk mengelompokkan ke kategori lain.",
+      "confidence": 0.72
+    },
+    {
+      "id": "L-06",
+      "skenario": "Cocok untuk pengendara mobil pertama + booking batal + permintaan sales",
+      "label_kategori_utama": "lainnya",
+      "label_kategori_lain": [],
+      "prediksi_kategori_utama": "lainnya",
+      "prediksi_kategori_lain": [],
+      "kategori_utama_benar": true,
+      "exact_match_himpunan": true,
+      "prediksi_tingkat_minat": "sedang",
+      "prediksi_status": "terklasifikasi",
+      "fallback": false,
+      "model_version": "deepseek-flash",
+      "alasan": "Pertanyaan prospek tentang kecocokan VF 5 untuk pengendara pemula dan kemudahan parkir tidak termasuk kategori keraguan yang tersedia. Data lain hanya menunjukkan budget, jarak harian, dan pembatalan booking tanpa keluhan spesifik.",
+      "confidence": 0.72
+    }
+  ]
+}

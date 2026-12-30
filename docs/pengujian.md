@@ -1,0 +1,20 @@
+# Pengujian Manual — VinFast Cocok
+
+Tanggal pengujian: **30 Desember 2026**
+Lingkungan: aplikasi lokal (`http://localhost:3000`, kode `main`) dengan database Supabase live; screenshot daftar prospek diambil dari production (`https://vinfast-cocok.vercel.app`).
+
+Untuk pengujian TC-03, TC-13, TC-18, dan TC-19 dibuat akun uji sementara (1 pembeli dan 2 sales pada dua dealer berbeda: Dealer A = VinFast Jakarta Selatan, Dealer B = VinFast Alto Cengkareng). Setelah pengujian selesai, seluruh data dan akun uji dibersihkan kembali.
+
+| ID | Skenario | Langkah uji | Hasil yang diharapkan | Hasil aktual | Status |
+|---|---|---|---|---|---|
+| TC-03 | Sales A membuka prospek / permintaan dealer B | Login sebagai Sales A (dealer Jakarta Selatan), buka `/sales/prospek`, lalu buka langsung `/sales/prospek/<id-pembeli-dealer-B>` | Tidak tampil / ditolak | Prospek milik dealer B **tidak tampil** di daftar Sales A. Akses langsung ke detail prospek dealer B menampilkan halaman **“Prospek tidak ditemukan — Prospek ini tidak ada, tidak ber-consent, atau bukan prospek dealer Anda.”** | **LULUS** |
+| TC-13 | Pembeli tanpa consent chat | Pembeli memiliki sesi chat dengan `consent_followup = false` berisi pesan bertanda khusus, lalu membuat permintaan sales ber-consent ke dealer B. Sales B membuka detail prospek pembeli tersebut; periksa `concerns.sumber_data` | Data chat tidak muncul di prospek sales; tidak ada `concerns` dari chat | Di detail prospek Sales B, pesan & judul sesi chat **tidak tampil**; bagian “Riwayat chat ber-consent” menampilkan “Belum ada riwayat chat ber-consent dari prospek ini.” `concerns.sumber_data` hanya berisi `["permintaan_sales"]` (tanpa `chat`), `kategori_utama = lainnya`, `model_version = deepseek-flash`. Sesi chat tetap `consent_followup = false`. Catatan: ditemukan UUID sesi chat tanpa consent masih tampil pada kartu permintaan sales; sudah diperbaiki agar tidak menampilkan ID sesi tersebut (hanya “Tanpa sesi chat terkait”). | **LULUS** (setelah perbaikan kecil) |
+| TC-18 | “Minta dihubungi sales” tanpa memilih dealer | Login pembeli, kirim `POST /api/chat/sales-request` dengan `sessionId` valid dan `consent: true` tanpa `dealerId` | Ditolak validasi server (dealer wajib) | Server merespons **HTTP 400** `{"error":"Dealer wajib dipilih."}`; tidak ada baris `sales_requests` yang tersimpan | **LULUS** |
+| TC-19 | “Minta dihubungi sales” memilih dealer D + consent | Kirim `POST /api/chat/sales-request` dengan `dealerId = Dealer B`, `consent: true`; periksa `sales_requests`, `notifications`, `concerns`, dan prospek tiap sales | Tersimpan di `sales_requests` dengan `dealer_id = D`; muncul di prospek sales D, tidak di sales dealer lain; notifikasi `permintaan_sales` ke sales D; `concerns` ter-upsert; `tingkat_minat = sedang` bila tidak ada booking aktif | Server merespons **HTTP 200** `{ok:true, requestId: ...}`. Baris `sales_requests` tersimpan dengan `dealer_id` Dealer B, `session_id` terkait, `consent_followup = true`, `status = baru`. Notifikasi `permintaan_sales` hanya dibuat untuk Sales B (“QA Buyer TC13 meminta dihubungi melalui chatbot untuk dealer VinFast Alto Cengkareng.”), tidak ada untuk Sales A. `concerns` ter-upsert: `tingkat_minat = sedang` (tidak ada booking aktif), `status = terklasifikasi`, `model_version = deepseek-flash`. Prospek muncul di daftar Sales B dan tidak muncul di daftar Sales A. | **LULUS** |
+
+## Bukti pendukung
+
+- **Daftar prospek sales**: `docs/audit/laporan-daftar-prospek.png` (tampilan `/sales/prospek` akun sales demo, menampilkan prospek Ruben Lesmana dengan minat Tinggi).
+- **Jawaban chatbot “tidak tahu”**: `docs/audit/laporan-chat-tidak-tahu.png` (pertanyaan “Berapa promo diskon VF 9 bulan depan?” dijawab dengan template resmi dan tombol “Booking test drive” / “Minta dihubungi sales”).
+- Data verifikasi TC-18/TC-19 diperiksa langsung ke tabel `sales_requests`, `notifications`, `concerns`, dan `chat_sessions` via service role setelah respons API dan proses klasifikasi async selesai.
+- Hasil evaluasi AI: lihat `docs/evaluasi/README.md` (`evaluasi-chatbot`, `evaluasi-klasifikasi`, `evaluasi-penjelasan`).

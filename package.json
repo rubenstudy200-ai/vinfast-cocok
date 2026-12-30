@@ -14,7 +14,8 @@
     "check:supabase": "tsx scripts/check-supabase.ts",
     "import:documents": "tsx scripts/import-documents.ts",
     "evaluasi:chatbot": "tsx scripts/evaluasi-chatbot.ts",
-    "evaluasi:klasifikasi": "tsx scripts/evaluasi-klasifikasi.ts"
+    "evaluasi:klasifikasi": "tsx scripts/evaluasi-klasifikasi.ts",
+    "evaluasi:penjelasan": "tsx scripts/evaluasi-penjelasan.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

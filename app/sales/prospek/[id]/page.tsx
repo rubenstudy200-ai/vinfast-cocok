@@ -670,8 +670,8 @@ export default async function ProspekDetailPage({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        {r.session_id
-                          ? `Sesi chat terkait: ${sessionTitle.get(r.session_id) ?? r.session_id}`
+                        {r.session_id && sessionTitle.get(r.session_id)
+                          ? `Sesi chat terkait: ${sessionTitle.get(r.session_id)}`
                           : "Tanpa sesi chat terkait"}
                       </p>
                       <p className="mt-0.5 text-xs text-zinc-500">

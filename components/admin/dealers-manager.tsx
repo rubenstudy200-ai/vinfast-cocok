@@ -343,7 +343,9 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
                     {d.kota} · jam {formatJamSlot(d.jam_buka)}–{formatJamSlot(d.jam_tutup)} WIB
                   </p>
                   <p className="mt-0.5 text-xs text-zinc-500">
-                    {d.alamat ?? "Alamat belum tersedia"} ·{" "}
+                    {d.alamat ?? "Alamat belum tersedia"}
+                  </p>
+                  <p className="text-xs text-zinc-500">
                     {d.telepon ?? "Telepon belum tersedia"}
                   </p>
                 </div>

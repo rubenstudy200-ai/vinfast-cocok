@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import {
   DocumentsManager,
   type AdminDocumentRow,
@@ -19,21 +20,15 @@ export default async function AdminDocumentsPage() {
   const documents = (data ?? []) as unknown as AdminDocumentRow[];
 
   return (
-    <section className="mx-auto max-w-5xl space-y-5">
-      <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Kelola dokumen RAG
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          Tambah atau perbarui dokumen resmi (Markdown). Menyimpan dokumen langsung memecah chunk
-          per heading dan mengindeks ulang sehingga dokumen baru dapat dirujuk chatbot. Hapus
-          dokumen berarti menghapus seluruh chunk-nya.
-        </p>
-      </div>
+    <section className="mx-auto max-w-6xl space-y-5">
+      <AdminPageHeader
+        title="Kelola dokumen RAG"
+        description="Tambah atau perbarui dokumen resmi (Markdown). Menyimpan dokumen langsung memecah chunk per heading dan mengindeks ulang sehingga dokumen baru dapat dirujuk chatbot. Hapus dokumen berarti menghapus seluruh chunk-nya."
+      />
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm text-red-700"
         >
           Gagal memuat dokumen. Coba muat ulang halaman beberapa saat lagi.
         </p>

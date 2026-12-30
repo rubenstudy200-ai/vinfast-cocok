@@ -2,6 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_ALERT_SUCCESS,
+  ADMIN_BTN_DANGER,
+  ADMIN_BTN_EDIT,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_INPUT,
+  ADMIN_ROW,
+  AdminBadge,
+  AdminPanel,
+  AdminStatCard,
+  IkonArsip,
+  IkonCek,
+  IkonDokumen,
+} from "@/components/admin/admin-ui";
 import { todayWib } from "@/lib/booking/time";
 import { formatTanggalPanjang, formatTanggalWaktu } from "@/lib/utils/format";
 
@@ -24,9 +40,6 @@ type FormState = {
   isi_markdown: string;
   aktif: boolean;
 };
-
-const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
 
 function toForm(doc: AdminDocumentRow | null): FormState {
   if (!doc) {
@@ -58,6 +71,9 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const jumlahAktif = documents.filter((d) => d.aktif).length;
+  const jumlahNonaktif = documents.length - jumlahAktif;
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -170,214 +186,196 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {documents.length} dokumen ({documents.filter((d) => d.aktif).length} aktif). Menyimpan
-          dokumen otomatis memecah chunk per heading (maks ±500 kata) dan mengindeks ulang untuk
-          chatbot RAG leksikal.
-        </p>
-        <button
-          type="button"
-          onClick={bukaTambah}
-          className="vf-btn vf-btn-primary"
-        >
-          + Tambah dokumen
-        </button>
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <AdminStatCard
+          label="Total dokumen"
+          value={documents.length}
+          hint="dokumen resmi terindeks"
+          icon={<IkonDokumen />}
+        />
+        <AdminStatCard
+          label="Dokumen aktif"
+          value={jumlahAktif}
+          hint="dirujuk chatbot RAG"
+          icon={<IkonCek />}
+        />
+        <AdminStatCard
+          label="Nonaktif"
+          value={jumlahNonaktif}
+          hint="tetap tersimpan, tidak dirujuk"
+          icon={<IkonArsip />}
+        />
       </div>
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-        >
+        <p role="alert" className={ADMIN_ALERT_ERROR}>
           {error}
         </p>
       ) : null}
       {success ? (
-        <p
-          role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
-        >
+        <p role="status" className={ADMIN_ALERT_SUCCESS}>
           {success}
         </p>
       ) : null}
 
       {formOpen ? (
-        <form
-          onSubmit={simpan}
-          className="rounded-2xl border border-emerald-300 bg-white p-5 dark:border-emerald-800 dark:bg-zinc-900"
+        <AdminPanel
+          title={editing ? `Ubah dokumen: ${editing.judul}` : "Tambah dokumen baru"}
+          description="Gunakan hanya sumber resmi vinfastauto.id atau brosur resmi yang ditautkan. Jangan mengarang harga, promo, atau garansi. Tombol simpan akan memicu chunk + indeks ulang."
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            {editing ? `Ubah dokumen: ${editing.judul}` : "Tambah dokumen baru"}
-          </h2>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
-            Gunakan hanya sumber resmi vinfastauto.id atau brosur resmi yang ditautkan. Jangan
-            mengarang harga, promo, atau garansi. Tombol simpan akan memicu chunk + indeks ulang.
-          </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Judul dokumen *
-              </span>
+          <form onSubmit={simpan} className="mt-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">
+                  Judul dokumen *
+                </span>
+                <input
+                  required
+                  value={form.judul}
+                  onChange={(e) => set("judul", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">Kategori *</span>
+                <input
+                  required
+                  value={form.kategori}
+                  onChange={(e) => set("kategori", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="harga / charging / garansi / model"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">
+                  Tanggal ambil data *
+                </span>
+                <input
+                  required
+                  type="date"
+                  value={form.tanggal_ambil}
+                  onChange={(e) => set("tanggal_ambil", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">
+                  URL sumber resmi *
+                </span>
+                <input
+                  required
+                  type="url"
+                  value={form.url_sumber}
+                  onChange={(e) => set("url_sumber", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="https://vinfastauto.id/..."
+                />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">
+                  Isi Markdown * <span className="font-normal">(# heading menjadi batas chunk)</span>
+                </span>
+                <textarea
+                  required
+                  rows={14}
+                  value={form.isi_markdown}
+                  onChange={(e) => set("isi_markdown", e.target.value)}
+                  className={`${ADMIN_INPUT} font-mono text-xs leading-5`}
+                  placeholder={"# Judul Bagian\nIsi paragraf...\n\n## Sub-bagian\nIsi..."}
+                />
+              </label>
+            </div>
+            <label className="mt-3 flex items-center gap-2 text-sm text-zinc-700">
               <input
-                required
-                value={form.judul}
-                onChange={(e) => set("judul", e.target.value)}
-                className={inputClass}
+                type="checkbox"
+                checked={form.aktif}
+                onChange={(e) => set("aktif", e.target.checked)}
+                className="h-4 w-4 rounded border-zinc-300 accent-blue-700"
               />
+              Dokumen aktif (dirujuk chatbot; nonaktif tetap tersimpan)
             </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Kategori *
-              </span>
-              <input
-                required
-                value={form.kategori}
-                onChange={(e) => set("kategori", e.target.value)}
-                className={inputClass}
-                placeholder="harga / charging / garansi / model"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Tanggal ambil data *
-              </span>
-              <input
-                required
-                type="date"
-                value={form.tanggal_ambil}
-                onChange={(e) => set("tanggal_ambil", e.target.value)}
-                className={inputClass}
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                URL sumber resmi *
-              </span>
-              <input
-                required
-                type="url"
-                value={form.url_sumber}
-                onChange={(e) => set("url_sumber", e.target.value)}
-                className={inputClass}
-                placeholder="https://vinfastauto.id/..."
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Isi Markdown * <span className="font-normal">(# heading menjadi batas chunk)</span>
-              </span>
-              <textarea
-                required
-                rows={14}
-                value={form.isi_markdown}
-                onChange={(e) => set("isi_markdown", e.target.value)}
-                className={`${inputClass} font-mono text-xs leading-5`}
-                placeholder={"# Judul Bagian\nIsi paragraf...\n\n## Sub-bagian\nIsi..."}
-              />
-            </label>
-          </div>
-          <label className="mt-3 flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={form.aktif}
-              onChange={(e) => set("aktif", e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-emerald-700"
-            />
-            Dokumen aktif (dirujuk chatbot; nonaktif tetap tersimpan)
-          </label>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
-            >
-              {saving ? "Menyimpan & mengindeks…" : "Simpan & indeks"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setFormOpen(false)}
-              disabled={saving}
-              className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              Batal
-            </button>
-          </div>
-        </form>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="submit" disabled={saving} className={ADMIN_BTN_PRIMARY}>
+                {saving ? "Menyimpan & mengindeks…" : "Simpan & indeks"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormOpen(false)}
+                disabled={saving}
+                className={ADMIN_BTN_SECONDARY}
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+        </AdminPanel>
       ) : null}
 
-      <ul className="space-y-3">
-        {documents.map((doc) => (
-          <li
-            key={doc.id}
-            className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                    {doc.judul}
-                  </h2>
-                  <span
-                    className={
-                      doc.aktif
-                        ? "rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                        : "rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                    }
-                  >
-                    {doc.aktif ? "Aktif" : "Nonaktif"}
-                  </span>
-                  <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                    {doc.kategori}
-                  </span>
+      <AdminPanel
+        title="Daftar dokumen"
+        description={`${documents.length} dokumen (${jumlahAktif} aktif). Menyimpan dokumen otomatis memecah chunk per heading (maks ±500 kata) dan mengindeks ulang untuk chatbot RAG leksikal.`}
+        action={
+          <button type="button" onClick={bukaTambah} className={ADMIN_BTN_PRIMARY}>
+            + Tambah dokumen
+          </button>
+        }
+      >
+        <ul className="mt-4 space-y-2.5">
+          {documents.map((doc) => (
+            <li key={doc.id} className={ADMIN_ROW}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-semibold text-zinc-900">{doc.judul}</h3>
+                    <AdminBadge tone={doc.aktif ? "emerald" : "zinc"}>
+                      {doc.aktif ? "Aktif" : "Nonaktif"}
+                    </AdminBadge>
+                    <AdminBadge tone="blue">{doc.kategori}</AdminBadge>
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Diambil {formatTanggalPanjang(doc.tanggal_ambil)} · diperbarui{" "}
+                    {formatTanggalWaktu(doc.updated_at)} ·{" "}
+                    <a
+                      href={doc.url_sumber}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-blue-700 underline underline-offset-2"
+                    >
+                      sumber
+                    </a>
+                  </p>
+                  <p className="mt-1.5 line-clamp-3 whitespace-pre-wrap text-xs leading-5 text-zinc-600">
+                    {doc.isi_markdown.slice(0, 400)}
+                    {doc.isi_markdown.length > 400 ? "…" : ""}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Diambil {formatTanggalPanjang(doc.tanggal_ambil)} · diperbarui{" "}
-                  {formatTanggalWaktu(doc.updated_at)} ·{" "}
-                  <a
-                    href={doc.url_sumber}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2"
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <button type="button" onClick={() => bukaUbah(doc)} className={ADMIN_BTN_EDIT}>
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleAktif(doc)}
+                    disabled={busyId === doc.id}
+                    className={ADMIN_BTN_SECONDARY}
                   >
-                    sumber
-                  </a>
-                </p>
-                <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-xs leading-5 text-zinc-600 dark:text-zinc-400">
-                  {doc.isi_markdown.slice(0, 400)}
-                  {doc.isi_markdown.length > 400 ? "…" : ""}
-                </p>
+                    {busyId === doc.id ? "Memproses…" : doc.aktif ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => hapus(doc)}
+                    disabled={busyId === doc.id}
+                    className={ADMIN_BTN_DANGER}
+                  >
+                    Hapus
+                  </button>
+                </div>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => bukaUbah(doc)}
-                  className="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
-                >
-                  Ubah
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleAktif(doc)}
-                  disabled={busyId === doc.id}
-                  className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                >
-                  {busyId === doc.id ? "Memproses…" : doc.aktif ? "Nonaktifkan" : "Aktifkan"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => hapus(doc)}
-                  disabled={busyId === doc.id}
-                  className="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950"
-                >
-                  Hapus
-                </button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </AdminPanel>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { DealersManager, type AdminDealerRow } from "@/components/admin/dealers-manager";
 import { requireRole } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
@@ -16,21 +17,15 @@ export default async function AdminDealersPage() {
   const dealers = (data ?? []) as unknown as AdminDealerRow[];
 
   return (
-    <section className="mx-auto max-w-5xl space-y-5">
-      <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Kelola dealer
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          Kelola dealer sampel resmi beserta kota, kontak, sumber data, dan jam operasional (dasar
-          slot booking test drive). Nonaktifkan dealer alih-alih menghapus agar riwayat booking
-          tetap utuh.
-        </p>
-      </div>
+    <section className="mx-auto max-w-6xl space-y-5">
+      <AdminPageHeader
+        title="Kelola dealer"
+        description="Kelola dealer sampel resmi beserta kota, kontak, sumber data, dan jam operasional (dasar slot booking test drive). Nonaktifkan dealer alih-alih menghapus agar riwayat booking tetap utuh."
+      />
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm text-red-700"
         >
           Gagal memuat data dealer. Coba muat ulang halaman beberapa saat lagi.
         </p>

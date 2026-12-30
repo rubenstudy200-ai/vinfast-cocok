@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { ModelsManager, type AdminModelRow } from "@/components/admin/models-manager";
 import { requireRole } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
@@ -19,21 +20,15 @@ export default async function AdminModelsPage() {
   const models = (data ?? []) as unknown as AdminModelRow[];
 
   return (
-    <section className="mx-auto max-w-5xl space-y-5">
-      <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Kelola model
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          Tambah, ubah, atau nonaktifkan data model mobil beserta harga, spesifikasi, sumber, dan
-          tanggal ambil. Jangan mengarang spesifikasi: isi &ldquo;data belum tersedia&rdquo; dengan
-          mengosongkan field opsional (disimpan sebagai null).
-        </p>
-      </div>
+    <section className="mx-auto max-w-6xl space-y-5">
+      <AdminPageHeader
+        title="Kelola model"
+        description="Tambah, ubah, atau nonaktifkan data model mobil beserta harga, spesifikasi, sumber, dan tanggal ambil. Jangan mengarang spesifikasi: isi “data belum tersedia” dengan mengosongkan field opsional (disimpan sebagai null)."
+      />
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm text-red-700"
         >
           Gagal memuat data model. Coba muat ulang halaman beberapa saat lagi.
         </p>

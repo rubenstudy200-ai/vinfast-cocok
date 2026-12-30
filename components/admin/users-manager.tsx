@@ -2,6 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_ALERT_SUCCESS,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_INPUT,
+  ADMIN_ROW,
+  AdminBadge,
+  AdminPanel,
+  AdminStatCard,
+  IkonCek,
+  IkonPengguna,
+  IkonPerisai,
+  IkonTas,
+  type AdminBadgeTone,
+} from "@/components/admin/admin-ui";
 import { APP_ROLES, ROLE_LABEL, type AppRole } from "@/lib/auth/roles";
 
 export type AdminUserRow = {
@@ -20,8 +35,11 @@ export type AdminDealerOption = {
   aktif: boolean;
 };
 
-const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+const ROLE_TONE: Record<AppRole, AdminBadgeTone> = {
+  admin: "blue",
+  sales: "amber",
+  pembeli: "emerald",
+};
 
 function UserRow({
   user,
@@ -69,11 +87,11 @@ function UserRow({
   }
 
   return (
-    <li className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+    <li className={ADMIN_ROW}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-semibold text-zinc-900 dark:text-zinc-100">{user.nama}</p>
-          <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="font-semibold text-zinc-900">{user.nama}</p>
+          <p className="mt-0.5 text-sm text-zinc-600">
             {user.email}
             {user.telepon ? ` · ${user.telepon}` : ""}
           </p>
@@ -84,16 +102,15 @@ function UserRow({
               : ""}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-          {ROLE_LABEL[user.role]}
-        </span>
+        <AdminBadge tone={ROLE_TONE[user.role]}>{ROLE_LABEL[user.role]}</AdminBadge>
       </div>
 
-      <form onSubmit={simpan} className="mt-3 grid gap-2 border-t border-zinc-100 pt-3 sm:grid-cols-[160px_1fr_auto] sm:items-end dark:border-zinc-800">
+      <form
+        onSubmit={simpan}
+        className="mt-3 grid gap-2.5 border-t border-zinc-200/70 pt-3 sm:grid-cols-[160px_1fr_auto] sm:items-end"
+      >
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-            Role
-          </span>
+          <span className="mb-1 block text-xs font-medium text-zinc-700">Role</span>
           <select
             value={role}
             onChange={(e) => {
@@ -103,7 +120,7 @@ function UserRow({
               setSuccess(null);
             }}
             disabled={saving}
-            className={inputClass}
+            className={ADMIN_INPUT}
           >
             {APP_ROLES.map((r) => (
               <option key={r} value={r}>
@@ -113,7 +130,7 @@ function UserRow({
           </select>
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+          <span className="mb-1 block text-xs font-medium text-zinc-700">
             Dealer {role === "sales" ? "*" : "(hanya untuk sales)"}
           </span>
           <select
@@ -123,7 +140,7 @@ function UserRow({
               setSuccess(null);
             }}
             disabled={saving || role !== "sales"}
-            className={inputClass}
+            className={ADMIN_INPUT}
           >
             <option value="">— Pilih dealer —</option>
             {dealers.map((d) => (
@@ -137,25 +154,19 @@ function UserRow({
         <button
           type="submit"
           disabled={saving || !berubah}
-          className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
+          className={ADMIN_BTN_PRIMARY}
         >
           {saving ? "Menyimpan…" : "Simpan"}
         </button>
       </form>
 
       {error ? (
-        <p
-          role="alert"
-          className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-        >
+        <p role="alert" className={`mt-2 ${ADMIN_ALERT_ERROR}`}>
           {error}
         </p>
       ) : null}
       {success ? (
-        <p
-          role="status"
-          className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
-        >
+        <p role="status" className={`mt-2 ${ADMIN_ALERT_SUCCESS}`}>
           {success}
         </p>
       ) : null}
@@ -170,17 +181,49 @@ export function UsersManager({
   users: AdminUserRow[];
   dealers: AdminDealerOption[];
 }) {
+  const jumlahAdmin = users.filter((u) => u.role === "admin").length;
+  const jumlahSales = users.filter((u) => u.role === "sales").length;
+  const jumlahPembeli = users.filter((u) => u.role === "pembeli").length;
+
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
-        {users.length} pengguna terdaftar. Sales wajib terhubung ke dealer; role lain tidak memiliki
-        dealer. Admin terakhir tidak dapat diturunkan.
-      </p>
-      <ul className="space-y-3">
-        {users.map((u) => (
-          <UserRow key={u.id} user={u} dealers={dealers} />
-        ))}
-      </ul>
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminStatCard
+          label="Total pengguna"
+          value={users.length}
+          hint="pengguna terdaftar"
+          icon={<IkonPengguna />}
+        />
+        <AdminStatCard
+          label="Admin"
+          value={jumlahAdmin}
+          hint="pengelola sistem"
+          icon={<IkonPerisai />}
+        />
+        <AdminStatCard
+          label="Sales"
+          value={jumlahSales}
+          hint="terhubung ke dealer"
+          icon={<IkonTas />}
+        />
+        <AdminStatCard
+          label="Calon pembeli"
+          value={jumlahPembeli}
+          hint="pengguna pembeli"
+          icon={<IkonCek />}
+        />
+      </div>
+
+      <AdminPanel
+        title="Daftar pengguna & role"
+        description={`${users.length} pengguna terdaftar. Sales wajib terhubung ke dealer; role lain tidak memiliki dealer. Admin terakhir tidak dapat diturunkan.`}
+      >
+        <ul className="mt-4 space-y-2.5">
+          {users.map((u) => (
+            <UserRow key={u.id} user={u} dealers={dealers} />
+          ))}
+        </ul>
+      </AdminPanel>
     </div>
   );
 }

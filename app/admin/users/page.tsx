@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import {
   UsersManager,
   type AdminDealerOption,
@@ -26,20 +27,15 @@ export default async function AdminUsersPage() {
   const error = usersRes.error ?? dealersRes.error;
 
   return (
-    <section className="mx-auto max-w-5xl space-y-5">
-      <div>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          Kelola pengguna &amp; role
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-          Ubah role pengguna antara calon pembeli, sales dealer, dan admin. Sales wajib terhubung
-          ke dealer. Server menolak penurunan admin terakhir. Data pengguna adalah data dummy.
-        </p>
-      </div>
+    <section className="mx-auto max-w-6xl space-y-5">
+      <AdminPageHeader
+        title="Kelola pengguna & role"
+        description="Ubah role pengguna antara calon pembeli, sales dealer, dan admin. Sales wajib terhubung ke dealer. Server menolak penurunan admin terakhir. Data pengguna adalah data dummy."
+      />
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+          className="rounded-xl border border-red-100 bg-red-50 px-4 py-2.5 text-sm text-red-700"
         >
           Gagal memuat data pengguna/dealer. Coba muat ulang halaman beberapa saat lagi.
         </p>

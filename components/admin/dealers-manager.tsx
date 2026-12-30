@@ -2,6 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_ALERT_SUCCESS,
+  ADMIN_BTN_EDIT,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_INPUT,
+  ADMIN_ROW,
+  AdminBadge,
+  AdminPanel,
+  AdminStatCard,
+  IkonArsip,
+  IkonCek,
+  IkonLokasi,
+} from "@/components/admin/admin-ui";
 import { formatJamSlot } from "@/lib/utils/format";
 
 export type AdminDealerRow = {
@@ -26,9 +41,6 @@ type FormState = {
   sumber: string;
   aktif: boolean;
 };
-
-const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
 
 function toForm(dealer: AdminDealerRow | null): FormState {
   if (!dealer) {
@@ -64,6 +76,9 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const jumlahAktif = dealers.filter((d) => d.aktif).length;
+  const jumlahNonaktif = dealers.length - jumlahAktif;
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -151,209 +166,196 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {dealers.length} dealer terdaftar ({dealers.filter((d) => d.aktif).length} aktif).
-          Nonaktifkan dealer alih-alih menghapus agar riwayat booking tetap utuh (soft delete).
-        </p>
-        <button
-          type="button"
-          onClick={bukaTambah}
-          className="vf-btn vf-btn-primary"
-        >
-          + Tambah dealer
-        </button>
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <AdminStatCard
+          label="Total dealer"
+          value={dealers.length}
+          hint="dealer terdaftar"
+          icon={<IkonLokasi />}
+        />
+        <AdminStatCard
+          label="Dealer aktif"
+          value={jumlahAktif}
+          hint="dapat dipilih untuk booking"
+          icon={<IkonCek />}
+        />
+        <AdminStatCard
+          label="Nonaktif"
+          value={jumlahNonaktif}
+          hint="tetap tersimpan (soft delete)"
+          icon={<IkonArsip />}
+        />
       </div>
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-        >
+        <p role="alert" className={ADMIN_ALERT_ERROR}>
           {error}
         </p>
       ) : null}
       {success ? (
-        <p
-          role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
-        >
+        <p role="status" className={ADMIN_ALERT_SUCCESS}>
           {success}
         </p>
       ) : null}
 
       {formOpen ? (
-        <form
-          onSubmit={simpan}
-          className="rounded-2xl border border-emerald-300 bg-white p-5 dark:border-emerald-800 dark:bg-zinc-900"
+        <AdminPanel
+          title={editing ? `Ubah dealer: ${editing.nama}` : "Tambah dealer baru"}
+          description="Lengkapi data dealer resmi atau beri label sumber yang jelas untuk data yang belum terverifikasi."
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            {editing ? `Ubah dealer: ${editing.nama}` : "Tambah dealer baru"}
-          </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Nama dealer *
-              </span>
+          <form onSubmit={simpan} className="mt-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">
+                  Nama dealer *
+                </span>
+                <input
+                  required
+                  value={form.nama}
+                  onChange={(e) => set("nama", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">Kota *</span>
+                <input
+                  required
+                  value={form.kota}
+                  onChange={(e) => set("kota", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">Telepon</span>
+                <input
+                  value={form.telepon}
+                  onChange={(e) => set("telepon", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">Alamat</span>
+                <input
+                  value={form.alamat}
+                  onChange={(e) => set("alamat", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">Jam buka *</span>
+                <input
+                  required
+                  type="time"
+                  value={form.jam_buka}
+                  onChange={(e) => set("jam_buka", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">
+                  Jam tutup * <span className="font-normal">(harus setelah jam buka)</span>
+                </span>
+                <input
+                  required
+                  type="time"
+                  value={form.jam_tutup}
+                  onChange={(e) => set("jam_tutup", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="mb-1 block text-xs font-medium text-zinc-700">
+                  Sumber data / label
+                </span>
+                <input
+                  value={form.sumber}
+                  onChange={(e) => set("sumber", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="dealer locator resmi"
+                />
+                <span className="mt-1 block text-[11px] text-zinc-500">
+                  Gunakan label jelas, mis. &ldquo;dealer locator resmi&rdquo; untuk data yang
+                  belum terverifikasi.
+                </span>
+              </label>
+            </div>
+            <label className="mt-3 flex items-center gap-2 text-sm text-zinc-700">
               <input
-                required
-                value={form.nama}
-                onChange={(e) => set("nama", e.target.value)}
-                className={inputClass}
+                type="checkbox"
+                checked={form.aktif}
+                onChange={(e) => set("aktif", e.target.checked)}
+                className="h-4 w-4 rounded border-zinc-300 accent-blue-700"
               />
+              Dealer aktif (dapat dipilih untuk booking &ldquo;Minta dihubungi sales&rdquo;)
             </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Kota *
-              </span>
-              <input
-                required
-                value={form.kota}
-                onChange={(e) => set("kota", e.target.value)}
-                className={inputClass}
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Telepon
-              </span>
-              <input
-                value={form.telepon}
-                onChange={(e) => set("telepon", e.target.value)}
-                className={inputClass}
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Alamat
-              </span>
-              <input
-                value={form.alamat}
-                onChange={(e) => set("alamat", e.target.value)}
-                className={inputClass}
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Jam buka *
-              </span>
-              <input
-                required
-                type="time"
-                value={form.jam_buka}
-                onChange={(e) => set("jam_buka", e.target.value)}
-                className={inputClass}
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Jam tutup * <span className="font-normal">(harus setelah jam buka)</span>
-              </span>
-              <input
-                required
-                type="time"
-                value={form.jam_tutup}
-                onChange={(e) => set("jam_tutup", e.target.value)}
-                className={inputClass}
-              />
-            </label>
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                Sumber data / label
-              </span>
-              <input
-                value={form.sumber}
-                onChange={(e) => set("sumber", e.target.value)}
-                className={inputClass}
-                placeholder="dealer locator resmi"
-              />
-              <span className="mt-1 block text-[11px] text-zinc-500">
-                Gunakan label jelas, mis. &ldquo;dealer locator resmi&rdquo; untuk data yang belum
-                terverifikasi.
-              </span>
-            </label>
-          </div>
-          <label className="mt-3 flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={form.aktif}
-              onChange={(e) => set("aktif", e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-emerald-700"
-            />
-            Dealer aktif (dapat dipilih untuk booking &ldquo;Minta dihubungi sales&rdquo;)
-          </label>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
-            >
-              {saving ? "Menyimpan…" : "Simpan dealer"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setFormOpen(false)}
-              disabled={saving}
-              className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              Batal
-            </button>
-          </div>
-        </form>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className={ADMIN_BTN_PRIMARY}
+              >
+                {saving ? "Menyimpan…" : "Simpan dealer"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormOpen(false)}
+                disabled={saving}
+                className={ADMIN_BTN_SECONDARY}
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+        </AdminPanel>
       ) : null}
 
-      <ul className="space-y-3">
-        {dealers.map((d) => (
-          <li
-            key={d.id}
-            className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                    {d.nama}
-                  </h2>
-                  <span
-                    className={
-                      d.aktif
-                        ? "rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                        : "rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                    }
-                  >
-                    {d.aktif ? "Aktif" : "Nonaktif"}
-                  </span>
+      <AdminPanel
+        title="Daftar dealer"
+        description={`${dealers.length} dealer terdaftar (${jumlahAktif} aktif). Nonaktifkan dealer alih-alih menghapus agar riwayat booking tetap utuh (soft delete).`}
+        action={
+          <button type="button" onClick={bukaTambah} className={ADMIN_BTN_PRIMARY}>
+            + Tambah dealer
+          </button>
+        }
+      >
+        <ul className="mt-4 space-y-2.5">
+          {dealers.map((d) => (
+            <li key={d.id} className={ADMIN_ROW}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-semibold text-zinc-900">{d.nama}</h3>
+                    <AdminBadge tone={d.aktif ? "emerald" : "zinc"}>
+                      {d.aktif ? "Aktif" : "Nonaktif"}
+                    </AdminBadge>
+                  </div>
+                  <p className="mt-1 text-sm text-zinc-700">
+                    {d.kota} · jam {formatJamSlot(d.jam_buka)}–{formatJamSlot(d.jam_tutup)} WIB
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    {d.alamat ?? "Alamat belum tersedia"} ·{" "}
+                    {d.telepon ?? "Telepon belum tersedia"} · sumber: {d.sumber}
+                  </p>
                 </div>
-                <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-                  {d.kota} · jam {formatJamSlot(d.jam_buka)}–{formatJamSlot(d.jam_tutup)} WIB
-                </p>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  {d.alamat ?? "Alamat belum tersedia"} · {d.telepon ?? "Telepon belum tersedia"} ·
-                  sumber: {d.sumber}
-                </p>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <button type="button" onClick={() => bukaUbah(d)} className={ADMIN_BTN_EDIT}>
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleAktif(d)}
+                    disabled={busyId === d.id}
+                    className={ADMIN_BTN_SECONDARY}
+                  >
+                    {busyId === d.id ? "Memproses…" : d.aktif ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                </div>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => bukaUbah(d)}
-                  className="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
-                >
-                  Ubah
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleAktif(d)}
-                  disabled={busyId === d.id}
-                  className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                >
-                  {busyId === d.id ? "Memproses…" : d.aktif ? "Nonaktifkan" : "Aktifkan"}
-                </button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </AdminPanel>
     </div>
   );
 }

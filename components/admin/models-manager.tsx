@@ -2,6 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
+import {
+  ADMIN_ALERT_ERROR,
+  ADMIN_ALERT_SUCCESS,
+  ADMIN_BTN_EDIT,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_INPUT,
+  ADMIN_ROW,
+  AdminBadge,
+  AdminPanel,
+  AdminStatCard,
+  IkonArsip,
+  IkonCek,
+  IkonMobil,
+} from "@/components/admin/admin-ui";
 import { todayWib } from "@/lib/booking/time";
 import { formatRupiah, formatTanggalPanjang } from "@/lib/utils/format";
 
@@ -52,9 +67,6 @@ type FormState = {
   diambil_pada: string;
   aktif: boolean;
 };
-
-const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
 
 function str(v: string | number | null | undefined): string {
   return v === null || v === undefined ? "" : String(v);
@@ -128,9 +140,7 @@ function Field({
 }) {
   return (
     <label className={`block ${className ?? ""}`}>
-      <span className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-        {label}
-      </span>
+      <span className="mb-1 block text-xs font-medium text-zinc-700">{label}</span>
       {children}
       {hint ? <span className="mt-1 block text-[11px] text-zinc-500">{hint}</span> : null}
     </label>
@@ -146,6 +156,9 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const jumlahAktif = models.filter((m) => m.aktif).length;
+  const jumlahNonaktif = models.length - jumlahAktif;
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -272,324 +285,319 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {models.length} model terdaftar ({models.filter((m) => m.aktif).length} aktif). Harga OTR
-          indikatif Jakarta; perubahan tidak menghapus data (soft delete via status aktif).
-        </p>
-        <button
-          type="button"
-          onClick={bukaTambah}
-          className="vf-btn vf-btn-primary"
-        >
-          + Tambah model
-        </button>
+    <div className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <AdminStatCard
+          label="Total model"
+          value={models.length}
+          hint="model terdaftar di katalog"
+          icon={<IkonMobil />}
+        />
+        <AdminStatCard
+          label="Model aktif"
+          value={jumlahAktif}
+          hint="tampil di rekomendasi & booking"
+          icon={<IkonCek />}
+        />
+        <AdminStatCard
+          label="Nonaktif"
+          value={jumlahNonaktif}
+          hint="tetap tersimpan (soft delete)"
+          icon={<IkonArsip />}
+        />
       </div>
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-        >
+        <p role="alert" className={ADMIN_ALERT_ERROR}>
           {error}
         </p>
       ) : null}
       {success ? (
-        <p
-          role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
-        >
+        <p role="status" className={ADMIN_ALERT_SUCCESS}>
           {success}
         </p>
       ) : null}
 
       {formOpen ? (
-        <form
-          onSubmit={simpan}
-          className="rounded-2xl border border-emerald-300 bg-white p-5 dark:border-emerald-800 dark:bg-zinc-900"
+        <AdminPanel
+          title={editing ? `Ubah model: ${editing.nama}` : "Tambah model baru"}
+          description="Isi hanya dari sumber resmi. Field opsional yang dikosongkan disimpan sebagai null dan ditampilkan sebagai “data belum tersedia”."
         >
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            {editing ? `Ubah model: ${editing.nama}` : "Tambah model baru"}
-          </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Slug *" hint="huruf kecil, angka, tanda hubung">
-              <input
-                required
-                value={form.slug}
-                onChange={(e) => set("slug", e.target.value)}
-                className={inputClass}
-                placeholder="vf-8"
-              />
-            </Field>
-            <Field label="Nama model *">
-              <input
-                required
-                value={form.nama}
-                onChange={(e) => set("nama", e.target.value)}
-                className={inputClass}
-                placeholder="VinFast VF 8"
-              />
-            </Field>
-            <Field label="Varian">
-              <input
-                value={form.varian}
-                onChange={(e) => set("varian", e.target.value)}
-                className={inputClass}
-                placeholder="Eco / Plus (opsional)"
-              />
-            </Field>
-            <Field label="Harga OTR (Rp) *">
-              <input
-                required
-                type="number"
-                min={1}
-                step={1}
-                value={form.harga_otr}
-                onChange={(e) => set("harga_otr", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Harga tanpa baterai (Rp)">
-              <input
-                type="number"
-                min={1}
-                step={1}
-                value={form.harga_tanpa_baterai}
-                onChange={(e) => set("harga_tanpa_baterai", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Jumlah kursi">
-              <input
-                type="number"
-                min={1}
-                step={1}
-                value={form.kursi}
-                onChange={(e) => set("kursi", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Jarak tempuh NEDC (km) *">
-              <input
-                required
-                type="number"
-                min={1}
-                step={1}
-                value={form.jarak_tempuh_km}
-                onChange={(e) => set("jarak_tempuh_km", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Baterai (kWh) *">
-              <input
-                required
-                type="number"
-                min={0.01}
-                step="0.01"
-                value={form.baterai_kwh}
-                onChange={(e) => set("baterai_kwh", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Daya AC (kW)">
-              <input
-                type="number"
-                min={0.01}
-                step="0.01"
-                value={form.daya_ac_kw}
-                onChange={(e) => set("daya_ac_kw", e.target.value)}
-                className={inputClass}
-                placeholder="Kosongkan bila belum tersedia"
-              />
-            </Field>
-            <Field label="Daya DC (kW)">
-              <input
-                type="number"
-                min={0.01}
-                step="0.01"
-                value={form.daya_dc_kw}
-                onChange={(e) => set("daya_dc_kw", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Waktu charging DC (menit)">
-              <input
-                type="number"
-                min={1}
-                step={1}
-                value={form.waktu_charging_dc_menit}
-                onChange={(e) => set("waktu_charging_dc_menit", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Rentang charging DC">
-              <input
-                value={form.rentang_charging_dc}
-                onChange={(e) => set("rentang_charging_dc", e.target.value)}
-                className={inputClass}
-                placeholder="10%-70%"
-              />
-            </Field>
-            <Field label="Konsumsi (kWh/100 km)">
-              <input
-                type="number"
-                min={0.01}
-                step="0.01"
-                value={form.konsumsi_kwh_per_100km}
-                onChange={(e) => set("konsumsi_kwh_per_100km", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Tanggal ambil data *">
-              <input
-                required
-                type="date"
-                value={form.diambil_pada}
-                onChange={(e) => set("diambil_pada", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="URL gambar *">
-              <input
-                required
-                type="url"
-                value={form.gambar_url}
-                onChange={(e) => set("gambar_url", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="URL sumber resmi *" className="sm:col-span-2 lg:col-span-3">
-              <input
-                required
-                type="url"
-                value={form.sumber_url}
-                onChange={(e) => set("sumber_url", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Deskripsi *" className="sm:col-span-2 lg:col-span-3">
-              <textarea
-                required
-                rows={3}
-                value={form.deskripsi}
-                onChange={(e) => set("deskripsi", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Catatan jarak" className="sm:col-span-2 lg:col-span-3">
-              <textarea
-                rows={2}
-                value={form.catatan_jarak}
-                onChange={(e) => set("catatan_jarak", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Catatan charging" className="sm:col-span-2 lg:col-span-3">
-              <textarea
-                rows={2}
-                value={form.catatan_charging}
-                onChange={(e) => set("catatan_charging", e.target.value)}
-                className={inputClass}
-              />
-            </Field>
-          </div>
+          <form onSubmit={simpan} className="mt-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label="Slug *" hint="huruf kecil, angka, tanda hubung">
+                <input
+                  required
+                  value={form.slug}
+                  onChange={(e) => set("slug", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="vf-8"
+                />
+              </Field>
+              <Field label="Nama model *">
+                <input
+                  required
+                  value={form.nama}
+                  onChange={(e) => set("nama", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="VinFast VF 8"
+                />
+              </Field>
+              <Field label="Varian">
+                <input
+                  value={form.varian}
+                  onChange={(e) => set("varian", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="Eco / Plus (opsional)"
+                />
+              </Field>
+              <Field label="Harga OTR (Rp) *">
+                <input
+                  required
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={form.harga_otr}
+                  onChange={(e) => set("harga_otr", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Harga tanpa baterai (Rp)">
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={form.harga_tanpa_baterai}
+                  onChange={(e) => set("harga_tanpa_baterai", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Jumlah kursi">
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={form.kursi}
+                  onChange={(e) => set("kursi", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Jarak tempuh NEDC (km) *">
+                <input
+                  required
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={form.jarak_tempuh_km}
+                  onChange={(e) => set("jarak_tempuh_km", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Baterai (kWh) *">
+                <input
+                  required
+                  type="number"
+                  min={0.01}
+                  step="0.01"
+                  value={form.baterai_kwh}
+                  onChange={(e) => set("baterai_kwh", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Daya AC (kW)">
+                <input
+                  type="number"
+                  min={0.01}
+                  step="0.01"
+                  value={form.daya_ac_kw}
+                  onChange={(e) => set("daya_ac_kw", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="Kosongkan bila belum tersedia"
+                />
+              </Field>
+              <Field label="Daya DC (kW)">
+                <input
+                  type="number"
+                  min={0.01}
+                  step="0.01"
+                  value={form.daya_dc_kw}
+                  onChange={(e) => set("daya_dc_kw", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Waktu charging DC (menit)">
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={form.waktu_charging_dc_menit}
+                  onChange={(e) => set("waktu_charging_dc_menit", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Rentang charging DC">
+                <input
+                  value={form.rentang_charging_dc}
+                  onChange={(e) => set("rentang_charging_dc", e.target.value)}
+                  className={ADMIN_INPUT}
+                  placeholder="10%-70%"
+                />
+              </Field>
+              <Field label="Konsumsi (kWh/100 km)">
+                <input
+                  type="number"
+                  min={0.01}
+                  step="0.01"
+                  value={form.konsumsi_kwh_per_100km}
+                  onChange={(e) => set("konsumsi_kwh_per_100km", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Tanggal ambil data *">
+                <input
+                  required
+                  type="date"
+                  value={form.diambil_pada}
+                  onChange={(e) => set("diambil_pada", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="URL gambar *">
+                <input
+                  required
+                  type="url"
+                  value={form.gambar_url}
+                  onChange={(e) => set("gambar_url", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="URL sumber resmi *" className="sm:col-span-2 lg:col-span-3">
+                <input
+                  required
+                  type="url"
+                  value={form.sumber_url}
+                  onChange={(e) => set("sumber_url", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Deskripsi *" className="sm:col-span-2 lg:col-span-3">
+                <textarea
+                  required
+                  rows={3}
+                  value={form.deskripsi}
+                  onChange={(e) => set("deskripsi", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Catatan jarak" className="sm:col-span-2 lg:col-span-3">
+                <textarea
+                  rows={2}
+                  value={form.catatan_jarak}
+                  onChange={(e) => set("catatan_jarak", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+              <Field label="Catatan charging" className="sm:col-span-2 lg:col-span-3">
+                <textarea
+                  rows={2}
+                  value={form.catatan_charging}
+                  onChange={(e) => set("catatan_charging", e.target.value)}
+                  className={ADMIN_INPUT}
+                />
+              </Field>
+            </div>
 
-          <label className="mt-3 flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={form.aktif}
-              onChange={(e) => set("aktif", e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 text-emerald-700"
-            />
-            Model aktif (tampil di rekomendasi, booking, dan chatbot)
-          </label>
+            <label className="mt-3 flex items-center gap-2 text-sm text-zinc-700">
+              <input
+                type="checkbox"
+                checked={form.aktif}
+                onChange={(e) => set("aktif", e.target.checked)}
+                className="h-4 w-4 rounded border-zinc-300 accent-blue-700"
+              />
+              Model aktif (tampil di rekomendasi, booking, dan chatbot)
+            </label>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="vf-btn vf-btn-primary disabled:cursor-not-allowed"
-            >
-              {saving ? "Menyimpan…" : "Simpan model"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setFormOpen(false)}
-              disabled={saving}
-              className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              Batal
-            </button>
-          </div>
-        </form>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="submit" disabled={saving} className={ADMIN_BTN_PRIMARY}>
+                {saving ? "Menyimpan…" : "Simpan model"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormOpen(false)}
+                disabled={saving}
+                className={ADMIN_BTN_SECONDARY}
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+        </AdminPanel>
       ) : null}
 
-      <ul className="space-y-3">
-        {models.map((m) => (
-          <li
-            key={m.id}
-            className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                    {m.varian ? `${m.nama} ${m.varian}` : m.nama}
-                  </h2>
-                  <span
-                    className={
-                      m.aktif
-                        ? "rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                        : "rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                    }
-                  >
-                    {m.aktif ? "Aktif" : "Nonaktif"}
-                  </span>
+      <AdminPanel
+        title="Daftar model"
+        description={`${models.length} model terdaftar (${jumlahAktif} aktif). Harga OTR indikatif Jakarta; perubahan tidak menghapus data (soft delete via status aktif).`}
+        action={
+          <button type="button" onClick={bukaTambah} className={ADMIN_BTN_PRIMARY}>
+            + Tambah model
+          </button>
+        }
+      >
+        <ul className="mt-4 space-y-2.5">
+          {models.map((m) => (
+            <li key={m.id} className={ADMIN_ROW}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-semibold text-zinc-900">
+                      {m.varian ? `${m.nama} ${m.varian}` : m.nama}
+                    </h3>
+                    <AdminBadge tone={m.aktif ? "emerald" : "zinc"}>
+                      {m.aktif ? "Aktif" : "Nonaktif"}
+                    </AdminBadge>
+                  </div>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    slug: {m.slug} · diambil {formatTanggalPanjang(m.diambil_pada)} · harga dapat
+                    berubah
+                  </p>
+                  <p className="mt-1 text-sm text-zinc-700">
+                    <span className="font-semibold text-zinc-900">
+                      {formatRupiah(Number(m.harga_otr))}
+                    </span>{" "}
+                    · {m.jarak_tempuh_km} km {m.standar_jarak} · {str(m.baterai_kwh)} kWh ·{" "}
+                    {m.kursi !== null ? `${m.kursi} kursi` : "kursi belum tersedia"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    Daya AC: {m.daya_ac_kw !== null ? `${m.daya_ac_kw} kW` : "data belum tersedia"} ·
+                    sumber:{" "}
+                    <a
+                      href={m.sumber_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-blue-700 underline underline-offset-2"
+                    >
+                      tautan resmi
+                    </a>
+                  </p>
                 </div>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  slug: {m.slug} · diambil {formatTanggalPanjang(m.diambil_pada)} · harga dapat
-                  berubah
-                </p>
-                <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-                  {formatRupiah(Number(m.harga_otr))} · {m.jarak_tempuh_km} km{" "}
-                  {m.standar_jarak} · {str(m.baterai_kwh)} kWh ·{" "}
-                  {m.kursi !== null ? `${m.kursi} kursi` : "kursi belum tersedia"}
-                </p>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  Daya AC: {m.daya_ac_kw !== null ? `${m.daya_ac_kw} kW` : "data belum tersedia"} ·
-                  sumber:{" "}
-                  <a
-                    href={m.sumber_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2"
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <button type="button" onClick={() => bukaUbah(m)} className={ADMIN_BTN_EDIT}>
+                    Ubah
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleAktif(m)}
+                    disabled={busyId === m.id}
+                    className={ADMIN_BTN_SECONDARY}
                   >
-                    tautan resmi
-                  </a>
-                </p>
+                    {busyId === m.id ? "Memproses…" : m.aktif ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                </div>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => bukaUbah(m)}
-                  className="rounded-lg border border-emerald-600 px-3 py-1.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-400 dark:hover:bg-emerald-950"
-                >
-                  Ubah
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleAktif(m)}
-                  disabled={busyId === m.id}
-                  className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                >
-                  {busyId === m.id ? "Memproses…" : m.aktif ? "Nonaktifkan" : "Aktifkan"}
-                </button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </AdminPanel>
     </div>
   );
 }

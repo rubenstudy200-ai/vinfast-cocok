@@ -89,7 +89,7 @@ export async function AppShell({
       <div className="relative flex min-h-screen bg-paper text-ink">
         {/* Sidebar desktop: logo di atas, menu berikon di tengah, Keluar di bawah */}
         <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-56 lg:shrink-0 lg:flex-col lg:border-r lg:border-zinc-200 lg:bg-white">
-          <div className="flex h-16 shrink-0 items-center border-b border-zinc-200 px-5">
+          <div className="flex h-16 shrink-0 items-center px-5">
             <LogoStaff href={homeHref} />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-3">

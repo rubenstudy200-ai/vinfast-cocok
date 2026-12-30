@@ -106,7 +106,7 @@ export function NavLinks({
               aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
               className={
                 active
-                  ? "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-50 px-2.5 text-[13px] font-semibold text-blue-700"
+                  ? "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-50 px-2.5 text-[13px] font-semibold text-ink"
                   : "inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
               }
             >
@@ -137,7 +137,7 @@ export function NavLinks({
             aria-label={showBadge ? `${item.label} (${unread} belum dibaca)` : undefined}
             className={
               active
-                ? "flex min-h-[44px] items-center gap-2.5 rounded-lg bg-blue-50 px-3 text-sm font-semibold text-blue-700"
+                ? "flex min-h-[44px] items-center gap-2.5 rounded-lg bg-blue-50 px-3 text-sm font-semibold text-ink"
                 : "flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-ink"
             }
           >

@@ -124,7 +124,7 @@ export function NotificationsClient({ initialItems }: { initialItems: Notificati
       ) : null}
 
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900">
+        <p className="rounded-2xl bg-white px-4 py-8 text-center text-sm text-zinc-500 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
           Belum ada notifikasi. Notifikasi booking dan permintaan sales akan muncul di sini.
         </p>
       ) : (
@@ -134,7 +134,7 @@ export function NotificationsClient({ initialItems }: { initialItems: Notificati
               key={n.id}
               className={
                 n.dibaca
-                  ? "rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+                  ? "rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
                   : "rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900 dark:bg-emerald-950/40"
               }
             >

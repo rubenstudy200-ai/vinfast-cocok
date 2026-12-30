@@ -426,10 +426,10 @@ export function BookingClient({
                     setSuccess(null);
                   }}
                   disabled={submitting}
-                  className={`group relative flex w-36 shrink-0 flex-col overflow-hidden rounded-xl border-2 bg-white text-left shadow-sm transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 ${
+                  className={`group relative flex w-36 shrink-0 flex-col overflow-hidden rounded-2xl bg-white text-left transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-40 ${
                     aktif
-                      ? "border-[#1d4ed8] shadow-none"
-                      : "border-zinc-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"
+                      ? "shadow-[0_10px_26px_rgba(29,78,216,0.18)]"
+                      : "shadow-[0_2px_10px_rgba(16,24,40,0.05)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(16,24,40,0.09)]"
                   }`}
                 >
                   <span className="flex h-24 items-center justify-center px-3 pt-3">

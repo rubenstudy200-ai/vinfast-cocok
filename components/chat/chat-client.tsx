@@ -485,7 +485,7 @@ export function ChatClient({
             mobil listrik VinFast Anda.
           </p>
 
-          <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-3.5 text-ink shadow-[0_12px_30px_-16px_rgba(0,0,0,0.18)]">
+          <div className="mt-6 rounded-2xl bg-white p-3.5 text-ink shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
             {latest ? (
               <>
                 <button
@@ -609,7 +609,7 @@ export function ChatClient({
             <div
               role="menu"
               aria-label="Opsi riwayat chat"
-              className="absolute right-10 top-12 z-20 w-52 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl"
+              className="absolute right-10 top-12 z-20 w-52 rounded-xl bg-white p-1.5 shadow-[0_12px_32px_rgba(16,24,40,0.14)]"
             >
               <button
                 type="button"
@@ -652,10 +652,10 @@ export function ChatClient({
                     onClick={() => bukaPercakapan(s.id, "conversations")}
                     disabled={busy}
                     aria-current={s.id === activeSessionId ? "true" : undefined}
-                    className={`flex w-full items-start gap-3 rounded-xl border bg-white p-4 text-left transition-colors disabled:opacity-60 ${
+                    className={`flex w-full items-start gap-3 rounded-2xl bg-white p-4 text-left transition-shadow disabled:opacity-60 ${
                       s.id === activeSessionId
-                        ? "border-zinc-400"
-                        : "border-zinc-200 hover:border-zinc-400"
+                        ? "shadow-[0_6px_20px_rgba(16,24,40,0.1)]"
+                        : "shadow-[0_2px_10px_rgba(16,24,40,0.04)] hover:shadow-[0_6px_20px_rgba(16,24,40,0.08)]"
                     }`}
                   >
                     <LogoAvatar className="h-10 w-10" />
@@ -809,7 +809,7 @@ export function ChatClient({
                     inputRef.current?.focus();
                   }}
                   disabled={sending}
-                  className="block w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-left text-sm text-zinc-700 transition-colors hover:border-zinc-400 hover:bg-zinc-50 disabled:opacity-60"
+                  className="block w-full rounded-xl bg-white px-3.5 py-2.5 text-left text-sm text-zinc-700 shadow-[0_2px_10px_rgba(16,24,40,0.04)] transition-shadow hover:shadow-[0_6px_18px_rgba(16,24,40,0.08)] disabled:opacity-60"
                 >
                   {saran}
                 </button>
@@ -875,7 +875,7 @@ export function ChatClient({
                   <p className="whitespace-pre-wrap break-words">{m.isi}</p>
 
                   {m.sumber.length > 0 ? (
-                    <details className="mt-2 rounded-lg border border-zinc-300/70 bg-white/60 px-2.5 py-1.5">
+                    <details className="mt-2 rounded-xl bg-white/70 px-2.5 py-1.5 shadow-[0_1px_4px_rgba(16,24,40,0.04)]">
                       <summary className="cursor-pointer text-xs font-medium text-zinc-600 select-none">
                         Sumber ({m.sumber.length})
                       </summary>
@@ -912,7 +912,7 @@ export function ChatClient({
                         type="button"
                         onClick={openSalesDialog}
                         disabled={!activeSessionId}
-                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 shadow-[0_1px_5px_rgba(16,24,40,0.08)] transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Minta dihubungi sales
                       </button>
@@ -1005,7 +1005,7 @@ export function ChatClient({
               />
             </svg>
           </button>
-          <div className="flex min-h-[46px] min-w-0 flex-1 items-center rounded-full border border-zinc-200 bg-white pl-4 pr-1.5">
+          <div className="flex min-h-[46px] min-w-0 flex-1 items-center rounded-full bg-white pl-4 pr-1.5 shadow-[0_2px_10px_rgba(16,24,40,0.06)]">
             <label htmlFor="chat-message" className="sr-only">
               Tulis pertanyaan
             </label>
@@ -1063,7 +1063,7 @@ export function ChatClient({
           role="dialog"
           aria-modal="true"
           aria-labelledby="sales-dialog-title"
-          className="w-full max-w-md rounded-2xl bg-white p-5 text-ink shadow-xl"
+          className="w-full max-w-md rounded-2xl bg-white p-5 text-ink shadow-[0_24px_60px_-20px_rgba(16,24,40,0.35)]"
         >
           <h2 id="sales-dialog-title" className="text-lg font-semibold tracking-tight text-ink">
             Minta dihubungi sales

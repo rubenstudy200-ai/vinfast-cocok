@@ -36,7 +36,7 @@ function DemoAccountButton({
               ? `Masuk sebagai ${account.label} (${account.email})`
               : `Password akun demo belum diatur (${account.envKey})`
           }
-          className="group flex h-full w-full flex-col border border-zinc-200 bg-white p-3.5 text-left transition-colors duration-150 hover:border-emerald-600 hover:bg-paper disabled:cursor-not-allowed disabled:opacity-55 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-500 dark:hover:bg-zinc-950"
+          className="group flex h-full w-full flex-col rounded-2xl bg-white p-3.5 text-left shadow-[0_2px_10px_rgba(16,24,40,0.04)] transition-shadow duration-150 hover:shadow-[0_8px_24px_rgba(29,78,216,0.12)] disabled:cursor-not-allowed disabled:opacity-55"
         >
           <span className="flex w-full items-center justify-between gap-2">
             <span className="text-base font-semibold tracking-tight text-ink group-hover:text-blue-700">
@@ -94,7 +94,7 @@ function CompactDemoButton({
               ? `Masuk sebagai ${account.label} (${account.email})`
               : `Password akun demo belum diatur (${account.envKey})`
           }
-          className="inline-flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-2 text-sm font-semibold text-ink transition-colors hover:border-[#1d4ed8] hover:bg-blue-50 hover:text-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[44px] w-full items-center justify-center whitespace-nowrap rounded-xl bg-white px-2 text-sm font-semibold text-ink shadow-[0_2px_10px_rgba(16,24,40,0.05)] transition-colors hover:bg-blue-50 hover:text-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {pending ? "Memproses…" : account.label}
         </button>

@@ -122,7 +122,7 @@ export default async function BookingDetailPage({
         </Link>
       </div>
 
-      <article className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+      <article className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -223,7 +223,7 @@ export default async function BookingDetailPage({
 
       <section
         aria-labelledby="riwayat-status"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+        className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
       >
         <h2
           id="riwayat-status"

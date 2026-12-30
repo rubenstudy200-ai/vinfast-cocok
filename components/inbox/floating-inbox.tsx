@@ -157,7 +157,7 @@ export function FloatingInbox({
               {tab === "notifikasi" ? (
                 <NotificationsClient initialItems={initialNotifications} />
               ) : bookings.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-8 text-center">
+                <div className="rounded-2xl bg-white px-4 py-8 text-center shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
                   <p className="text-sm text-zinc-500">Belum ada booking test drive.</p>
                   <Link
                     href="/booking"
@@ -172,7 +172,7 @@ export function FloatingInbox({
                   {bookings.map((b) => {
                     const status = isBookingStatus(b.status) ? b.status : "diajukan";
                     return (
-                      <li key={b.id} className="rounded-2xl border border-zinc-200 bg-white p-4">
+                      <li key={b.id} className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="font-semibold text-ink">{b.model}</p>

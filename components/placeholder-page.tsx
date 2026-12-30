@@ -23,7 +23,7 @@ export function PlaceholderPage({
       <p className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
         {description}
       </p>
-      <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white p-5 text-sm leading-6 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400">
+      <div className="mt-6 rounded-2xl bg-white p-5 text-sm leading-6 text-zinc-600 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
         <p className="font-medium text-zinc-900 dark:text-zinc-100">
           Halaman ini masih placeholder.
         </p>

@@ -310,7 +310,7 @@ export default async function ProspekDetailPage({
         ← Kembali ke daftar prospek
       </Link>
 
-      <header className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+      <header className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -347,7 +347,7 @@ export default async function ProspekDetailPage({
         {/* Kategori keraguan & tingkat minat */}
         <section
           aria-labelledby="keraguan-heading"
-          className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+          className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
         >
           <h2
             id="keraguan-heading"
@@ -457,7 +457,7 @@ export default async function ProspekDetailPage({
         {/* Kebutuhan & rekomendasi terakhir */}
         <section
           aria-labelledby="rekomendasi-heading"
-          className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+          className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
         >
           <h2
             id="rekomendasi-heading"
@@ -506,7 +506,7 @@ export default async function ProspekDetailPage({
                   {recItems.map((item) => (
                     <li
                       key={`${rec.id}-${item.rank}`}
-                      className="rounded-xl border border-zinc-200 p-3 dark:border-zinc-800"
+                      className="rounded-xl bg-zinc-50/80 p-3"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -549,7 +549,7 @@ export default async function ProspekDetailPage({
       {/* Riwayat booking */}
       <section
         aria-labelledby="booking-heading"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+        className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
       >
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2
@@ -578,7 +578,7 @@ export default async function ProspekDetailPage({
               return (
                 <li
                   key={b.id}
-                  className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
+                  className="rounded-xl bg-zinc-50/80 p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -642,7 +642,7 @@ export default async function ProspekDetailPage({
       {/* Permintaan dihubungi sales */}
       <section
         aria-labelledby="permintaan-heading"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+        className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
       >
         <h2
           id="permintaan-heading"
@@ -665,7 +665,7 @@ export default async function ProspekDetailPage({
               return (
                 <li
                   key={r.id}
-                  className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-800"
+                  className="rounded-xl bg-zinc-50/80 p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -698,7 +698,7 @@ export default async function ProspekDetailPage({
       {/* Riwayat chat ber-consent */}
       <section
         aria-labelledby="chat-heading"
-        className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+        className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
       >
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2
@@ -725,7 +725,7 @@ export default async function ProspekDetailPage({
                 <details
                   key={s.id}
                   open={index === 0}
-                  className="rounded-xl border border-zinc-200 p-3 dark:border-zinc-800"
+                  className="rounded-xl bg-zinc-50/80 p-3"
                 >
                   <summary className="cursor-pointer text-sm font-medium text-zinc-800 dark:text-zinc-200">
                     {s.judul?.trim() ? s.judul : "Sesi chat tanpa judul"}

@@ -81,7 +81,7 @@ export function FloatingChat({
           id="floating-chat-panel"
           role="dialog"
           aria-label="Chatbot VinFast"
-          className={`fixed bottom-20 left-3 right-3 z-[70] flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-[width,height] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] sm:left-auto sm:right-4 ${
+          className={`fixed bottom-20 left-3 right-3 z-[70] flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_-20px_rgba(16,24,40,0.35)] transition-[width,height] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] sm:left-auto sm:right-4 ${
             expanded
               ? "h-[min(760px,calc(100dvh-5.5rem))] sm:w-[min(760px,calc(100vw-2rem))]"
               : "h-[min(640px,calc(100dvh-6.5rem))] sm:w-[400px]"

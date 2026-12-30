@@ -86,7 +86,7 @@ export function CostSimulationClient({
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         {/* Input & asumsi */}
-        <section className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <section className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
               Model &amp; asumsi
@@ -229,7 +229,7 @@ export function CostSimulationClient({
         {/* Hasil */}
         <section
           aria-live="polite"
-          className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+          className="rounded-2xl bg-white p-5 shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
         >
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Perkiraan biaya kepemilikan
@@ -339,7 +339,7 @@ export function CostSimulationClient({
         </section>
       </div>
 
-      <p className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-xs leading-5 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+      <p className="rounded-2xl bg-white px-4 py-3 text-xs leading-5 text-zinc-600 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
         <strong>Catatan:</strong> simulasi ini adalah alat perbandingan edukatif, bukan penawaran
         keuangan. Perhitungan <strong>tidak</strong> termasuk penyusutan, asuransi, pajak, ban, dan
         nilai jual kembali. Angka tarif listrik, harga bensin, konsumsi bensin, serta servis adalah

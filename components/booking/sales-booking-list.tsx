@@ -61,7 +61,7 @@ export function SalesBookingList({ rows }: { rows: SalesBookingRow[] }) {
 
   if (rows.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-zinc-300 bg-white px-4 py-8 text-center text-sm text-zinc-500">
+      <p className="rounded-2xl bg-white px-4 py-8 text-center text-sm text-zinc-500 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
         Tidak ada booking untuk filter ini.
       </p>
     );
@@ -110,7 +110,7 @@ export function SalesBookingList({ rows }: { rows: SalesBookingRow[] }) {
       {/* Mobile: kartu booking, tombol aksi tidak terpotong */}
       <ul className="space-y-2.5 md:hidden">
         {rows.map((b) => (
-          <li key={b.id} className="rounded-xl border border-zinc-200 bg-white p-4">
+          <li key={b.id} className="rounded-2xl bg-white p-4 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold text-ink">{b.pembeliNama}</p>
@@ -147,7 +147,7 @@ export function SalesBookingList({ rows }: { rows: SalesBookingRow[] }) {
       </ul>
 
       {/* Desktop: tabel */}
-      <div className="hidden overflow-x-auto rounded-xl border border-zinc-200 bg-white md:block">
+      <div className="hidden overflow-x-auto rounded-2xl bg-white shadow-[0_2px_10px_rgba(16,24,40,0.04)] md:block">
         <table className="vf-table">
           <thead>
             <tr>

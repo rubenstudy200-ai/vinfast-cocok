@@ -208,7 +208,6 @@ export function ChatClient({
   const [banner, setBanner] = useState<string | null>(null);
   const [view, setView] = useState<ChatView>("home");
   const [chatBack, setChatBack] = useState<"home" | "conversations">("home");
-  const [privacyOpen, setPrivacyOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -449,43 +448,17 @@ export function ChatClient({
       : "";
 
     return (
-      <div className="flex h-full min-h-0 flex-col bg-[linear-gradient(180deg,#686868_0%,#575757_52%,#4b4b4b_100%)] text-white">
-        <div className="flex shrink-0 items-center justify-end px-4 pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup chatbot"
-            title="Tutup"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
-          >
-            <ChevronDownIcon />
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5 pt-8 sm:pt-12">
-          <h2 className="text-[26px] font-bold leading-tight tracking-tight text-white sm:text-[28px]">
+      <div className="flex h-full min-h-0 flex-col bg-[#f7f8fa] text-ink">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-5 pt-10 sm:pt-14">
+          <h2 className="text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[28px]">
             Welcome to VinFast Cocok
           </h2>
-          <p className="mt-4 text-[15px] leading-6 text-white/90">
+          <p className="mt-4 text-[15px] leading-6 text-zinc-600">
             Silakan chat dengan kami jika butuh bantuan. Kami siap membantu perjalanan
             mobil listrik VinFast Anda.
           </p>
-          <button
-            type="button"
-            onClick={() => setPrivacyOpen((v) => !v)}
-            aria-expanded={privacyOpen}
-            className="mt-5 rounded-lg bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/25"
-          >
-            Kebijakan Privasi
-          </button>
-          {privacyOpen ? (
-            <p className="mt-2.5 text-xs leading-5 text-white/80">
-              Percakapan disimpan di akun Anda sebagai riwayat. Data sesi hanya ditindaklanjuti
-              sales dealer jika Anda memberi izin.
-            </p>
-          ) : null}
 
-          <div className="mt-10 rounded-2xl bg-white p-4 text-ink shadow-[0_12px_30px_-12px_rgba(0,0,0,0.45)]">
+          <div className="mt-10 rounded-2xl border border-zinc-200 bg-white p-4 text-ink shadow-[0_12px_30px_-16px_rgba(0,0,0,0.18)]">
             {latest ? (
               <>
                 <button
@@ -539,12 +512,12 @@ export function ChatClient({
           </div>
         </div>
 
-        <div className="shrink-0 bg-white px-5 pb-5 pt-3">
+        <div className="shrink-0 border-t border-zinc-100 bg-white px-5 pb-5 pt-3">
           <button
             type="button"
             onClick={mulaiPercakapanBaru}
             disabled={sending}
-            className="w-full rounded-xl bg-[#5b5b5b] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#4a4a4a] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-[#1d4ed8] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Mulai percakapan baru
           </button>
@@ -640,7 +613,7 @@ export function ChatClient({
             type="button"
             onClick={mulaiPercakapanBaru}
             disabled={sending}
-            className="w-full rounded-xl bg-[#5b5b5b] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#4a4a4a] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-[#1d4ed8] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Mulai percakapan baru
           </button>

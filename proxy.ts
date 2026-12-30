@@ -1,20 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  canAccessPath,
-  homeForRole,
-  isAuthPath,
-  isProtectedPath,
-  isPublicCustomerPath,
-  type AppRole,
-} from "@/lib/auth/roles";
-import { isAppRole } from "@/lib/auth/types";
+import { isProtectedPath, isPublicCustomerPath } from "@/lib/auth/roles";
 
 /**
  * Proxy (pengganti middleware di Next.js 16):
  * 1. Refresh sesi Supabase (cookie).
- * 2. Lindungi halaman sesuai role: pembeli / sales / admin.
- * 3. Arahkan pengguna yang sudah login dari /masuk atau /daftar ke beranda role-nya.
+ * 2. Tolak akses tamu ke halaman terproteksi (kecuali /booking yang menampilkan
+ *    pop-up login di atas halaman).
+ *
+ * Pengecekan role (pembeli/sales/admin) dilakukan di layout & halaman server
+ * (requireRole) agar proxy cukup satu panggilan auth tanpa query profil tambahan
+ * di setiap navigasi.
  */
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -71,34 +67,6 @@ export default async function proxy(request: NextRequest) {
       return redirectWithCookies(`/?login=1&next=${encodeURIComponent(next)}`);
     }
     return response;
-  }
-
-  // Ambil role dari profil (RLS: user hanya bisa membaca profilnya sendiri).
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .maybeSingle();
-
-  const role: AppRole | null =
-    profile && isAppRole(profile.role) ? profile.role : null;
-
-  if (!role) {
-    // User auth ada tetapi profil belum dibuat (mis. migrasi belum dijalankan).
-    if (isProtectedPath(pathname)) {
-      return redirectWithCookies("/masuk?error=profil");
-    }
-    return response;
-  }
-
-  // Sudah login tidak perlu membuka halaman auth.
-  if (isAuthPath(pathname)) {
-    return redirectWithCookies(homeForRole(role));
-  }
-
-  // Tolak akses lintas role: arahkan ke beranda role sendiri.
-  if (isProtectedPath(pathname) && !canAccessPath(role, pathname)) {
-    return redirectWithCookies(homeForRole(role));
   }
 
   return response;

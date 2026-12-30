@@ -153,8 +153,8 @@ function RecommendationCard({
     <article
       className={`relative flex h-full flex-col rounded-2xl bg-white px-5 pb-5 pt-28 ${
         utama
-          ? "shadow-[0_10px_30px_rgba(29,78,216,0.16)]"
-          : "shadow-[0_2px_10px_rgba(16,24,40,0.04)]"
+          ? "vf-glow-eased border-2 border-[#1d4ed8]"
+          : "border border-zinc-200 shadow-sm"
       }`}
     >
       <div className="pointer-events-none absolute -top-9 left-1/2 flex h-36 w-[86%] -translate-x-1/2 items-center justify-center">
@@ -391,7 +391,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
           className={arah === "maju" ? "vf-step-forward" : "vf-step-back"}
         >
           {models.length === 0 ? (
-            <div className="mt-6 rounded-2xl bg-white px-4 py-12 text-center text-sm text-zinc-500 shadow-[0_2px_10px_rgba(16,24,40,0.04)]">
+            <div className="mt-6 rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-12 text-center text-sm text-zinc-500">
               Data model belum tersedia. Konfigurasikan Supabase dan jalankan seed.
             </div>
           ) : (
@@ -441,7 +441,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                         type="button"
                         onClick={() => geserModel(-1)}
                         aria-label="Model sebelumnya"
-                        className="absolute left-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgba(16,24,40,0.08)] transition-colors hover:bg-zinc-50"
+                        className="absolute left-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-200 bg-white text-ink transition-colors hover:bg-zinc-50"
                       >
                         <Chevron arah="kiri" />
                       </button>
@@ -465,7 +465,7 @@ export function RecommendationClient({ models }: { models: ShowcaseModel[] }) {
                         type="button"
                         onClick={() => geserModel(1)}
                         aria-label="Model berikutnya"
-                        className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgba(16,24,40,0.08)] transition-colors hover:bg-zinc-50"
+                        className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-zinc-200 bg-white text-ink transition-colors hover:bg-zinc-50"
                       >
                         <Chevron arah="kanan" />
                       </button>

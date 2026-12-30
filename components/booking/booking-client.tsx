@@ -135,11 +135,9 @@ export function BookingClient({
       scrollLeft: el.scrollLeft,
       moved: false,
     };
-    try {
-      el.setPointerCapture(e.pointerId);
-    } catch {
-      // abaikan bila pointer capture tidak didukung
-    }
+    // Pointer capture sengaja belum diambil di sini: capture saat pointerdown
+    // membuat event click diarahkan ke container, sehingga tombol model tidak
+    // pernah menerima klik. Capture baru diambil setelah gerakan melewati ambang.
   }
 
   function lanjutGeser(e: ReactPointerEvent<HTMLDivElement>) {
@@ -147,7 +145,14 @@ export function BookingClient({
     const el = modelStripRef.current;
     if (!drag.active || !el) return;
     const dx = e.clientX - drag.startX;
-    if (Math.abs(dx) > 5) drag.moved = true;
+    if (!drag.moved && Math.abs(dx) > 5) {
+      drag.moved = true;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        // abaikan bila pointer capture tidak didukung
+      }
+    }
     if (drag.moved) {
       e.preventDefault();
       // Ikuti gerakan pointer 1:1; saat dilepas strip berhenti di posisi itu.
@@ -160,7 +165,9 @@ export function BookingClient({
     if (!drag.active) return;
     drag.active = false;
     try {
-      modelStripRef.current?.releasePointerCapture(e.pointerId);
+      if (modelStripRef.current?.hasPointerCapture(e.pointerId)) {
+        modelStripRef.current.releasePointerCapture(e.pointerId);
+      }
     } catch {
       // abaikan
     }

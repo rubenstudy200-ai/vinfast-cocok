@@ -70,7 +70,7 @@ export function LoginModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-modal-title"
-        className="relative my-auto w-full max-w-md rounded-3xl bg-white p-6 text-ink shadow-[0_24px_70px_-24px_rgba(16,24,40,0.45)] sm:p-7"
+        className="relative my-auto w-full max-w-md rounded-3xl border border-white/50 bg-white p-6 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] sm:p-7"
       >
         <button
           type="button"

@@ -53,7 +53,7 @@ export function AuthShell({
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-title"
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-6 shadow-[0_24px_70px_-24px_rgba(16,24,40,0.45)] sm:p-8"
+        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-3xl border border-white/40 bg-white p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)] sm:p-8"
       >
         <div className="mb-5 flex items-center justify-between gap-3">
           <Link href="/" aria-label="VinFast Cocok" className="inline-flex">

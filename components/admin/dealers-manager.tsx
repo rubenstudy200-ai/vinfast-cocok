@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ADMIN_ALERT_ERROR,
   ADMIN_ALERT_SUCCESS,
@@ -76,6 +76,13 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (formOpen) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [formOpen, editing]);
 
   const jumlahAktif = dealers.filter((d) => d.aktif).length;
   const jumlahNonaktif = dealers.length - jumlahAktif;
@@ -200,6 +207,7 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
       ) : null}
 
       {formOpen ? (
+        <div ref={formRef} className="scroll-mt-4">
         <AdminPanel
           title={editing ? `Ubah dealer: ${editing.nama}` : "Tambah dealer baru"}
           description="Lengkapi data dealer resmi atau beri label sumber yang jelas untuk data yang belum terverifikasi."
@@ -308,6 +316,7 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
             </div>
           </form>
         </AdminPanel>
+        </div>
       ) : null}
 
       <AdminPanel
@@ -335,7 +344,7 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
                   </p>
                   <p className="mt-0.5 text-xs text-zinc-500">
                     {d.alamat ?? "Alamat belum tersedia"} ·{" "}
-                    {d.telepon ?? "Telepon belum tersedia"} · sumber: {d.sumber}
+                    {d.telepon ?? "Telepon belum tersedia"}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

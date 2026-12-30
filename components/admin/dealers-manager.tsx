@@ -347,7 +347,7 @@ export function DealersManager({ dealers }: { dealers: AdminDealerRow[] }) {
                     {d.telepon ?? "Telepon belum tersedia"}
                   </p>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
+                <div className="ml-auto flex shrink-0 flex-wrap justify-end gap-2">
                   <button type="button" onClick={() => bukaUbah(d)} className={ADMIN_BTN_EDIT}>
                     Ubah
                   </button>

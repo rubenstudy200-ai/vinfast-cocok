@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ADMIN_ALERT_ERROR,
   ADMIN_ALERT_SUCCESS,
@@ -11,7 +11,6 @@ import {
   ADMIN_BTN_SECONDARY,
   ADMIN_INPUT,
   ADMIN_ROW,
-  AdminBadge,
   AdminPanel,
   AdminStatCard,
   IkonArsip,
@@ -19,7 +18,6 @@ import {
   IkonDokumen,
 } from "@/components/admin/admin-ui";
 import { todayWib } from "@/lib/booking/time";
-import { formatTanggalPanjang, formatTanggalWaktu } from "@/lib/utils/format";
 
 export type AdminDocumentRow = {
   id: string;
@@ -71,6 +69,13 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (formOpen) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [formOpen, editing]);
 
   const jumlahAktif = documents.filter((d) => d.aktif).length;
   const jumlahNonaktif = documents.length - jumlahAktif;
@@ -220,6 +225,7 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
       ) : null}
 
       {formOpen ? (
+        <div ref={formRef} className="scroll-mt-4">
         <AdminPanel
           title={editing ? `Ubah dokumen: ${editing.judul}` : "Tambah dokumen baru"}
           description="Gunakan hanya sumber resmi vinfastauto.id atau brosur resmi yang ditautkan. Jangan mengarang harga, promo, atau garansi. Tombol simpan akan memicu chunk + indeks ulang."
@@ -310,6 +316,7 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
             </div>
           </form>
         </AdminPanel>
+        </div>
       ) : null}
 
       <AdminPanel
@@ -326,31 +333,9 @@ export function DocumentsManager({ documents }: { documents: AdminDocumentRow[] 
             <li key={doc.id} className={ADMIN_ROW}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-semibold text-zinc-900">{doc.judul}</h3>
-                    <AdminBadge tone={doc.aktif ? "emerald" : "zinc"}>
-                      {doc.aktif ? "Aktif" : "Nonaktif"}
-                    </AdminBadge>
-                    <AdminBadge tone="blue">{doc.kategori}</AdminBadge>
-                  </div>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    Diambil {formatTanggalPanjang(doc.tanggal_ambil)} · diperbarui{" "}
-                    {formatTanggalWaktu(doc.updated_at)} ·{" "}
-                    <a
-                      href={doc.url_sumber}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-blue-700 underline underline-offset-2"
-                    >
-                      sumber
-                    </a>
-                  </p>
-                  <p className="mt-1.5 line-clamp-3 whitespace-pre-wrap text-xs leading-5 text-zinc-600">
-                    {doc.isi_markdown.slice(0, 400)}
-                    {doc.isi_markdown.length > 400 ? "…" : ""}
-                  </p>
+                  <h3 className="text-base font-semibold text-zinc-900">{doc.judul}</h3>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
+                <div className="ml-auto flex shrink-0 flex-wrap justify-end gap-2">
                   <button type="button" onClick={() => bukaUbah(doc)} className={ADMIN_BTN_EDIT}>
                     Ubah
                   </button>

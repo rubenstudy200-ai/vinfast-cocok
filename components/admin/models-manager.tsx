@@ -573,7 +573,7 @@ export function ModelsManager({ models }: { models: AdminModelRow[] }) {
                     {m.kursi !== null ? `${m.kursi} kursi` : "kursi belum tersedia"}
                   </p>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
+                <div className="ml-auto flex shrink-0 flex-wrap justify-end gap-2">
                   <button type="button" onClick={() => bukaUbah(m)} className={ADMIN_BTN_EDIT}>
                     Ubah
                   </button>

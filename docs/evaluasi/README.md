@@ -1,8 +1,17 @@
 # Evaluasi Fitur AI
 
 Folder ini menyimpan hasil mentah JSON dan ringkasan Markdown evaluasi AI
-(PRD bagian 9.2). **Belum ada hasil live yang di-commit** karena proyek belum
-memiliki `.env` (DeepSeek/Supabase) dan `data/documents/` masih placeholder.
+(PRD bagian 9.2).
+
+## Hasil live yang tersedia
+
+| Evaluasi | Tanggal | Hasil | File |
+|---|---|---|---|
+| Chatbot RAG 30 pertanyaan (12 faktual, 8 sintesis, 10 luar dokumen) | 29 Desember 2026 | **LULUS** — dalam dokumen 20/20 Benar (100%), 0 Salah; luar dokumen 10/10 menolak tepat (100%); 0 karangan harga/promo/garansi | `evaluasi-chatbot.json`, `evaluasi-chatbot.md` |
+| Klasifikasi prospek 30 contoh berlabel | — | Belum dijalankan live; file `evaluasi-klasifikasi.*` akan muncul setelah `npm run evaluasi:klasifikasi` dijalankan dengan `DEEPSEEK_API_KEY` | — |
+
+Evaluasi chatbot live dijalankan memakai DeepSeek `deepseek-flash`, dokumen RAG
+resmi yang sudah terindeks, dan pipeline RAG aplikasi.
 
 ## Skrip yang tersedia
 
@@ -47,6 +56,9 @@ mencatat kegagalan apa adanya di `docs/agent-log.md`).
 
 ## Belum dikerjakan (Langkah 10 lainnya)
 
+- Menjalankan ulang evaluasi chatbot live setelah perubahan aturan jawaban
+  pengetahuan umum (commit `c560416`) dan menyimpan hasil terbarunya.
+- Menjalankan evaluasi klasifikasi live (`npm run evaluasi:klasifikasi`).
 - Skrip evaluasi retrieval (`evaluasi-retrieval`, Hit@5 ≥ 80%).
 - Skrip evaluasi 10 skenario penjelasan rekomendasi.
 - Unit test 12 skenario `tingkat_minat` sudah ada di `tests/klasifikasi-prospek.test.ts`.

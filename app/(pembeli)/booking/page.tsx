@@ -46,11 +46,11 @@ export default async function BookingPage({
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Reveal className="space-y-6">
-      <header>
+      <header className="text-center">
         <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           Booking Test Drive
         </h1>
-        <p className="mt-2 text-sm leading-6 text-zinc-600">
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-zinc-600">
           Jadwalkan kunjungan test drive ke dealer pilihan Anda. Cek status booking di ikon
           inbox pada header.
         </p>

@@ -99,13 +99,9 @@ export function LoginModal({
           <DemoLoginButtons availability={availability} next={nextTujuan} compact />
         </div>
 
-        <div className="my-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
-          <span className="h-px flex-1 bg-zinc-200" />
-          atau masuk manual
-          <span className="h-px flex-1 bg-zinc-200" />
+        <div className="mt-5">
+          <LoginForm next={nextTujuan} />
         </div>
-
-        <LoginForm next={nextTujuan} />
       </div>
     </div>
   );
